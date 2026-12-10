@@ -4,8 +4,8 @@ import {
   buildTaxonomy,
   normalizeLabel,
   TaxonomyEntrySchema,
-  TaxonomyFileSchema,
   type TaxonomyFile,
+  TaxonomyFileSchema,
 } from "../taxonomy";
 
 const fixture: TaxonomyFile = {
@@ -74,7 +74,10 @@ describe("TaxonomyFileSchema", () => {
       version: 1,
       entries: [fixture.entries[0], { ...fixture.entries[1], id: "sci-fi" }],
     };
-    expect(() => TaxonomyFileSchema.parse(dup)).toThrow(/duplicate taxonomy id/);
+
+    expect(() => TaxonomyFileSchema.parse(dup)).toThrow(
+      /duplicate taxonomy id/,
+    );
   });
 
   it("rejects aliases colliding across entries", () => {
@@ -95,6 +98,7 @@ describe("TaxonomyFileSchema", () => {
         },
       ],
     };
+
     expect(() => TaxonomyFileSchema.parse(dup)).toThrow(
       /collides with|duplicate alias/,
     );
@@ -118,6 +122,7 @@ describe("TaxonomyFileSchema", () => {
         },
       ],
     };
+
     expect(() => TaxonomyFileSchema.parse(dup)).toThrow(/collides with/);
   });
 
@@ -126,12 +131,14 @@ describe("TaxonomyFileSchema", () => {
       version: 1,
       entries: [{ ...fixture.entries[0], id: "SciFi" }],
     };
+
     expect(() => TaxonomyFileSchema.parse(bad)).toThrow();
   });
 
   it("fills missing aliases via prefault", () => {
     const { aliases: _aliases, ...entry } = fixture.entries[0];
     const parsed = TaxonomyEntrySchema.parse(entry);
+
     expect(parsed.aliases).toEqual({
       anilist: [],
       mal: [],
@@ -169,6 +176,7 @@ describe("buildTaxonomy().match", () => {
 
   it("carries kind and adult flags", () => {
     const hit = taxonomy.match("mal", "Shounen");
+
     expect(hit?.kind).toBe("demographic");
     expect(hit?.adult).toBe(false);
   });
