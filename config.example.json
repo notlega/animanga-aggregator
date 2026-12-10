@@ -1,0 +1,14 @@
+{
+  "$schema": "./config.schema.json",
+  "dataDir": "data",
+  "providers": {
+    "mal": { "clientId": "clientidstring" }
+  },
+  "anime": {
+    "enabled": false
+  },
+  "manga": {
+    "enabled": true,
+    "providers": ["anilist", "mal", "mangabaka"]
+  }
+}
