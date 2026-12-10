@@ -1,0 +1,6543 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "4-koma",
+      "name": "4-koma",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["4-koma"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "achromatic",
+      "name": "Achromatic",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Achromatic"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "achronological-order",
+      "name": "Achronological Order",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Achronological Order"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "acrobatics",
+      "name": "Acrobatics",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Acrobatics"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "acting",
+      "name": "Acting",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Acting"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "action",
+      "name": "Action",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Action"],
+        "mal": ["Action"],
+        "mangabaka": ["Action"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "adoption",
+      "name": "Adoption",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Adoption"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "adult",
+      "name": "Adult",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Adult"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "adventure",
+      "name": "Adventure",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Adventure"],
+        "mal": ["Adventure"],
+        "mangabaka": ["Adventure"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "advertisement",
+      "name": "Advertisement",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Advertisement"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "afterlife",
+      "name": "Afterlife",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Afterlife"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "age-gap",
+      "name": "Age Gap",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Age Gap"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "age-regression",
+      "name": "Age Regression",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Age Regression"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "agender",
+      "name": "Agender",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Agender"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Agriculture"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ahegao",
+      "name": "Ahegao",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ahegao"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "airsoft",
+      "name": "Airsoft",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Airsoft"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "alchemy",
+      "name": "Alchemy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Alchemy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "aliens",
+      "name": "Aliens",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Aliens"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "alternate-universe",
+      "name": "Alternate Universe",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Alternate Universe"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "american-football",
+      "name": "American Football",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["American Football"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "amnesia",
+      "name": "Amnesia",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Amnesia"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "amputation",
+      "name": "Amputation",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Amputation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "anachronism",
+      "name": "Anachronism",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Anachronism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "anal-sex",
+      "name": "Anal Sex",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Anal Sex"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ancient-china",
+      "name": "Ancient China",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ancient China"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "angels",
+      "name": "Angels",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Angels"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "animals",
+      "name": "Animals",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Animals"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "anthology",
+      "name": "Anthology",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Anthology"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "anthropomorphism",
+      "name": "Anthropomorphism",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Anthropomorphism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "anti-hero",
+      "name": "Anti-Hero",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Anti-Hero"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "archery",
+      "name": "Archery",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Archery"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "armpits",
+      "name": "Armpits",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Armpits"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "aromantic",
+      "name": "Aromantic",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Aromantic"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "arranged-marriage",
+      "name": "Arranged Marriage",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Arranged Marriage"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "artificial-intelligence",
+      "name": "Artificial Intelligence",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Artificial Intelligence"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "asexual",
+      "name": "Asexual",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Asexual"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ashikoki",
+      "name": "Ashikoki",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ashikoki"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "asphyxiation",
+      "name": "Asphyxiation",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Asphyxiation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "assassins",
+      "name": "Assassins",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Assassins"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "astronomy",
+      "name": "Astronomy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Astronomy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "athletics",
+      "name": "Athletics",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Athletics"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "augmented-reality",
+      "name": "Augmented Reality",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Augmented Reality"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "autobiographical",
+      "name": "Autobiographical",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Autobiographical"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "avant-garde",
+      "name": "Avant Garde",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Avant Garde"],
+        "mangabaka": ["Avant Garde"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "aviation",
+      "name": "Aviation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Aviation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "award-winning",
+      "name": "Award Winning",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Award Winning"],
+        "mangabaka": ["Award Winning"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "badminton",
+      "name": "Badminton",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Badminton"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ballet",
+      "name": "Ballet",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ballet"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "band",
+      "name": "Band",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Band"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bar",
+      "name": "Bar",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Bar"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "baseball",
+      "name": "Baseball",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Baseball"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "basketball",
+      "name": "Basketball",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Basketball"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "battle-royale",
+      "name": "Battle Royale",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Battle Royale"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "biographical",
+      "name": "Biographical",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Biographical"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bisexual",
+      "name": "Bisexual",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Bisexual"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "blackmail",
+      "name": "Blackmail",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Blackmail"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "board-game",
+      "name": "Board Game",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Board Game"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "boarding-school",
+      "name": "Boarding School",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Boarding School"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "body-horror",
+      "name": "Body Horror",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Body Horror"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "body-image",
+      "name": "Body Image",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Body Image"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "body-swapping",
+      "name": "Body Swapping",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Body Swapping"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bondage",
+      "name": "Bondage",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Bondage"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "boobjob",
+      "name": "Boobjob",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Boobjob"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bowling",
+      "name": "Bowling",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Bowling"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "boxing",
+      "name": "Boxing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Boxing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "boys-love",
+      "name": "Boys' Love",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Boys' Love"],
+        "mal": ["Boys Love"],
+        "mangabaka": ["Boys Love"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "brainwashing",
+      "name": "Brainwashing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Brainwashing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bullying",
+      "name": "Bullying",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Bullying"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "butler",
+      "name": "Butler",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Butler"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "calligraphy",
+      "name": "Calligraphy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Calligraphy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "camping",
+      "name": "Camping",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Camping"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cannibalism",
+      "name": "Cannibalism",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cannibalism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "card-battle",
+      "name": "Card Battle",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Card Battle"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cars",
+      "name": "Cars",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cars"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "centaur",
+      "name": "Centaur",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Centaur"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cervix-penetration",
+      "name": "Cervix Penetration",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cervix Penetration"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cgi",
+      "name": "CGI",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["CGI"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cheating",
+      "name": "Cheating",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cheating"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cheerleading",
+      "name": "Cheerleading",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cheerleading"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "chibi",
+      "name": "Chibi",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Chibi"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "chimera",
+      "name": "Chimera",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Chimera"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "chuunibyou",
+      "name": "Chuunibyou",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Chuunibyou"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "circus",
+      "name": "Circus",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Circus"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "class-struggle",
+      "name": "Class Struggle",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Class Struggle"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "classic-literature",
+      "name": "Classic Literature",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Classic Literature"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "classical-music",
+      "name": "Classical Music",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Classical Music"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "clone",
+      "name": "Clone",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Clone"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "coastal",
+      "name": "Coastal",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Coastal"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cohabitation",
+      "name": "Cohabitation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cohabitation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "college",
+      "name": "College",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["College"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "comedy",
+      "name": "Comedy",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Comedy"],
+        "mal": ["Comedy"],
+        "mangabaka": ["Comedy"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "coming-of-age",
+      "name": "Coming of Age",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Coming of Age"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "conspiracy",
+      "name": "Conspiracy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Conspiracy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cosmic-horror",
+      "name": "Cosmic Horror",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cosmic Horror"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cosplay",
+      "name": "Cosplay",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cosplay"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cowboys",
+      "name": "Cowboys",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cowboys"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "crafts",
+      "name": "Crafts",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Crafts"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "creature-taming",
+      "name": "Creature Taming",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Creature Taming"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "crime",
+      "name": "Crime",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Crime"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "criminal-organization",
+      "name": "Criminal Organization",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Criminal Organization"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "crossdressing",
+      "name": "Crossdressing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Crossdressing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "crossover",
+      "name": "Crossover",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Crossover"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cult",
+      "name": "Cult",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cult"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cultivation",
+      "name": "Cultivation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cultivation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cumflation",
+      "name": "Cumflation",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cumflation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cunnilingus",
+      "name": "Cunnilingus",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cunnilingus"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "curses",
+      "name": "Curses",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Curses"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cute-boys-doing-cute-things",
+      "name": "Cute Boys Doing Cute Things",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cute Boys Doing Cute Things"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cute-girls-doing-cute-things",
+      "name": "Cute Girls Doing Cute Things",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cute Girls Doing Cute Things"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cyberpunk",
+      "name": "Cyberpunk",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cyberpunk"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cyborg",
+      "name": "Cyborg",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cyborg"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "cycling",
+      "name": "Cycling",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Cycling"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dancing",
+      "name": "Dancing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dancing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "death-game",
+      "name": "Death Game",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Death Game"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "deepthroat",
+      "name": "Deepthroat",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Deepthroat"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "defloration",
+      "name": "Defloration",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Defloration"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "delinquents",
+      "name": "Delinquents",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Delinquents"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "demons",
+      "name": "Demons",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Demons"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "denpa",
+      "name": "Denpa",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Denpa"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "desert",
+      "name": "Desert",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Desert"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "detective",
+      "name": "Detective",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Detective"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dilf",
+      "name": "DILF",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["DILF"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dinosaurs",
+      "name": "Dinosaurs",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dinosaurs"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "disability",
+      "name": "Disability",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Disability"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dissociative-identities",
+      "name": "Dissociative Identities",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dissociative Identities"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "double-penetration",
+      "name": "Double Penetration",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Double Penetration"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "doujinshi",
+      "name": "Doujinshi",
+      "kind": "format",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Doujinshi"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dragons",
+      "name": "Dragons",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dragons"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "drama",
+      "name": "Drama",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Drama"],
+        "mal": ["Drama"],
+        "mangabaka": ["Drama"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "drawing",
+      "name": "Drawing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Drawing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "drugs",
+      "name": "Drugs",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Drugs"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dullahan",
+      "name": "Dullahan",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dullahan"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dungeon",
+      "name": "Dungeon",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dungeon"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "dystopian",
+      "name": "Dystopian",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Dystopian"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "e-sports",
+      "name": "E-Sports",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["E-Sports"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ecchi",
+      "name": "Ecchi",
+      "kind": "genre",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ecchi"],
+        "mal": ["Ecchi"],
+        "mangabaka": ["Ecchi"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "eco-horror",
+      "name": "Eco-Horror",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Eco-Horror"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "economics",
+      "name": "Economics",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Economics"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "educational",
+      "name": "Educational",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Educational"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "elderly-protagonist",
+      "name": "Elderly Protagonist",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Elderly Protagonist"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Elf"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ensemble-cast",
+      "name": "Ensemble Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ensemble Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "environmental",
+      "name": "Environmental",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Environmental"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "episodic",
+      "name": "Episodic",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Episodic"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ero-guro",
+      "name": "Ero Guro",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ero Guro"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "erotic-piercings",
+      "name": "Erotic Piercings",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Erotic Piercings"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "erotica",
+      "name": "Erotica",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Erotica"],
+        "mangabaka": ["Erotica"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "espionage",
+      "name": "Espionage",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Espionage"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "estranged-family",
+      "name": "Estranged Family",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Estranged Family"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "exhibitionism",
+      "name": "Exhibitionism",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Exhibitionism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "exiled",
+      "name": "Exiled",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Exiled"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "exorcism",
+      "name": "Exorcism",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Exorcism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "facial",
+      "name": "Facial",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Facial"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fairy",
+      "name": "Fairy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fairy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fairy-tale",
+      "name": "Fairy Tale",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fairy Tale"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fake-relationship",
+      "name": "Fake Relationship",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fake Relationship"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "family-life",
+      "name": "Family Life",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Family Life"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantasy",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fantasy"],
+        "mal": ["Fantasy"],
+        "mangabaka": ["Fantasy"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fashion",
+      "name": "Fashion",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fashion"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "feet",
+      "name": "Feet",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Feet"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fellatio",
+      "name": "Fellatio",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fellatio"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "female-harem",
+      "name": "Female Harem",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Female Harem"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "female-protagonist",
+      "name": "Female Protagonist",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Female Protagonist"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "femboy",
+      "name": "Femboy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Femboy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "femdom",
+      "name": "Femdom",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Femdom"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fencing",
+      "name": "Fencing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fencing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "filmmaking",
+      "name": "Filmmaking",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Filmmaking"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fingering",
+      "name": "Fingering",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fingering"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "firefighters",
+      "name": "Firefighters",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Firefighters"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fishing",
+      "name": "Fishing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fishing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fisting",
+      "name": "Fisting",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fisting"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fitness"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "flash",
+      "name": "Flash",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Flash"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "flat-chest",
+      "name": "Flat Chest",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Flat Chest"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Food"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "football",
+      "name": "Football",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Football"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "foreign",
+      "name": "Foreign",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Foreign"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "found-family",
+      "name": "Found Family",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Found Family"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "fugitive",
+      "name": "Fugitive",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Fugitive"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "full-cgi",
+      "name": "Full CGI",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Full CGI"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "full-color",
+      "name": "Full Color",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Full Color"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "futanari",
+      "name": "Futanari",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Futanari"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gambling",
+      "name": "Gambling",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gambling"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gangs",
+      "name": "Gangs",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gangs"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gekiga",
+      "name": "Gekiga",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gekiga"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gender-bender",
+      "name": "Gender Bender",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Gender Bender"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gender-bending",
+      "name": "Gender Bending",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gender Bending"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ghost"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "girls-love",
+      "name": "Girls Love",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Girls Love"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Go"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Goblin"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gods",
+      "name": "Gods",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gods"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "golf",
+      "name": "Golf",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Golf"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gore",
+      "name": "Gore",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gore"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gourmet",
+      "name": "Gourmet",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Gourmet"],
+        "mangabaka": ["Gourmet"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "graduation-project",
+      "name": "Graduation Project",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Graduation Project"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "group-sex",
+      "name": "Group Sex",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Group Sex"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "guns",
+      "name": "Guns",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Guns"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "gyaru",
+      "name": "Gyaru",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Gyaru"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "hair-pulling",
+      "name": "Hair Pulling",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Hair Pulling"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "handball",
+      "name": "Handball",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Handball"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "handjob",
+      "name": "Handjob",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Handjob"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "harem",
+      "name": "Harem",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Harem"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "henshin",
+      "name": "Henshin",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Henshin"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "hentai",
+      "name": "Hentai",
+      "kind": "genre",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Hentai"],
+        "mal": ["Hentai"],
+        "mangabaka": ["Hentai"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "heterosexual",
+      "name": "Heterosexual",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Heterosexual"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "hikikomori",
+      "name": "Hikikomori",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Hikikomori"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "hip-hop-music",
+      "name": "Hip-hop Music",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Hip-hop Music"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "historical",
+      "name": "Historical",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Historical"],
+        "mal": [],
+        "mangabaka": ["Historical"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "homeless",
+      "name": "Homeless",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Homeless"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "horror",
+      "name": "Horror",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Horror"],
+        "mal": ["Horror"],
+        "mangabaka": ["Horror"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "horticulture",
+      "name": "Horticulture",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Horticulture"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "human-experimentation",
+      "name": "Human Experimentation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Human Experimentation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "human-pet",
+      "name": "Human Pet",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Human Pet"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "hypersexuality",
+      "name": "Hypersexuality",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Hypersexuality"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ice-sports",
+      "name": "Ice Sports",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ice Sports"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "idol",
+      "name": "Idol",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Idol"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "incest",
+      "name": "Incest",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Incest"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "indigenous-cultures",
+      "name": "Indigenous Cultures",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Indigenous Cultures"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "inn",
+      "name": "Inn",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Inn"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "inseki",
+      "name": "Inseki",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Inseki"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "interspecies",
+      "name": "Interspecies",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Interspecies"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "irrumatio",
+      "name": "Irrumatio",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Irrumatio"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "isekai",
+      "name": "Isekai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Isekai"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "iyashikei",
+      "name": "Iyashikei",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Iyashikei"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "jazz-music",
+      "name": "Jazz Music",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Jazz Music"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "josei",
+      "name": "Josei",
+      "kind": "demographic",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Josei"],
+        "mal": ["Josei"],
+        "mangabaka": ["Josei"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "judo",
+      "name": "Judo",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Judo"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "kabuki",
+      "name": "Kabuki",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Kabuki"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "kaiju",
+      "name": "Kaiju",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Kaiju"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "karuta",
+      "name": "Karuta",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Karuta"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "kemonomimi",
+      "name": "Kemonomimi",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Kemonomimi"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "kids",
+      "name": "Kids",
+      "kind": "demographic",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Kids"],
+        "mal": ["Kids"],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "kingdom-management",
+      "name": "Kingdom Management",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Kingdom Management"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "konbini",
+      "name": "Konbini",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Konbini"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "kuudere",
+      "name": "Kuudere",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Kuudere"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "lacrosse",
+      "name": "Lacrosse",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Lacrosse"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "lactation",
+      "name": "Lactation",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Lactation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "language-barrier",
+      "name": "Language Barrier",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Language Barrier"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "large-breasts",
+      "name": "Large Breasts",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Large Breasts"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "lgbtq-themes",
+      "name": "LGBTQ+ Themes",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["LGBTQ+ Themes"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "lolicon",
+      "name": "Lolicon",
+      "kind": "demographic",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Lolicon"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "long-strip",
+      "name": "Long Strip",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Long Strip"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "lost-civilization",
+      "name": "Lost Civilization",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Lost Civilization"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "love-triangle",
+      "name": "Love Triangle",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Love Triangle"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mafia",
+      "name": "Mafia",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mafia"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "magic",
+      "name": "Magic",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Magic"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mahjong",
+      "name": "Mahjong",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mahjong"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mahou-shoujo",
+      "name": "Mahou Shoujo",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mahou Shoujo"],
+        "mal": [],
+        "mangabaka": ["Mahou Shoujo"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "maids",
+      "name": "Maids",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Maids"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "makeup",
+      "name": "Makeup",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Makeup"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "male-harem",
+      "name": "Male Harem",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Male Harem"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "male-pregnancy",
+      "name": "Male Pregnancy",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Male Pregnancy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "male-protagonist",
+      "name": "Male Protagonist",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Male Protagonist"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "manzai",
+      "name": "Manzai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Manzai"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "marriage",
+      "name": "Marriage",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Marriage"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "martial-arts",
+      "name": "Martial Arts",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Martial Arts"],
+        "mal": [],
+        "mangabaka": ["Martial Arts"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "masochism",
+      "name": "Masochism",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Masochism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "masturbation",
+      "name": "Masturbation",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Masturbation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "matchmaking",
+      "name": "Matchmaking",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Matchmaking"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mating-press",
+      "name": "Mating Press",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mating Press"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "matriarchy",
+      "name": "Matriarchy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Matriarchy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mature",
+      "name": "Mature",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Mature"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mecha",
+      "name": "Mecha",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mecha"],
+        "mal": [],
+        "mangabaka": ["Mecha"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Medicine"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "medieval",
+      "name": "Medieval",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Medieval"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "memory-manipulation",
+      "name": "Memory Manipulation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Memory Manipulation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mermaid",
+      "name": "Mermaid",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mermaid"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Meta"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "metal-music",
+      "name": "Metal Music",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Metal Music"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "middle-east",
+      "name": "Middle East",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Middle East"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "milf",
+      "name": "MILF",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["MILF"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "military",
+      "name": "Military",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Military"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mixed-gender-harem",
+      "name": "Mixed Gender Harem",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mixed Gender Harem"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mixed-media",
+      "name": "Mixed Media",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mixed Media"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "modeling",
+      "name": "Modeling",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Modeling"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "monster-boy",
+      "name": "Monster Boy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Monster Boy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "monster-girl",
+      "name": "Monster Girl",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Monster Girl"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mopeds",
+      "name": "Mopeds",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mopeds"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "motorcycles",
+      "name": "Motorcycles",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Motorcycles"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mountaineering",
+      "name": "Mountaineering",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mountaineering"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Music"],
+        "mal": [],
+        "mangabaka": ["Music"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "musical-theater",
+      "name": "Musical Theater",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Musical Theater"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mystery",
+      "name": "Mystery",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mystery"],
+        "mal": ["Mystery"],
+        "mangabaka": ["Mystery"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mythology",
+      "name": "Mythology",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Mythology"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "nakadashi",
+      "name": "Nakadashi",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Nakadashi"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "natural-disaster",
+      "name": "Natural Disaster",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Natural Disaster"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "necromancy",
+      "name": "Necromancy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Necromancy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "nekomimi",
+      "name": "Nekomimi",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Nekomimi"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "netorare",
+      "name": "Netorare",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Netorare"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "netorase",
+      "name": "Netorase",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Netorase"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "netori",
+      "name": "Netori",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Netori"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ninja",
+      "name": "Ninja",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ninja"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "no-dialogue",
+      "name": "No Dialogue",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["No Dialogue"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Noir"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "non-fiction",
+      "name": "Non-fiction",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Non-fiction"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "nudity",
+      "name": "Nudity",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Nudity"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "nun",
+      "name": "Nun",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Nun"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Office"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "office-lady",
+      "name": "Office Lady",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Office Lady"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "oiran",
+      "name": "Oiran",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Oiran"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ojou-sama",
+      "name": "Ojou-sama",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ojou-sama"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "omegaverse",
+      "name": "Omegaverse",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Omegaverse"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "orphan",
+      "name": "Orphan",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Orphan"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "otaku-culture",
+      "name": "Otaku Culture",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Otaku Culture"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "outdoor-activities",
+      "name": "Outdoor Activities",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Outdoor Activities"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "oyakodon",
+      "name": "Oyakodon",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Oyakodon"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "pandemic",
+      "name": "Pandemic",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Pandemic"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "parenthood",
+      "name": "Parenthood",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Parenthood"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "parkour",
+      "name": "Parkour",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Parkour"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "parody",
+      "name": "Parody",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Parody"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "pet-play",
+      "name": "Pet Play",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Pet Play"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "philosophy",
+      "name": "Philosophy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Philosophy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "photography",
+      "name": "Photography",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Photography"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "pirates",
+      "name": "Pirates",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Pirates"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "poker",
+      "name": "Poker",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Poker"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "police",
+      "name": "Police",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Police"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "politics",
+      "name": "Politics",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Politics"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "polyamorous",
+      "name": "Polyamorous",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Polyamorous"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "post-apocalyptic",
+      "name": "Post-Apocalyptic",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Post-Apocalyptic"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "pov",
+      "name": "POV",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["POV"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "poverty",
+      "name": "Poverty",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Poverty"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "pregnancy",
+      "name": "Pregnancy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Pregnancy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "primarily-adult-cast",
+      "name": "Primarily Adult Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Primarily Adult Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "primarily-animal-cast",
+      "name": "Primarily Animal Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Primarily Animal Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "primarily-child-cast",
+      "name": "Primarily Child Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Primarily Child Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "primarily-female-cast",
+      "name": "Primarily Female Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Primarily Female Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "primarily-male-cast",
+      "name": "Primarily Male Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Primarily Male Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "primarily-teen-cast",
+      "name": "Primarily Teen Cast",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Primarily Teen Cast"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "prison",
+      "name": "Prison",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Prison"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "prophecy",
+      "name": "Prophecy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Prophecy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "prostitution",
+      "name": "Prostitution",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Prostitution"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "proxy-battle",
+      "name": "Proxy Battle",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Proxy Battle"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "psychological",
+      "name": "Psychological",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Psychological"],
+        "mal": [],
+        "mangabaka": ["Psychological"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "psychosexual",
+      "name": "Psychosexual",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Psychosexual"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "public-sex",
+      "name": "Public Sex",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Public Sex"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "puppetry",
+      "name": "Puppetry",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Puppetry"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rakugo",
+      "name": "Rakugo",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rakugo"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rape",
+      "name": "Rape",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rape"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "real-robot",
+      "name": "Real Robot",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Real Robot"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rehabilitation",
+      "name": "Rehabilitation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rehabilitation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "reincarnation",
+      "name": "Reincarnation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Reincarnation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "religion",
+      "name": "Religion",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Religion"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rescue",
+      "name": "Rescue",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rescue"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "restaurant",
+      "name": "Restaurant",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Restaurant"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "revenge",
+      "name": "Revenge",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Revenge"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "reverse-isekai",
+      "name": "Reverse Isekai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Reverse Isekai"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rimjob",
+      "name": "Rimjob",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rimjob"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "robots",
+      "name": "Robots",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Robots"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rock-music",
+      "name": "Rock Music",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rock Music"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "romance",
+      "name": "Romance",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Romance"],
+        "mal": ["Romance"],
+        "mangabaka": ["Romance"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rotoscoping",
+      "name": "Rotoscoping",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rotoscoping"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "royal-affairs",
+      "name": "Royal Affairs",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Royal Affairs"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rugby",
+      "name": "Rugby",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rugby"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "rural",
+      "name": "Rural",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Rural"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sadism",
+      "name": "Sadism",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sadism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "samurai",
+      "name": "Samurai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Samurai"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "satire",
+      "name": "Satire",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Satire"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "scat",
+      "name": "Scat",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Scat"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["School"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "school-club",
+      "name": "School Club",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["School Club"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "school-life",
+      "name": "School Life",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["School Life"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sci-fi",
+      "name": "Sci-Fi",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sci-Fi"],
+        "mal": ["Sci-Fi"],
+        "mangabaka": ["Sci-Fi"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "scissoring",
+      "name": "Scissoring",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Scissoring"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "scuba-diving",
+      "name": "Scuba Diving",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Scuba Diving"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "seinen",
+      "name": "Seinen",
+      "kind": "demographic",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Seinen"],
+        "mal": ["Seinen"],
+        "mangabaka": ["Seinen"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sex-toys",
+      "name": "Sex Toys",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sex Toys"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shapeshifting",
+      "name": "Shapeshifting",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Shapeshifting"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shimaidon",
+      "name": "Shimaidon",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Shimaidon"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "ships",
+      "name": "Ships",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Ships"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shogi",
+      "name": "Shogi",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Shogi"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "short-form-chapter",
+      "name": "Short-Form Chapter",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Short-Form Chapter"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shotacon",
+      "name": "Shotacon",
+      "kind": "demographic",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Shotacon"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shoujo",
+      "name": "Shoujo",
+      "kind": "demographic",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Shoujo"],
+        "mal": ["Shoujo"],
+        "mangabaka": ["Shoujo"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shoujo-ai",
+      "name": "Shoujo Ai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Shoujo Ai"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shounen",
+      "name": "Shounen",
+      "kind": "demographic",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Shounen"],
+        "mal": ["Shounen"],
+        "mangabaka": ["Shounen"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shounen-ai",
+      "name": "Shounen Ai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Shounen Ai"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "shrine-maiden",
+      "name": "Shrine Maiden",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Shrine Maiden"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sixty-nine",
+      "name": "Sixty-nine",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sixty-nine"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "skateboarding",
+      "name": "Skateboarding",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Skateboarding"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Skeleton"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "slapstick",
+      "name": "Slapstick",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Slapstick"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "slavery",
+      "name": "Slavery",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Slavery"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "slice-of-life",
+      "name": "Slice of Life",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Slice of Life"],
+        "mal": ["Slice of Life"],
+        "mangabaka": ["Slice of Life"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "smut",
+      "name": "Smut",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Smut"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "snowscape",
+      "name": "Snowscape",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Snowscape"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "software-development",
+      "name": "Software Development",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Software Development"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "space",
+      "name": "Space",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Space"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "space-opera",
+      "name": "Space Opera",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Space Opera"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "spearplay",
+      "name": "Spearplay",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Spearplay"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sports"],
+        "mal": ["Sports"],
+        "mangabaka": ["Sports"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "squirting",
+      "name": "Squirting",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Squirting"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "steampunk",
+      "name": "Steampunk",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Steampunk"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "stop-motion",
+      "name": "Stop Motion",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Stop Motion"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "strap-on",
+      "name": "Strap-on",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Strap-on"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "succubus",
+      "name": "Succubus",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Succubus"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "suicide",
+      "name": "Suicide",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Suicide"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sumata",
+      "name": "Sumata",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sumata"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sumo",
+      "name": "Sumo",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sumo"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "super-power",
+      "name": "Super Power",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Super Power"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "super-robot",
+      "name": "Super Robot",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Super Robot"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "superhero",
+      "name": "Superhero",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Superhero"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "supernatural",
+      "name": "Supernatural",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Supernatural"],
+        "mal": ["Supernatural"],
+        "mangabaka": ["Supernatural"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "surfing",
+      "name": "Surfing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Surfing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "surreal-comedy",
+      "name": "Surreal Comedy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Surreal Comedy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "survival",
+      "name": "Survival",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Survival"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "suspense",
+      "name": "Suspense",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Suspense"],
+        "mangabaka": ["Suspense"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "swapping",
+      "name": "Swapping",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Swapping"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "sweat",
+      "name": "Sweat",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Sweat"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "swimming",
+      "name": "Swimming",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Swimming"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "swordplay",
+      "name": "Swordplay",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Swordplay"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "table-tennis",
+      "name": "Table Tennis",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Table Tennis"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tanks",
+      "name": "Tanks",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tanks"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tanned-skin",
+      "name": "Tanned Skin",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tanned Skin"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "teacher",
+      "name": "Teacher",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Teacher"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "teens-love",
+      "name": "Teens' Love",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Teens' Love"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tennis",
+      "name": "Tennis",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tennis"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tentacles",
+      "name": "Tentacles",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tentacles"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "terrorism",
+      "name": "Terrorism",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Terrorism"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "threesome",
+      "name": "Threesome",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Threesome"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "thriller",
+      "name": "Thriller",
+      "kind": "genre",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Thriller"],
+        "mal": [],
+        "mangabaka": ["Thriller"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "time-loop",
+      "name": "Time Loop",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Time Loop"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "time-manipulation",
+      "name": "Time Manipulation",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Time Manipulation"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "time-skip",
+      "name": "Time Skip",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Time Skip"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tokusatsu",
+      "name": "Tokusatsu",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tokusatsu"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tomboy",
+      "name": "Tomboy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tomboy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "torture",
+      "name": "Torture",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Torture"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tragedy",
+      "name": "Tragedy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tragedy"],
+        "mal": [],
+        "mangabaka": ["Tragedy"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "trains",
+      "name": "Trains",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Trains"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "transgender",
+      "name": "Transgender",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Transgender"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "travel",
+      "name": "Travel",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Travel"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "triads",
+      "name": "Triads",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Triads"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "tsundere",
+      "name": "Tsundere",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Tsundere"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "twins",
+      "name": "Twins",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Twins"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "unrequited-love",
+      "name": "Unrequited Love",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Unrequited Love"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "urban",
+      "name": "Urban",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Urban"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "urban-fantasy",
+      "name": "Urban Fantasy",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Urban Fantasy"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Vampire"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "vertical-video",
+      "name": "Vertical Video",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Vertical Video"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "veterinarian",
+      "name": "Veterinarian",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Veterinarian"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "video-games",
+      "name": "Video Games",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Video Games"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "vikings",
+      "name": "Vikings",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Vikings"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "villainess",
+      "name": "Villainess",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Villainess"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "virginity",
+      "name": "Virginity",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Virginity"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "virtual-world",
+      "name": "Virtual World",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Virtual World"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "vocal-synth",
+      "name": "Vocal Synth",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Vocal Synth"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "volleyball",
+      "name": "Volleyball",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Volleyball"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "vore",
+      "name": "Vore",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Vore"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "voyeur",
+      "name": "Voyeur",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Voyeur"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "vtuber",
+      "name": "VTuber",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["VTuber"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "war",
+      "name": "War",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["War"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "watersports",
+      "name": "Watersports",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Watersports"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "werewolf",
+      "name": "Werewolf",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Werewolf"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "wilderness",
+      "name": "Wilderness",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Wilderness"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "witch",
+      "name": "Witch",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Witch"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "work",
+      "name": "Work",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Work"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "wrestling",
+      "name": "Wrestling",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Wrestling"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "writing",
+      "name": "Writing",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Writing"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "wuxia",
+      "name": "Wuxia",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Wuxia"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "yakuza",
+      "name": "Yakuza",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Yakuza"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "yandere",
+      "name": "Yandere",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Yandere"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "yaoi",
+      "name": "Yaoi",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Yaoi"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "youkai",
+      "name": "Youkai",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Youkai"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "yuri",
+      "name": "Yuri",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Yuri"],
+        "mal": [],
+        "mangabaka": ["Yuri"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": ["Zombie"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "zoophilia",
+      "name": "Zoophilia",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": ["Zoophilia"],
+        "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    }
+  ]
+}
