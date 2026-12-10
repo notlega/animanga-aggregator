@@ -1,0 +1,30 @@
+{
+  "name": "animanga-aggregator",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "astro": "astro",
+    "build": "astro build",
+    "dev": "astro dev",
+    "fix": "biome check --write",
+    "generate-config-schema": "tsx scripts/generate-config-schema.ts",
+    "lint": "biome check",
+    "preview": "astro preview",
+    "seed:taxonomy": "tsx crawl/seed-taxonomy.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "astro": "^7.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
