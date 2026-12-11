@@ -13,7 +13,7 @@
     "generate-config-schema": "tsx scripts/generate-config-schema.ts",
     "lint": "biome check",
     "preview": "astro preview",
-    "seed:taxonomy": "tsx crawl/seed-taxonomy.ts",
+    "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
     "test": "vitest run"
   },
   "dependencies": {
