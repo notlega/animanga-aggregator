@@ -68,7 +68,24 @@ export function createRateLimitedFetch(
 
       nextAllowedAt = now() + intervalMs;
 
-      const response = await doFetch(url, init);
+      let response: Response;
+
+      try {
+        response = await doFetch(url, init);
+      } catch (error) {
+        // network level failure (dns, tls, socket), no response to inspect.
+        // retry with the same fallback backoff, rethrow once retries run out
+        if (attempt >= maxRetries) {
+          throw error;
+        }
+
+        await sleep(
+          Math.min(NO_HEADER_BACKOFF_MS * 2 ** attempt, BACKOFF_CAP_MS),
+        );
+        attempt += 1;
+
+        continue;
+      }
 
       if (response.status === 429 && attempt < maxRetries) {
         const retryAfter = Number(response.headers.get("Retry-After") ?? "0");
