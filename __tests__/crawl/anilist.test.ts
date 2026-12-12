@@ -1,8 +1,8 @@
+import { normaliseMedia } from "@crawl/providers/anilist/normalise";
+import { anilistPartitions } from "@crawl/providers/anilist/partitions";
+import { buildQuery } from "@crawl/providers/anilist/query";
+import type { AniListMedia } from "@crawl/providers/anilist/types";
 import { describe, expect, it } from "vitest";
-import { normaliseMedia } from "../providers/anilist/normalise";
-import { anilistPartitions } from "../providers/anilist/partitions";
-import { buildQuery } from "../providers/anilist/query";
-import type { AniListMedia } from "../providers/anilist/types";
 
 describe("anilistPartitions", () => {
   it("splits known-overflow manga partitions by year", () => {
@@ -42,9 +42,22 @@ describe("anilistPartitions", () => {
     }
   });
 
-  it("every year partition filters on its seasonYear", () => {
+  it("manga year partitions filter on a startDate bucket", () => {
     const partitions = anilistPartitions("manga");
     const y2020 = partitions.find((p) => p.key === "manga-MANGA-false-2020");
+
+    expect(y2020).toBeDefined();
+    expect((y2020 as { filters: string }).filters).toContain(
+      "startDate_greater: 20191231",
+    );
+    expect((y2020 as { filters: string }).filters).toContain(
+      "startDate_lesser: 20210101",
+    );
+  });
+
+  it("anime year partitions filter on seasonYear", () => {
+    const partitions = anilistPartitions("anime");
+    const y2020 = partitions.find((p) => p.key === "anime-TV-false-2020");
 
     expect(y2020).toBeDefined();
     expect((y2020 as { filters: string }).filters).toContain(

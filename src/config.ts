@@ -5,13 +5,23 @@ import { z } from "zod";
 import { ANIME_PROVIDERS, MANGA_PROVIDERS } from "./consts";
 
 export const WeightsSchema = z.object({
+  /** genre jaccard weight */
   genres: z.number().min(0).default(1.0),
+
+  /** rank weighted tag overlap weight */
   tags: z.number().min(0).default(2.0),
+
+  /** studio overlap weight */
   studios: z.number().min(0).default(1.5),
+
+  /** staff jaccard weight */
   staff: z.number().min(0).default(1.5),
-  themes: z.number().min(0).default(1.5),
+
+  /** synopsis embedding similarity weight, dormant until embeddings land */
   dense: z.number().min(0).default(1.0),
 });
+
+export type Weights = z.infer<typeof WeightsSchema>;
 
 export const ConfigSchema = z.object({
   dataDir: z.string().default("data"),

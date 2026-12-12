@@ -1,0 +1,175 @@
+import type { NormalisedEntry } from "@crawl/types";
+import { openDb } from "@db/connection";
+import { type IngestContext, type IngestStats, ingestEntry } from "@db/ingest";
+import type { Database } from "@db/types";
+import {
+  buildTaxonomy,
+  type TaxonomyFile,
+  TaxonomyFileSchema,
+} from "@src/taxonomy";
+import type { Kysely } from "kysely";
+import { beforeEach, describe, expect, it } from "vitest";
+
+const taxonomyFile: TaxonomyFile = {
+  version: 1,
+  entries: [
+    {
+      id: "sci-fi",
+      name: "Sci-Fi",
+      kind: "genre",
+      adult: false,
+      note: "",
+      aliases: {
+        anilist: ["Sci-Fi"],
+        mal: [],
+        mangabaka: [],
+        anidb: [],
+        comick: [],
+      },
+    },
+    {
+      id: "space",
+      name: "Space",
+      kind: "tag",
+      adult: false,
+      note: "",
+      aliases: {
+        anilist: ["Space"],
+        mal: [],
+        mangabaka: [],
+        anidb: [],
+        comick: [],
+      },
+    },
+  ],
+};
+
+const entry = (
+  externalId: number,
+  refs: Record<string, string> = {},
+): NormalisedEntry => ({
+  provider: "anilist",
+  externalId: String(externalId),
+  refs,
+  type: "anime",
+  titles: { romaji: `t${externalId}`, english: null, native: null },
+  genres: ["Sci-Fi", "UnknownGenre"],
+  tags: [
+    { name: "Space", rank: 90 },
+    { name: "Mystery", rank: 60 },
+  ],
+  studios: ["Sunrise"],
+  staff: [{ name: "Watanabe", role: "Director" }],
+  score: 86,
+  scoreRaw: { value: 86, scale: 100, votes: null, kind: "weighted" },
+  popularity: 1000,
+  popularityRank: null,
+  format: "TV",
+  status: "Finished",
+  seasonYear: 1998,
+  startYear: 1998,
+  synopsis: null,
+});
+
+describe("ingestEntry", () => {
+  let db: Kysely<Database>;
+  let ctx: IngestContext;
+
+  beforeEach(async () => {
+    db = await openDb(":memory:");
+
+    const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
+
+    ctx = {
+      db,
+      taxonomy: buildTaxonomy(TaxonomyFileSchema.parse(taxonomyFile)),
+      stats,
+    };
+  });
+
+  it("inserts the media row with mapped genres and tags", async () => {
+    await ingestEntry(entry(1), ctx);
+
+    const media = await db.selectFrom("media").selectAll().execute();
+
+    expect(media).toHaveLength(1);
+    expect(media[0].external_id).toBe("1");
+
+    const genres = await db.selectFrom("media_genres").selectAll().execute();
+
+    expect(genres).toHaveLength(1);
+    expect(genres[0].canonical_id).toBe("sci-fi");
+
+    const tags = await db.selectFrom("media_tags").selectAll().execute();
+
+    expect(tags.find((t) => t.raw === "Space")?.canonical_id).toBe("space");
+    expect(tags.find((t) => t.raw === "Mystery")?.canonical_id).toBeNull();
+  });
+
+  it("links refs into media_ids", async () => {
+    await ingestEntry(entry(1, { mal: "42" }), ctx);
+
+    const ids = await db.selectFrom("media_ids").selectAll().execute();
+
+    expect(ids.map((i) => i.external_id).sort()).toEqual(["1", "42"]);
+  });
+
+  it("counts unmapped tags for the curation report", async () => {
+    await ingestEntry(entry(1), ctx);
+
+    // genres never count toward the unmapped report, tags only
+    expect(ctx.stats.unmappedTags.get("Mystery")).toBe(1);
+    expect(ctx.stats.unmappedTags.has("Space")).toBe(false);
+  });
+
+  it("is idempotent on rerun", async () => {
+    await ingestEntry(entry(1), ctx);
+    await ingestEntry(entry(1), ctx);
+
+    const media = await db.selectFrom("media").selectAll().execute();
+    const ids = await db.selectFrom("media_ids").selectAll().execute();
+
+    // media_people holds staff and studios: Director + Sunrise
+    const people = await db.selectFrom("media_people").selectAll().execute();
+
+    expect(media).toHaveLength(1);
+
+    // media_ids links both the own id and the fixture refs.mal id
+    expect(ids).toHaveLength(2);
+    expect(people).toHaveLength(2);
+  });
+
+  it("accumulates refs but replaces features on rerun", async () => {
+    await ingestEntry(entry(1), ctx);
+    await ingestEntry(entry(1, { mal: "42" }), ctx);
+
+    const ids = await db.selectFrom("media_ids").selectAll().execute();
+    const tags = await db.selectFrom("media_tags").selectAll().execute();
+
+    // (anilist, 1), (mal, 42) and (mal, 100) from the fixture refs
+    expect(ids).toHaveLength(3);
+    expect(tags).toHaveLength(2);
+  });
+
+  it("writes library rows only after the catalog row exists", async () => {
+    await ingestEntry(entry(1), ctx);
+
+    await db
+      .insertInto("library")
+      .values({
+        internal_id: 1,
+        status: "watching",
+        score: 8,
+        progress: 3,
+        updated_at: new Date().toISOString(),
+      })
+      .execute();
+
+    await ingestEntry(entry(1), ctx);
+
+    const library = await db.selectFrom("library").selectAll().execute();
+
+    expect(library).toHaveLength(1);
+    expect(library[0].score).toBe(8);
+  });
+});

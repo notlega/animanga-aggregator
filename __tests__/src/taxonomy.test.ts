@@ -1,12 +1,11 @@
-import { describe, expect, it } from "vitest";
-
 import {
   buildTaxonomy,
   normalizeLabel,
   TaxonomyEntrySchema,
   type TaxonomyFile,
   TaxonomyFileSchema,
-} from "../taxonomy";
+} from "@src/taxonomy";
+import { describe, expect, it } from "vitest";
 
 const fixture: TaxonomyFile = {
   version: 1,

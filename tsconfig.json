@@ -1,5 +1,14 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "paths": {
+      "@crawl/*": ["./crawl/*"],
+      "@db/*": ["./db/*"],
+      "@recs/*": ["./recs/*"],
+      "@src/*": ["./src/*"],
+      "@scripts/*": ["./scripts/*"]
+    }
+  },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "node_modules"]
 }

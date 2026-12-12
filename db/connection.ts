@@ -1,0 +1,225 @@
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import Database from "better-sqlite3";
+import { Kysely, SqliteDialect, sql } from "kysely";
+
+import type { Database as Db } from "./types";
+
+/**
+ * applies the schema, idempotent so every boot is safe
+ *
+ * @param db - the kysely handle
+ */
+async function migrate(db: Kysely<Db>): Promise<void> {
+  let media = db.schema.createTable("media").ifNotExists();
+
+  media = media
+    .addColumn("internal_id", "integer", (col) =>
+      col.primaryKey().autoIncrement(),
+    )
+    .addColumn("type", "text", (col) => col.notNull())
+    .addColumn("provider", "text", (col) => col.notNull())
+    .addColumn("external_id", "text", (col) => col.notNull())
+    .addColumn("title_romaji", "text")
+    .addColumn("title_english", "text")
+    .addColumn("title_native", "text")
+    .addColumn("synopsis", "text")
+    .addColumn("format", "text")
+    .addColumn("status", "text")
+    .addColumn("season_year", "integer")
+    .addColumn("start_year", "integer")
+    .addColumn("score", "real")
+    .addColumn("score_raw", "text")
+    .addColumn("popularity", "integer")
+    .addColumn("popularity_rank", "integer")
+    .addColumn("created_at", "text", (col) =>
+      col.notNull().defaultTo(sql`(datetime('now'))`),
+    )
+    .addColumn("updated_at", "text", (col) => col.notNull());
+
+  await media.execute();
+
+  await db.schema
+    .createIndex("idx_media_provider_external")
+    .ifNotExists()
+    .on("media")
+    .columns(["provider", "external_id"])
+    .unique()
+    .execute();
+
+  let ids = db.schema.createTable("media_ids").ifNotExists();
+
+  ids = ids
+    .addColumn("internal_id", "integer", (col) =>
+      col.references("media.internal_id").notNull(),
+    )
+    .addColumn("provider", "text", (col) => col.notNull())
+    .addColumn("external_id", "text", (col) => col.notNull());
+
+  await ids.execute();
+
+  await db.schema
+    .createIndex("idx_media_ids_provider_external")
+    .ifNotExists()
+    .on("media_ids")
+    .columns(["provider", "external_id"])
+    .execute();
+
+  await db.schema
+    .createIndex("idx_media_ids_internal")
+    .ifNotExists()
+    .on("media_ids")
+    .column("internal_id")
+    .execute();
+
+  let genres = db.schema.createTable("media_genres").ifNotExists();
+
+  genres = genres
+    .addColumn("internal_id", "integer", (col) =>
+      col.references("media.internal_id").notNull(),
+    )
+    .addColumn("canonical_id", "text", (col) => col.notNull())
+    .addColumn("provider", "text", (col) => col.notNull())
+    .addColumn("raw", "text", (col) => col.notNull())
+    .addPrimaryKeyConstraint("pk_media_genres", [
+      "internal_id",
+      "canonical_id",
+    ]);
+
+  await genres.execute();
+
+  let tags = db.schema.createTable("media_tags").ifNotExists();
+
+  tags = tags
+    .addColumn("internal_id", "integer", (col) =>
+      col.references("media.internal_id").notNull(),
+    )
+    .addColumn("canonical_id", "text")
+    .addColumn("provider", "text", (col) => col.notNull())
+    .addColumn("raw", "text", (col) => col.notNull())
+    .addColumn("rank", "integer")
+    .addPrimaryKeyConstraint("pk_media_tags", [
+      "internal_id",
+      "provider",
+      "raw",
+    ]);
+
+  await tags.execute();
+
+  await db.schema
+    .createIndex("idx_media_tags_canonical")
+    .ifNotExists()
+    .on("media_tags")
+    .column("canonical_id")
+    .execute();
+
+  let people = db.schema.createTable("media_people").ifNotExists();
+
+  people = people
+    .addColumn("internal_id", "integer", (col) =>
+      col.references("media.internal_id").notNull(),
+    )
+    .addColumn("person", "text", (col) => col.notNull())
+    .addColumn("role", "text", (col) => col.notNull())
+    .addPrimaryKeyConstraint("pk_media_people", [
+      "internal_id",
+      "person",
+      "role",
+    ]);
+
+  await people.execute();
+
+  await db.schema
+    .createIndex("idx_media_people_person")
+    .ifNotExists()
+    .on("media_people")
+    .column("person")
+    .execute();
+
+  let library = db.schema.createTable("library").ifNotExists();
+
+  library = library
+    .addColumn("internal_id", "integer", (col) =>
+      col.primaryKey().references("media.internal_id"),
+    )
+    .addColumn("status", "text", (col) => col.notNull())
+    .addColumn("score", "real")
+    .addColumn("progress", "integer", (col) => col.notNull().defaultTo(0))
+    .addColumn("needs_review", "integer", (col) => col.notNull().defaultTo(0))
+    .addColumn("user_modified_at", "text")
+    .addColumn("created_at", "text", (col) =>
+      col.notNull().defaultTo(sql`(datetime('now'))`),
+    )
+    .addColumn("updated_at", "text", (col) => col.notNull());
+
+  await library.execute();
+
+  let sources = db.schema.createTable("library_sources").ifNotExists();
+
+  sources = sources
+    .addColumn("id", "integer", (col) => col.primaryKey().autoIncrement())
+    .addColumn("internal_id", "integer", (col) =>
+      col.references("library.internal_id").notNull(),
+    )
+    .addColumn("source", "text", (col) => col.notNull())
+    .addColumn("source_ref", "text", (col) => col.notNull())
+    .addColumn("status", "text")
+    .addColumn("score", "real")
+    .addColumn("progress", "integer")
+    .addColumn("imported_at", "text", (col) => col.notNull());
+
+  await sources.execute();
+
+  await db.schema
+    .createIndex("idx_library_sources_internal")
+    .ifNotExists()
+    .on("library_sources")
+    .column("internal_id")
+    .execute();
+
+  let review = db.schema.createTable("review_queue").ifNotExists();
+
+  review = review
+    .addColumn("id", "integer", (col) => col.primaryKey().autoIncrement())
+    .addColumn("raw_title", "text", (col) => col.notNull())
+    .addColumn("source", "text", (col) => col.notNull())
+    .addColumn("source_ref", "text")
+    .addColumn("candidates", "text", (col) => col.notNull())
+    .addColumn("resolved_internal_id", "integer")
+    .addColumn("resolved", "integer", (col) => col.notNull().defaultTo(0));
+
+  await review.execute();
+
+  await db.schema
+    .createTable("meta")
+    .ifNotExists()
+    .addColumn("key", "text", (col) => col.primaryKey())
+    .addColumn("value", "text", (col) => col.notNull())
+    .execute();
+}
+
+/**
+ * opens the catalog database
+ *
+ * creates parent dirs, applies the schema idempotently, enables WAL and
+ * foreign keys. kysely over better-sqlite3: sync driver under an async api
+ *
+ * @param path - sqlite file path, from config.dataDir
+ * @returns the kysely handle
+ */
+export async function openDb(path: string): Promise<Kysely<Db>> {
+  mkdirSync(dirname(path), { recursive: true });
+
+  const sqlite = new Database(path);
+
+  sqlite.pragma("journal_mode = WAL");
+  sqlite.pragma("foreign_keys = ON");
+
+  const db = new Kysely<Db>({
+    dialect: new SqliteDialect({ database: sqlite }),
+  });
+
+  await migrate(db);
+
+  return db;
+}

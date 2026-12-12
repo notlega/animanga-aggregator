@@ -1,17 +1,16 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { writeCheckpoint } from "../libs/checkpoint";
-import { crawl } from "../libs/crawl";
+import { writeCheckpoint } from "@crawl/libs/checkpoint";
+import { crawl } from "@crawl/libs/crawl";
 import type {
   CrawlPair,
   NormalisedEntry,
   PageAdapter,
   PageResult,
   PartitionSpec,
-} from "../types";
+} from "@crawl/types";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 describe("crawl", () => {
   let dir: string;

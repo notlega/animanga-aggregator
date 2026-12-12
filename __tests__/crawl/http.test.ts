@@ -1,6 +1,5 @@
+import { createRateLimitedFetch, ensureOk } from "@crawl/libs/http";
 import { describe, expect, it, vi } from "vitest";
-
-import { createRateLimitedFetch, ensureOk } from "../libs/http";
 
 function makeHarness() {
   const clock = { value: 0 };
@@ -119,6 +118,54 @@ describe("createRateLimitedFetch", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(sleeps).toContain(30_000);
     expect(sleeps).toContain(60_000);
+  });
+
+  it("retries network failures with the fallback backoff", async () => {
+    const { clock, sleeps, sleep } = makeHarness();
+    let calls = 0;
+
+    const fetchMock = vi.fn(async () => {
+      calls += 1;
+
+      if (calls === 1) {
+        throw new TypeError("fetch failed");
+      }
+
+      return new Response("ok", { status: 200 });
+    });
+
+    const fetch = createRateLimitedFetch({
+      intervalMs: 2100,
+      now: () => clock.value,
+      sleep,
+      fetchImpl: fetchMock,
+    });
+
+    const response = await fetch("https://api.example.com");
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(sleeps).toContain(30_000);
+  });
+
+  it("rethrows network failures once retries run out", async () => {
+    const { clock, sleep } = makeHarness();
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    });
+
+    const fetch = createRateLimitedFetch({
+      intervalMs: 2100,
+      maxRetries: 1,
+      now: () => clock.value,
+      sleep,
+      fetchImpl: fetchMock,
+    });
+
+    await expect(fetch("https://api.example.com")).rejects.toThrow(
+      "fetch failed",
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("buckets five requests over at least four intervals", async () => {
