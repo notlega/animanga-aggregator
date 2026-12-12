@@ -1,6 +1,15 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { promisify } from "node:util";
+import { gunzip } from "node:zlib";
 import { writeCheckpoint } from "@crawl/libs/checkpoint";
 import { crawl } from "@crawl/libs/crawl";
 import type {
@@ -11,6 +20,8 @@ import type {
   PartitionSpec,
 } from "@crawl/types";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+const gunzipAsync = promisify(gunzip);
 
 describe("crawl", () => {
   let dir: string;
@@ -102,6 +113,52 @@ describe("crawl", () => {
     await expect(
       crawl(pair, mockAdapter({}), { dataDir: dir }),
     ).rejects.toThrow(/output exists/);
+  });
+
+  it("archives a completed output and recrawls when archive is set", async () => {
+    const adapter = mockAdapter({
+      "anime-TV-false:1": { entries: [entry(1)], hasNextPage: false },
+      "anime-MOVIE-false:1": { entries: [entry(2)], hasNextPage: false },
+    });
+
+    await writeFile(outPath(), "existing\n", "utf-8");
+
+    const result = await crawl(pair, adapter, { dataDir: dir, archive: true });
+
+    expect(result).toEqual({ totalEntries: 2, pagesCrawled: 2 });
+
+    const archives = (await readdir(join(dir, "raw"))).filter((name) =>
+      name.endsWith(".jsonl.gz"),
+    );
+
+    expect(archives).toHaveLength(1);
+    expect(archives[0]).toMatch(/^\d+-anilist-anime\.jsonl\.gz$/);
+
+    const archived = await gunzipAsync(
+      await readFile(join(dir, "raw", archives[0])),
+    );
+
+    expect(archived.toString()).toBe("existing\n");
+
+    const lines = (await readFile(outPath(), "utf-8")).trimEnd().split("\n");
+
+    expect(lines).toHaveLength(2);
+    expect(JSON.parse(lines[0]).externalId).toBe("1");
+  });
+
+  it("refuses to archive an incomplete crawl", async () => {
+    await writeFile(outPath(), "data\n", "utf-8");
+    await writeCheckpoint(outPath(), {
+      provider: "anilist",
+      type: "anime",
+      outPath: outPath(),
+      entryCount: 1,
+      partitions: [{ key: "anime-TV-false", nextPage: 2, done: false }],
+    });
+
+    await expect(
+      crawl(pair, mockAdapter({}), { dataDir: dir, archive: true }),
+    ).rejects.toThrow(/incomplete crawl/);
   });
 
   it("resumes inside the exact partition it died in", async () => {

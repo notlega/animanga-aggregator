@@ -17,12 +17,14 @@ crawls specified providers for anime/manga data using providers enabled in confi
 
   --type [anime|manga]                - specifies what type of data to crawl, leave blank for both
   --resume [existing jsonl file path] - resumes crawl from an existing jsonl file (single pair only)
+  --archive                           - gzips a completed jsonl to <epoch>-<provider>-<type>.jsonl.gz before a fresh crawl
   --help                              - prints this help message
 
 EXAMPLES:
   crawl                              - crawls both types from every provider enabled in config.json
   crawl anilist                      - crawls both types from anilist (where anilist is enabled)
   crawl --type manga                 - crawls manga from every manga provider enabled in config.json
+  crawl anilist --type manga --archive - archives the finished manga jsonl and recrawls it fresh
   crawl mal --type anime --resume data/raw/mal-anime.jsonl - resumes the mal anime crawl
 `;
 
@@ -142,6 +144,9 @@ async function main(argv: string[]): Promise<number> {
         type: {
           type: "string",
         },
+        archive: {
+          type: "boolean",
+        },
         help: {
           type: "boolean",
         },
@@ -152,6 +157,10 @@ async function main(argv: string[]): Promise<number> {
       console.info(helpMessage);
 
       return 0;
+    }
+
+    if (values.archive && values.resume !== undefined) {
+      fail("--archive cannot be combined with --resume", helpMessage);
     }
 
     const config = loadConfig();
@@ -177,6 +186,7 @@ async function main(argv: string[]): Promise<number> {
         createAdapter(pair.provider, pair.type),
         {
           resumePath: values.resume,
+          archive: values.archive === true,
           dataDir: config.dataDir,
         },
       );

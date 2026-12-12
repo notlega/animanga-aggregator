@@ -1,4 +1,4 @@
-import { readFile, rename, rm, writeFile } from "node:fs/promises";
+import { access, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { MEDIA_TYPES, type MediaType } from "@libs/consts";
 
 export interface PartitionState {
@@ -109,6 +109,25 @@ export async function readCheckpoint(
     );
 
     return null;
+  }
+}
+
+/**
+ * checks whether a checkpoint file exists for the output
+ *
+ * a completed crawl always leaves no checkpoint behind, so a present file
+ * marks an incomplete run
+ *
+ * @param outPath - the JSONL path whose sibling .state.json to check
+ * @returns true when a checkpoint file exists
+ */
+export async function hasCheckpoint(outPath: string): Promise<boolean> {
+  try {
+    await access(`${outPath}.state.json`);
+
+    return true;
+  } catch {
+    return false;
   }
 }
 

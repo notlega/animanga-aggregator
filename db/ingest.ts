@@ -46,6 +46,7 @@ async function upsertMedia(
     status: entry.status,
     season_year: entry.seasonYear,
     start_year: entry.startYear,
+    country_of_origin: entry.country,
     score: entry.score,
     score_raw: entry.scoreRaw === null ? null : JSON.stringify(entry.scoreRaw),
     popularity: entry.popularity,
