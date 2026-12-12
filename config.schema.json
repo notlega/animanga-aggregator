@@ -4,14 +4,14 @@
   "properties": {
     "dataDir": { "default": "data", "type": "string" },
     "providers": {
+      "default": {},
       "type": "object",
       "properties": {
         "mal": {
           "type": "object",
           "properties": { "clientId": { "type": "string" } }
         }
-      },
-      "required": ["mal"]
+      }
     },
     "anime": {
       "oneOf": [
@@ -69,5 +69,5 @@
       }
     }
   },
-  "required": ["providers", "anime", "manga"]
+  "required": ["anime", "manga"]
 }

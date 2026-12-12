@@ -1,8 +1,9 @@
 {
   "$schema": "./config.schema.json",
-  "dataDir": "data",
   "providers": {
-    "mal": { "clientId": "clientidstring" }
+    "mal": {
+      "clientId": "malclientid"
+    }
   },
   "anime": {
     "enabled": false

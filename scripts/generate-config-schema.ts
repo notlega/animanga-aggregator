@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { ConfigSchema } from "../src/config";
 
-const main = async () => {
+async function main() {
   const fileName = "config.schema.json";
   const filePath = join(import.meta.dirname, "..", fileName);
   const configJSON = ConfigSchema.toJSONSchema({
@@ -15,6 +15,6 @@ const main = async () => {
 
   await writeFile(filePath, strConfigJSON);
   execSync(`biome check --write ${filePath}`);
-};
+}
 
 await main();

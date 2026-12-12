@@ -1,14 +1,9 @@
 import { readFile } from "node:fs/promises";
 
 import { z } from "zod";
+import { PROVIDERS } from "./consts";
 
-export const TAXONOMY_PROVIDERS = [
-  "anilist",
-  "mal",
-  "mangabaka",
-  "anidb",
-  "comick",
-] as const;
+export const TAXONOMY_PROVIDERS = [...PROVIDERS];
 
 export type TaxonomyProvider = (typeof TAXONOMY_PROVIDERS)[number];
 
