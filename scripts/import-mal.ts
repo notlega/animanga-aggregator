@@ -51,6 +51,15 @@ async function main(argv: string[]): Promise<number> {
   const db = await openDb(`${config.dataDir}/animanga.db`);
 
   try {
+    const catalog = await db
+      .selectFrom("media")
+      .select((eb) => eb.fn.countAll<number>().as("count"))
+      .executeTakeFirstOrThrow();
+
+    if (catalog.count === 0) {
+      fail("catalog db empty - run pnpm build:db first", helpMessage);
+    }
+
     const provider = getImportProvider("mal");
     const entries = provider.parse(xml, filePath);
     const stats = await importEntries(db, provider, entries);
