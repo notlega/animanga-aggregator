@@ -1,14 +1,14 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // Node-only pipeline + server code: crawlers, taxonomy, build-db, rec engine.
-  // Browser-bound Preact island tests, if they ever appear, should get their
+  // node-only pipeline + server code: crawlers, taxonomy, build-db, rec engine.
+  // browser-bound component tests, if they ever appear, should get their
   // own project entry with environment "jsdom" instead of flipping this one.
   test: {
     environment: "node",
     include: ["__tests__/**/*.test.ts"],
-    exclude: ["**/node_modules/**", "**/dist/**", ".astro/**"],
-    // tests import describe/it/expect explicitly — keeps biome's
+    exclude: ["**/node_modules/**", "**/dist/**", "**/dist-server/**"],
+    // tests import describe/it/expect explicitly - keeps biome's
     // noUndeclaredGlobals happy and grep-friendly
     globals: false,
   },
@@ -34,6 +34,10 @@ export default defineConfig({
       {
         find: "@scripts",
         replacement: new URL("./scripts", import.meta.url).pathname,
+      },
+      {
+        find: "@server",
+        replacement: new URL("./server", import.meta.url).pathname,
       },
     ],
   },

@@ -3,6 +3,7 @@ config.json
 
 # build output
 dist/
+dist-server/
 
 # generated types
 .astro/

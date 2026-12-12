@@ -1,15 +1,26 @@
 {
-  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2025"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node"],
     "paths": {
       "@crawl/*": ["./crawl/*"],
       "@db/*": ["./db/*"],
       "@library/*": ["./library/*"],
       "@libs/*": ["./libs/*"],
       "@recs/*": ["./recs/*"],
-      "@scripts/*": ["./scripts/*"]
+      "@scripts/*": ["./scripts/*"],
+      "@server/*": ["./server/*"]
     }
   },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules"]
+  "include": ["**/*"],
+  "exclude": ["dist", "dist-server", "node_modules", "src"]
 }
