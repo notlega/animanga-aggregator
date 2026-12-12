@@ -67,6 +67,7 @@ async function upsertMedia(
         status: (eb) => eb.ref("excluded.status"),
         season_year: (eb) => eb.ref("excluded.season_year"),
         start_year: (eb) => eb.ref("excluded.start_year"),
+        country_of_origin: (eb) => eb.ref("excluded.country_of_origin"),
         score: (eb) => eb.ref("excluded.score"),
         score_raw: (eb) => eb.ref("excluded.score_raw"),
         popularity: (eb) => eb.ref("excluded.popularity"),

@@ -53,6 +53,7 @@ const entry = (
   refs,
   type: "anime",
   titles: { romaji: `t${externalId}`, english: null, native: null },
+  country: null,
   genres: ["Sci-Fi", "UnknownGenre"],
   tags: [
     { name: "Space", rank: 90 },

@@ -40,6 +40,7 @@ describe("crawl", () => {
     refs: {},
     type: "anime",
     titles: { romaji: `t${n}`, english: null, native: null },
+    country: null,
     genres: [],
     tags: [],
     studios: [],

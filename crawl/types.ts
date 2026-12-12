@@ -61,6 +61,9 @@ export interface NormalisedEntry {
   };
   type: MediaType;
   titles: { romaji: string; english: string | null; native: string | null };
+
+  /** iso country code of origin, JP manga, KR manhwa, CN/TW manhua */
+  country: string | null;
   genres: string[];
   tags: { name: string; rank: number | null }[];
   studios: string[];

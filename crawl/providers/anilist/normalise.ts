@@ -44,7 +44,7 @@ function dedupeStaff(edges: StaffEdge[]): NormalisedEntry["staff"] {
  * knows both schemas
  *
  * anilist casing never escapes: ids land in refs as TEXT, enums are
- * canonicalised, scores and popularity pass through as raw inputs for build-db.
+ * canonicalised, scores and popularity pass through as raw inputs for build-db
  * idMal of 0 or null means unknown upstream, the ref key is omitted
  *
  * @param raw - the media block from the graphql response
@@ -71,6 +71,7 @@ export function normaliseMedia(
       english: raw.title?.english ?? null,
       native: raw.title?.native ?? null,
     },
+    country: raw.countryOfOrigin,
     genres: raw.genres ?? [],
     tags: (raw.tags ?? [])
       .filter((tag) => tag.name.length > 0)

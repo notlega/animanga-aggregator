@@ -8,7 +8,7 @@ const MEDIA_FIELDS = `
     genres tags { name rank }
     studios(isMain: true) { nodes { name } }
     staff(perPage: 8, sort: FAVOURITES_DESC) { edges { role node { name { full } } } }
-    averageScore popularity format status seasonYear startDate { year }`;
+    averageScore popularity format status seasonYear startDate { year } countryOfOrigin`;
 
 const MANGA_ONLY_FIELDS = `
     chapters volumes`;

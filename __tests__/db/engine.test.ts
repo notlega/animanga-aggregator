@@ -71,6 +71,7 @@ const work = (
     refs: {},
     type: "anime",
     titles: { romaji: title, english: null, native: null },
+    country: null,
     genres: [],
     tags: [],
     studios: [],

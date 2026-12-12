@@ -121,6 +121,7 @@ const bebopRaw = {
   status: "FINISHED",
   seasonYear: 1998,
   startDate: { year: 1998 },
+  countryOfOrigin: "JP",
   description: "No more aftertaste...",
 } satisfies AniListMedia;
 
@@ -155,6 +156,22 @@ describe("normaliseMedia", () => {
     const entry = normaliseMedia({ ...bebopRaw, idMal: 0 }, "anime");
 
     expect(entry.refs.mal).toBeUndefined();
+  });
+
+  it("maps countryOfOrigin through", () => {
+    const entry = normaliseMedia(bebopRaw, "anime");
+
+    expect(entry.country).toBe("JP");
+
+    const manhwa = normaliseMedia(
+      { ...bebopRaw, countryOfOrigin: "KR" },
+      "manga",
+    );
+
+    expect(manhwa.country).toBe("KR");
+    expect(
+      normaliseMedia({ ...bebopRaw, countryOfOrigin: null }, "manga").country,
+    ).toBeNull();
   });
 
   it("title-cases enum roles", () => {
