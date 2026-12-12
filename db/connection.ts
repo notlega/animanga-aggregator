@@ -184,6 +184,7 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .addColumn("raw_title", "text", (col) => col.notNull())
     .addColumn("source", "text", (col) => col.notNull())
     .addColumn("source_ref", "text")
+    .addColumn("media_type", "text")
     .addColumn("candidates", "text", (col) => col.notNull())
     .addColumn("resolved_internal_id", "integer")
     .addColumn("resolved", "integer", (col) => col.notNull().defaultTo(0));

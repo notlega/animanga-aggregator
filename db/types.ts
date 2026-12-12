@@ -101,6 +101,7 @@ export interface MediaPeopleTable {
 /** canonical user library status */
 export type LibraryStatus =
   | "watching"
+  | "reading"
   | "completed"
   | "on_hold"
   | "dropped"
@@ -169,6 +170,9 @@ export interface ReviewQueueTable {
 
   /** source specific reference, null when the source has none */
   source_ref: string | null;
+
+  /** anime or manga, null when the source gives no type */
+  media_type: string | null;
 
   /** candidate internal ids, best match first */
   candidates: JSONColumnType<number[]>;

@@ -9,6 +9,7 @@
     "astro": "astro",
     "build": "astro build",
     "build:db": "tsx db/build-db.ts",
+    "import:mal": "tsx scripts/import-mal.ts",
     "crawl": "tsx crawl/index.ts",
     "dev": "astro dev",
     "fix": "biome check --write",
@@ -23,6 +24,7 @@
   "dependencies": {
     "astro": "^7.5.0",
     "better-sqlite3": "^13.2.0",
+    "fast-xml-parser": "^5.12.1",
     "kysely": "^0.29.9",
     "zod": "^4.6.7"
   },
