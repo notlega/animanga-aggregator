@@ -1,7 +1,7 @@
 import type { Kysely } from "kysely";
 
 import type { Database } from "../db/types";
-import { loadFeatureMaps } from "./features";
+import { CHUNK, loadFeatureMaps } from "./features";
 import type { FeatureBlocks, Weights } from "./score";
 import { scoreBreakdown } from "./score";
 
@@ -201,18 +201,28 @@ async function loadRows(
     return [];
   }
 
-  return await db
-    .selectFrom("media")
-    .select([
-      "internal_id",
-      "provider",
-      "external_id",
-      "title_romaji",
-      "title_english",
-      "title_native",
-    ])
-    .where("internal_id", "in", [...ids])
-    .execute();
+  // sqlite has a bound-variable cap, huge candidate sets must chunk
+  const rows: CandidateRow[] = [];
+
+  for (let i = 0; i < ids.size; i += CHUNK) {
+    const chunk = [...ids].slice(i, i + CHUNK);
+    const batch = await db
+      .selectFrom("media")
+      .select([
+        "internal_id",
+        "provider",
+        "external_id",
+        "title_romaji",
+        "title_english",
+        "title_native",
+      ])
+      .where("internal_id", "in", chunk)
+      .execute();
+
+    rows.push(...batch);
+  }
+
+  return rows;
 }
 
 /**

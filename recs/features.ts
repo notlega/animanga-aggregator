@@ -3,7 +3,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "../db/types";
 import type { FeatureBlocks } from "./score";
 
-const CHUNK = 500;
+export const CHUNK = 500;
 
 /**
  * loads feature blocks for many media rows in batches
