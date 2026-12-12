@@ -1,6 +1,8 @@
-import { createReadStream } from "node:fs";
+import { createReadStream, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { hasCheckpoint } from "@crawl/libs/checkpoint";
+import { CliError, fail } from "@libs/cli";
 import { loadConfig } from "@libs/config";
 import { loadTaxonomy } from "@libs/taxonomy";
 
@@ -9,13 +11,15 @@ import { openDb } from "./connection";
 import { type IngestContext, type IngestStats, ingestEntry } from "./ingest";
 
 const helpMessage = `
-USAGE: build:db [--help]
+USAGE: build:db [--allow-partial] [--help]
 rebuilds data/animanga.db from the raw jsonl files in data/raw
 
-  --help - prints this help message
+  --allow-partial - allows building while a crawl is incomplete or a type is missing
+  --help          - prints this help message
 
 EXAMPLES:
   build:db
+  build:db --allow-partial
 `;
 
 /**
@@ -42,7 +46,9 @@ async function* linesWithIndex(path: string): AsyncGenerator<[number, string]> {
  * rebuilds data/animanga.db from data/raw jsonl files
  *
  * idempotent: upserts on (provider, external_id), feature rows rebuilt per
- * entry. prints an unmapped tag frequency report for taxonomy curation
+ * entry. refuses incomplete crawls unless --allow-partial, records
+ * build_partial in meta. prints an unmapped tag frequency report for
+ * taxonomy curation
  */
 async function main(): Promise<number> {
   if (process.argv.includes("--help")) {
@@ -51,15 +57,36 @@ async function main(): Promise<number> {
     return 0;
   }
 
+  const allowPartial = process.argv.includes("--allow-partial");
   const config = loadConfig();
   const taxonomy = await loadTaxonomy(join("data", "taxonomy.json"));
   const db = await openDb(join(config.dataDir, "animanga.db"));
 
+  let partial = false;
   const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
   const ctx: IngestContext = { db, taxonomy, stats };
 
   for (const type of ["anime", "manga"] as const) {
     const rawPath = join(config.dataDir, "raw", `anilist-${type}.jsonl`);
+
+    if (!existsSync(rawPath)) {
+      console.info(`skipped ${type}: no jsonl in data/raw`);
+      partial = true;
+
+      continue;
+    }
+
+    if (await hasCheckpoint(rawPath)) {
+      if (!allowPartial) {
+        fail(
+          `incomplete crawl: ${rawPath}.state.json exists - finish or resume the crawl, or pass --allow-partial`,
+          helpMessage,
+        );
+      }
+
+      partial = true;
+    }
+
     let count = 0;
 
     for await (const [index, line] of linesWithIndex(rawPath)) {
@@ -89,11 +116,18 @@ async function main(): Promise<number> {
     console.info(`ingested ${type}: ${count} entries`);
   }
 
+  if (stats.entries === 0) {
+    console.error("no jsonl files in data/raw, run pnpm crawl first");
+
+    return 1;
+  }
+
   await db
     .insertInto("meta")
     .values([
       { key: "build_finished_at", value: new Date().toISOString() },
       { key: "ingested_entries", value: String(stats.entries) },
+      { key: "build_partial", value: partial ? "1" : "0" },
     ])
     .onConflict((oc) =>
       oc.doUpdateSet({ value: (eb) => eb.ref("excluded.value") }),
@@ -116,6 +150,12 @@ async function main(): Promise<number> {
 try {
   process.exit(await main());
 } catch (error) {
+  if (error instanceof CliError) {
+    console.error(error.message);
+
+    process.exit(1);
+  }
+
   if ((error as NodeJS.ErrnoException).code === "ENOENT") {
     console.error("raw jsonl not found, run pnpm crawl first");
 
