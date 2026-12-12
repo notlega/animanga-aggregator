@@ -8,7 +8,7 @@ const CHUNK = 500;
 /**
  * loads feature blocks for many media rows in batches
  *
- * canonical taxonomy ids are the vocabulary, provider raw names never mix.
+ * canonical taxonomy ids are the vocabulary, provider raw names never mix
  * studios live in media_people with role = "studio". every staff role counts:
  * jaccard in the scoring fns keeps author-heavy matches bounded
  *

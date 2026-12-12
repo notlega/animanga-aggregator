@@ -8,7 +8,7 @@ import { createAniListAdapter } from "./anilist/adapter";
  * the rate limiter is composed once per provider here and shared across every
  * page of a crawl session, pacing state lives for the whole session
  *
- * @param provider - provider id from src/consts
+ * @param provider - provider id from libs/consts
  * @param type - media type the adapter will crawl
  * @returns the adapter for crawl()
  * @throws {Error} on unregistered providers

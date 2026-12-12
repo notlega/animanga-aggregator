@@ -1,4 +1,4 @@
-import type { MediaType, ProviderId } from "../src/consts";
+import type { MediaType, ProviderId } from "@libs/consts";
 
 export type { MediaType, ProviderId };
 

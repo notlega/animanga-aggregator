@@ -1,6 +1,5 @@
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
-
-import { MEDIA_TYPES, type MediaType } from "../../src/consts";
+import { MEDIA_TYPES, type MediaType } from "@libs/consts";
 
 export interface PartitionState {
   /** partition key from the adapter spec list */

@@ -1,8 +1,18 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { TaxonomyProvider } from "@libs/taxonomy";
+import { TAXONOMY_PROVIDERS } from "@libs/taxonomy";
+import { normaliseText } from "@libs/text";
 
-import type { TaxonomyProvider } from "../src/taxonomy";
-import { normalizeLabel, TAXONOMY_PROVIDERS } from "../src/taxonomy";
+const helpMessage = `
+USAGE: seed:taxonomy [--help]
+fetches genre and tag enums from anilist and mangabaka and writes the seed file
+
+  --help - prints this help message
+
+EXAMPLES:
+  seed:taxonomy
+`;
 
 const UA = "animanga-aggregator-dev (local personal tool)";
 const DATA_DIR = "data";
@@ -182,14 +192,14 @@ function findByLabel(
   provider: TaxonomyProvider,
   label: string,
 ): SeedEntry | undefined {
-  const key = normalizeLabel(label);
+  const key = normaliseText(label);
 
   return entries.find((e) => {
-    if (normalizeLabel(e.name) === key) {
+    if (normaliseText(e.name) === key) {
       return true;
     }
 
-    return e.aliases[provider].some((a) => normalizeLabel(a) === key);
+    return e.aliases[provider].some((a) => normaliseText(a) === key);
   });
 }
 
@@ -201,6 +211,12 @@ function addAlias(entry: SeedEntry, provider: TaxonomyProvider, label: string) {
 }
 
 async function main() {
+  if (process.argv.includes("--help")) {
+    console.info(helpMessage);
+
+    process.exit(0);
+  }
+
   await mkdir(RAW_DIR, { recursive: true });
 
   const anilist = await fetchAniList();

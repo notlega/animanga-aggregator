@@ -1,7 +1,7 @@
+import type { Taxonomy } from "@libs/taxonomy";
 import type { Insertable, Kysely, Transaction } from "kysely";
 
 import type { NormalisedEntry } from "../crawl/types";
-import type { Taxonomy } from "../src/taxonomy";
 import type { Database, MediaTable } from "./types";
 
 export interface IngestStats {

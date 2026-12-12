@@ -1,51 +1,72 @@
-import { openDb } from "../db/connection";
-import { similar } from "../recs/engine";
-import { loadConfig } from "../src/config";
+import { openDb } from "@db/connection";
+import { fail, runCli } from "@libs/cli";
+import { loadConfig } from "@libs/config";
+import { similar } from "@recs/engine";
+
+const helpMessage = `
+USAGE: rec [internalId] [--help]
+prints weighted recs for one catalog work
+
+  internalId - internal id of the work, see the media table
+  --help     - prints this help message
+
+EXAMPLES:
+  rec 42
+`;
 
 /**
  * prints weighted recs for one work to stdout
  *
- * usage: pnpm rec internalId
+ * @param argv - process.argv.slice(2)
+ * @returns the process exit code
  */
-async function main(): Promise<void> {
-  const internalId = Number(process.argv[2]);
+async function main(argv: string[]): Promise<number> {
+  if (argv.includes("--help")) {
+    console.info(helpMessage);
 
-  if (!Number.isInteger(internalId)) {
-    console.error("usage: pnpm rec internalId");
+    return 0;
+  }
 
-    process.exit(1);
+  const internalId = Number(argv[0]);
+
+  if (!Number.isInteger(internalId) || internalId < 1) {
+    fail("missing or invalid internalId", helpMessage);
   }
 
   const config = loadConfig();
   const db = await openDb(`${config.dataDir}/animanga.db`);
 
-  const startedAt = Date.now();
-  const results = await similar(db, internalId, {
-    weights: config.weights,
-    excludeFranchise: true,
-    limit: 20,
-  });
-  const elapsed = Date.now() - startedAt;
+  try {
+    const startedAt = Date.now();
+    const results = await similar(db, internalId, {
+      weights: config.weights,
+      excludeFranchise: true,
+      limit: 20,
+    });
+    const elapsed = Date.now() - startedAt;
 
-  const source = await db
-    .selectFrom("media")
-    .select(["title_english", "title_romaji"])
-    .where("internal_id", "=", internalId)
-    .executeTakeFirst();
+    const source = await db
+      .selectFrom("media")
+      .select(["title_english", "title_romaji"])
+      .where("internal_id", "=", internalId)
+      .executeTakeFirst();
 
-  console.info(
-    `recs for ${source?.title_english ?? source?.title_romaji ?? internalId} (${elapsed}ms)`,
-  );
-
-  for (const rec of results) {
     console.info(
-      `  ${rec.breakdown.total.toFixed(3)}  ${rec.title}  ` +
-        `[g ${rec.breakdown.genres.toFixed(2)} t ${rec.breakdown.tags.toFixed(2)} ` +
-        `s ${rec.breakdown.studios.toFixed(2)} st ${rec.breakdown.staff.toFixed(2)}]`,
+      `recs for ${source?.title_english ?? source?.title_romaji ?? internalId} (${elapsed}ms)`,
     );
+
+    for (const rec of results) {
+      console.info(
+        `  ${rec.breakdown.total.toFixed(3)}  ${rec.title}  ` +
+          `[g ${rec.breakdown.genres.toFixed(2)} t ${rec.breakdown.tags.toFixed(2)} ` +
+          `s ${rec.breakdown.studios.toFixed(2)} st ${rec.breakdown.staff.toFixed(2)}]`,
+      );
+    }
+  } finally {
+    await db.destroy();
   }
 
-  await db.destroy();
+  return 0;
 }
 
-await main();
+runCli(() => main(process.argv.slice(2)));

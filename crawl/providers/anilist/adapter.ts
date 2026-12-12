@@ -17,7 +17,7 @@ export interface AniListAdapterOptions {
  * builds the anilist PageAdapter
  *
  * walks the catalog in disjoint partitions (format x isAdult x seasonYear for
- * known-overflow slices) so no query crosses the 5000-entry page depth cap.
+ * known-overflow slices) so no query crosses the 5000-entry page depth cap
  * surfaces graphql errors loudly, skips malformed rows
  *
  * @param options - media type plus the rate limited fetch from the registry

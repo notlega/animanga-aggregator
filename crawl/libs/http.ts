@@ -73,7 +73,7 @@ export function createRateLimitedFetch(
       try {
         response = await doFetch(url, init);
       } catch (error) {
-        // network level failure (dns, tls, socket), no response to inspect.
+        // network level failure (dns, tls, socket), no response to inspect
         // retry with the same fallback backoff, rethrow once retries run out
         if (attempt >= maxRetries) {
           throw error;

@@ -1,10 +1,10 @@
 import {
   buildTaxonomy,
-  normalizeLabel,
   TaxonomyEntrySchema,
   type TaxonomyFile,
   TaxonomyFileSchema,
-} from "@src/taxonomy";
+} from "@libs/taxonomy";
+import { normaliseText } from "@libs/text";
 import { describe, expect, it } from "vitest";
 
 const fixture: TaxonomyFile = {
@@ -57,9 +57,9 @@ const fixture: TaxonomyFile = {
 
 describe("normalizeLabel", () => {
   it("lowercases, strips punctuation, squeezes whitespace", () => {
-    expect(normalizeLabel("Sci-Fi")).toBe("sci fi");
-    expect(normalizeLabel("  Time   Travel ")).toBe("time travel");
-    expect(normalizeLabel("4-koma")).toBe("4 koma");
+    expect(normaliseText("Sci-Fi")).toBe("sci fi");
+    expect(normaliseText("  Time   Travel ")).toBe("time travel");
+    expect(normaliseText("4-koma")).toBe("4 koma");
   });
 });
 

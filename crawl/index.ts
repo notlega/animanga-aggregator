@@ -1,16 +1,15 @@
 import { parseArgs } from "node:util";
-
-import { ZodError } from "zod";
-
-import { type Config, loadConfig } from "../src/config";
+import { crawl } from "@crawl/libs/crawl";
+import { createAdapter } from "@crawl/providers";
+import { CliError, fail } from "@libs/cli";
+import { type Config, loadConfig } from "@libs/config";
 import {
   MEDIA_TYPES,
   type MediaType,
   PROVIDERS,
   type ProviderId,
-} from "../src/consts";
-import { crawl } from "./libs/crawl";
-import { createAdapter } from "./providers";
+} from "@libs/consts";
+import { ZodError } from "zod";
 
 const helpMessage = `
 USAGE: crawl [provider ...] [--option]
@@ -32,12 +31,6 @@ interface CrawlPair {
   type: MediaType;
 }
 
-class CliError extends Error {}
-
-function fail(message: string): never {
-  throw new CliError(`${message}\n${helpMessage}`);
-}
-
 function providersForType(
   config: Config,
   type: MediaType,
@@ -56,7 +49,7 @@ function resolvePairs(
 
   for (const provider of requested) {
     if (!PROVIDERS.includes(provider as ProviderId)) {
-      fail(`invalid provider: ${provider}`);
+      fail(`invalid provider: ${provider}`, helpMessage);
     }
   }
 
@@ -67,7 +60,7 @@ function resolvePairs(
 
     if (enabled.length === 0) {
       if (types.length === 1) {
-        fail(`${type} is disabled in config.json`);
+        fail(`${type} is disabled in config.json`, helpMessage);
       }
 
       continue;
@@ -80,13 +73,16 @@ function resolvePairs(
 
     for (const provider of requested) {
       if (!selected.has(provider as ProviderId)) {
-        fail(`${provider} is not enabled for ${type} in config.json`);
+        fail(
+          `${provider} is not enabled for ${type} in config.json`,
+          helpMessage,
+        );
       }
     }
 
     for (const provider of selected) {
       if (provider === "mal" && !config.providers.mal?.clientId) {
-        fail(`mal requires providers.mal.clientId in config.json`);
+        fail(`mal requires providers.mal.clientId in config.json`, helpMessage);
       }
 
       pairs.push({ provider, type });
@@ -94,7 +90,10 @@ function resolvePairs(
   }
 
   if (pairs.length === 0) {
-    fail("no crawlable provider/type pairs - check config.json enabled flags");
+    fail(
+      "no crawlable provider/type pairs - check config.json enabled flags",
+      helpMessage,
+    );
   }
 
   return pairs;
@@ -108,6 +107,7 @@ function checkResume(pairs: CrawlPair[], resume: string | undefined): void {
   if (pairs.length !== 1) {
     fail(
       "--resume requires exactly one provider/type pair (narrow with arguments)",
+      helpMessage,
     );
   }
 
@@ -116,12 +116,13 @@ function checkResume(pairs: CrawlPair[], resume: string | undefined): void {
   if (resume !== `data/raw/${provider}-${type}.jsonl`) {
     fail(
       `--resume path must be data/raw/${provider}-${type}.jsonl for this pair`,
+      helpMessage,
     );
   }
 }
 
 /**
- * CLI entry, resolves config driven crawl pairs and runs them sequentially.
+ * CLI entry, resolves config driven crawl pairs and runs them sequentially
  * config.json is the single source of truth for what may be crawled, CLI
  * arguments only narrow it
  *
@@ -160,7 +161,7 @@ async function main(argv: string[]): Promise<number> {
         ? [...MEDIA_TYPES]
         : MEDIA_TYPES.includes(values.type as MediaType)
           ? [values.type as MediaType]
-          : fail(`invalid type: ${values.type}`);
+          : fail(`invalid type: ${values.type}`, helpMessage);
 
     const pairs = resolvePairs(config, positionals, types);
 

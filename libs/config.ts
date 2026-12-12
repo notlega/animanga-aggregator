@@ -54,7 +54,7 @@ export type Config = z.infer<typeof ConfigSchema>;
 const CONFIG_PATH = join(import.meta.dirname, "..", "config.json");
 
 /**
- * Reads and validates config.json.
+ * reads and validates config.json
  *
  * @returns the parsed config with weights normalised
  * @throws {Error} "config.json not found" when the file is missing

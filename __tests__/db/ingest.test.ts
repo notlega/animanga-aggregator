@@ -6,7 +6,7 @@ import {
   buildTaxonomy,
   type TaxonomyFile,
   TaxonomyFileSchema,
-} from "@src/taxonomy";
+} from "@libs/taxonomy";
 import type { Kysely } from "kysely";
 import { beforeEach, describe, expect, it } from "vitest";
 

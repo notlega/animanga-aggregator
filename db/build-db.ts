@@ -1,12 +1,22 @@
 import { createReadStream } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { loadConfig } from "@libs/config";
+import { loadTaxonomy } from "@libs/taxonomy";
 
 import type { NormalisedEntry } from "../crawl/types";
-import { loadConfig } from "../src/config";
-import { loadTaxonomy } from "../src/taxonomy";
 import { openDb } from "./connection";
 import { type IngestContext, type IngestStats, ingestEntry } from "./ingest";
+
+const helpMessage = `
+USAGE: build:db [--help]
+rebuilds data/animanga.db from the raw jsonl files in data/raw
+
+  --help - prints this help message
+
+EXAMPLES:
+  build:db
+`;
 
 /**
  * yields every line of a text file with its 0-based line number
@@ -34,7 +44,13 @@ async function* linesWithIndex(path: string): AsyncGenerator<[number, string]> {
  * idempotent: upserts on (provider, external_id), feature rows rebuilt per
  * entry. prints an unmapped tag frequency report for taxonomy curation
  */
-async function main(): Promise<void> {
+async function main(): Promise<number> {
+  if (process.argv.includes("--help")) {
+    console.info(helpMessage);
+
+    return 0;
+  }
+
   const config = loadConfig();
   const taxonomy = await loadTaxonomy(join("data", "taxonomy.json"));
   const db = await openDb(join(config.dataDir, "animanga.db"));
@@ -93,6 +109,18 @@ async function main(): Promise<void> {
   }
 
   await db.destroy();
+
+  return 0;
 }
 
-await main();
+try {
+  process.exit(await main());
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    console.error("raw jsonl not found, run pnpm crawl first");
+
+    process.exit(1);
+  }
+
+  throw error;
+}

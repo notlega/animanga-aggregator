@@ -1,12 +1,12 @@
 import type { NormalisedEntry } from "@crawl/types";
 import { openDb } from "@db/connection";
 import { type IngestContext, type IngestStats, ingestEntry } from "@db/ingest";
-import { similar } from "@recs/engine";
 import {
   buildTaxonomy,
   type TaxonomyFile,
   TaxonomyFileSchema,
-} from "@src/taxonomy";
+} from "@libs/taxonomy";
+import { similar } from "@recs/engine";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const taxonomyFile: TaxonomyFile = {

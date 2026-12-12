@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
-
 import { z } from "zod";
+
 import { PROVIDERS } from "./consts";
+import { normaliseText } from "./text";
 
 export const TAXONOMY_PROVIDERS = [...PROVIDERS];
 
@@ -61,7 +62,7 @@ export const TaxonomyFileSchema = z
       ]);
 
       for (const label of labels) {
-        const key = normalizeLabel(label);
+        const key = normaliseText(label);
         const owner = seenLoose.get(key);
 
         if (owner && owner !== entry.id) {
@@ -80,14 +81,6 @@ export const TaxonomyFileSchema = z
   });
 
 export type TaxonomyFile = z.infer<typeof TaxonomyFileSchema>;
-
-export function normalizeLabel(label: string): string {
-  return label
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
 
 export interface TaxonomyMatch {
   id: string;
@@ -118,7 +111,7 @@ export function buildTaxonomy(file: TaxonomyFile): Taxonomy {
     }
 
     for (const name of names) {
-      const key = normalizeLabel(name);
+      const key = normaliseText(name);
 
       loose.set(key, self);
     }
@@ -139,7 +132,7 @@ export function buildTaxonomy(file: TaxonomyFile): Taxonomy {
         return exactHit;
       }
 
-      return loose.get(normalizeLabel(raw)) ?? null;
+      return loose.get(normaliseText(raw)) ?? null;
     },
   };
 }
