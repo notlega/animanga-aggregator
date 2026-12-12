@@ -3,6 +3,19 @@ import { appendFile, open, stat, truncate } from "node:fs/promises";
 /** one page batch of around 50 entries sits well inside this */
 const TAIL_WINDOW_BYTES = 256 * 1024;
 
+/** read chunk size, small enough that a full 135 mb file never buffers whole */
+const READ_CHUNK_BYTES = 1024 * 1024;
+
+/**
+ * escapes u+2028 and u+2029, valid json but node:readline splits on them
+ *
+ * @param line - the serialised entry
+ * @returns the line with unicode line separators escaped
+ */
+function escapeLine(line: string): string {
+  return line.replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
 /**
  * appends entries as one JSON object per line
  *
@@ -17,9 +30,63 @@ export async function appendEntries(
     return;
   }
 
-  const blob = `${entries.map((entry) => JSON.stringify(entry)).join("\n")}\n`;
+  const blob = `${entries
+    .map((entry) => escapeLine(JSON.stringify(entry)))
+    .join("\n")}\n`;
 
   await appendFile(outPath, blob, "utf-8");
+}
+
+/**
+ * yields each line, splitting on raw newline bytes before utf-8 decoding
+ *
+ * node:readline also splits on u+2028/u+2029, which valid json strings can
+ * contain, so byte-level splitting is the only safe read for jsonl. decoding
+ * per line keeps multibyte characters intact across chunk boundaries
+ *
+ * @param path - the file to read
+ * @returns lines without their newline
+ */
+export async function* readLines(path: string): AsyncGenerator<string> {
+  const handle = await open(path, "r");
+  const buffer = Buffer.alloc(READ_CHUNK_BYTES);
+  let carry: Buffer = Buffer.alloc(0);
+
+  try {
+    for (;;) {
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length);
+
+      if (bytesRead === 0) {
+        break;
+      }
+
+      const chunk =
+        carry.length === 0
+          ? buffer.subarray(0, bytesRead)
+          : Buffer.concat([carry, buffer.subarray(0, bytesRead)]);
+
+      let start = 0;
+
+      for (;;) {
+        const newline = chunk.indexOf(0x0a, start);
+
+        if (newline === -1) {
+          break;
+        }
+
+        yield chunk.toString("utf-8", start, newline);
+        start = newline + 1;
+      }
+
+      carry = Buffer.from(chunk.subarray(start));
+    }
+
+    if (carry.length > 0) {
+      yield carry.toString("utf-8");
+    }
+  } finally {
+    await handle.close();
+  }
 }
 
 /**

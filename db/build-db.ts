@@ -1,7 +1,7 @@
-import { createReadStream, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { createInterface } from "node:readline";
 import { hasCheckpoint } from "@crawl/libs/checkpoint";
+import { readLines } from "@crawl/libs/jsonl";
 import { CliError, fail } from "@libs/cli";
 import { loadConfig } from "@libs/config";
 import { loadTaxonomy } from "@libs/taxonomy";
@@ -23,20 +23,15 @@ EXAMPLES:
 `;
 
 /**
- * yields every line of a text file with its 0-based line number
+ * pairs every line of a jsonl file with its 0-based line number
  *
  * @param path - the file to read
  * @returns indexed lines
  */
-async function* linesWithIndex(path: string): AsyncGenerator<[number, string]> {
-  const rl = createInterface({
-    input: createReadStream(path, "utf-8"),
-    crlfDelay: Infinity,
-  });
-
+async function* indexedLines(path: string): AsyncGenerator<[number, string]> {
   let index = 0;
 
-  for await (const line of rl) {
+  for await (const line of readLines(path)) {
     yield [index, line];
     index += 1;
   }
@@ -89,7 +84,7 @@ async function main(): Promise<number> {
 
     let count = 0;
 
-    for await (const [index, line] of linesWithIndex(rawPath)) {
+    for await (const [index, line] of indexedLines(rawPath)) {
       if (line.trim().length === 0) {
         continue;
       }
