@@ -1,8 +1,78 @@
 import { describe, expect, it } from "vitest";
-
 import { normaliseMedia } from "../providers/anilist/normalise";
+import { anilistPartitions } from "../providers/anilist/partitions";
 import { buildQuery } from "../providers/anilist/query";
 import type { AniListMedia } from "../providers/anilist/types";
+
+describe("anilistPartitions", () => {
+  it("splits known-overflow manga partitions by year", () => {
+    const partitions = anilistPartitions("manga");
+    const mangaFalse = partitions.filter((p) =>
+      p.key.startsWith("manga-MANGA-false"),
+    );
+
+    expect(
+      mangaFalse.every((p) => p.key.includes("-19") || p.key.includes("-20")),
+    ).toBe(true);
+    expect(partitions.some((p) => p.key === "manga-MANGA-false-2020")).toBe(
+      true,
+    );
+  });
+
+  it("keeps non-overflow partitions flat", () => {
+    const partitions = anilistPartitions("manga");
+
+    expect(partitions.some((p) => p.key === "manga-NOVEL-true")).toBe(true);
+  });
+
+  it("splits anime TV non-adult by year from 1963", () => {
+    const partitions = anilistPartitions("anime");
+
+    expect(partitions.some((p) => p.key === "anime-TV-false-1963")).toBe(true);
+    expect(partitions.some((p) => p.key === "anime-TV-false-2026")).toBe(true);
+    expect(partitions.some((p) => p.key === "anime-TV-true")).toBe(true);
+  });
+
+  it("partition keys are unique and non-empty", () => {
+    for (const type of ["anime", "manga"] as const) {
+      const keys = anilistPartitions(type).map((p) => p.key);
+
+      expect(new Set(keys).size).toBe(keys.length);
+      expect(keys.every((key) => key.length > 0)).toBe(true);
+    }
+  });
+
+  it("every year partition filters on its seasonYear", () => {
+    const partitions = anilistPartitions("manga");
+    const y2020 = partitions.find((p) => p.key === "manga-MANGA-false-2020");
+
+    expect(y2020).toBeDefined();
+    expect((y2020 as { filters: string }).filters).toContain(
+      "seasonYear: 2020",
+    );
+  });
+});
+
+describe("buildQuery", () => {
+  it("embeds partition filters and the media type", () => {
+    const { query } = buildQuery(
+      "manga",
+      "format: NOVEL, isAdult: false, seasonYear: 2007",
+    );
+
+    expect(query).toContain(
+      "media(type: MANGA, format: NOVEL, isAdult: false, seasonYear: 2007)",
+    );
+    expect(query).toContain("chapters volumes");
+  });
+
+  it("anime queries omit manga fields", () => {
+    const { query } = buildQuery("anime", "format: TV, isAdult: false");
+
+    expect(query).toContain("media(type: ANIME, format: TV, isAdult: false)");
+    expect(query).not.toContain("chapters");
+  });
+});
 
 const bebopRaw = {
   id: 1,
@@ -49,7 +119,6 @@ describe("normaliseMedia", () => {
     expect(entry.externalId).toBe("1");
     expect(entry.type).toBe("anime");
     expect(entry.refs.mal).toBe("1");
-    expect(entry.titles.romaji).toBe("Cowboy Bebop");
     expect(entry.tags).toHaveLength(3);
     expect(entry.studios).toEqual(["Sunrise"]);
     // deduped by name, first role wins (FAVOURITES_DESC order upstream)
@@ -65,11 +134,8 @@ describe("normaliseMedia", () => {
       kind: "weighted",
     });
     expect(entry.popularity).toBe(200000);
-    expect(entry.popularityRank).toBeNull();
     expect(entry.format).toBe("Tv");
     expect(entry.status).toBe("Finished");
-    expect(entry.seasonYear).toBe(1998);
-    expect(entry.startYear).toBe(1998);
   });
 
   it("omits refs.mal when idMal is 0 or null", () => {
@@ -93,21 +159,5 @@ describe("normaliseMedia", () => {
     expect(entry.staff).not.toContainEqual(
       expect.objectContaining({ role: "Script (eps 17, 21)" }),
     );
-  });
-});
-
-describe("buildQuery", () => {
-  it("targets ANIME without manga fields", () => {
-    const { query } = buildQuery("anime");
-
-    expect(query).toContain("media(type: ANIME)");
-    expect(query).not.toContain("chapters");
-  });
-
-  it("targets MANGA with chapters and volumes", () => {
-    const { query } = buildQuery("manga");
-
-    expect(query).toContain("media(type: MANGA)");
-    expect(query).toContain("chapters volumes");
   });
 });

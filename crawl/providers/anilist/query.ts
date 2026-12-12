@@ -14,16 +14,20 @@ const MANGA_ONLY_FIELDS = `
     chapters volumes`;
 
 /**
- * builds the page walk query for one media type
+ * builds the page walk query for one partition
  *
- * loops on hasNextPage only since total and lastPage are degraded upstream.
- * staff capped at 8 by favourites, the people similarity actually needs.
- * studios restricted to isMain because that field has no perPage arg
+ * the partition filters (format, isAdult, seasonYear) keep every query under
+ * the anilist 5000-entry page depth cap. loops on hasNextPage only since total
+ * and lastPage are degraded upstream
  *
  * @param type - which media type the query targets
+ * @param filters - graphql filter fragment from the partition spec
  * @returns the query string, ready to POST with page and perPage variables
  */
-export function buildQuery(type: MediaType): { query: string } {
+export function buildQuery(
+  type: MediaType,
+  filters: string,
+): { query: string } {
   const mediaType = type === "anime" ? "ANIME" : "MANGA";
   const extra = type === "anime" ? "" : MANGA_ONLY_FIELDS;
 
@@ -31,7 +35,7 @@ export function buildQuery(type: MediaType): { query: string } {
     query: `query ($page: Int, $perPage: Int) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { hasNextPage }
-    media(type: ${mediaType}) {${MEDIA_FIELDS}${extra}
+    media(type: ${mediaType}, ${filters}) {${MEDIA_FIELDS}${extra}
       description(asHtml: false)}
   }
 }`,

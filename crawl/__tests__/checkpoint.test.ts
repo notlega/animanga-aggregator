@@ -24,9 +24,9 @@ describe("checkpoint", () => {
   const state = (outPath: string) => ({
     provider: "anilist",
     type: "anime" as const,
-    nextPage: 42,
     outPath,
     entryCount: 2050,
+    partitions: [{ key: "anime-TV-false", nextPage: 42, done: false }],
   });
 
   it("returns null when no checkpoint exists", async () => {
@@ -67,7 +67,10 @@ describe("checkpoint", () => {
 
     await writeFile(
       `${outPath}.state.json`,
-      JSON.stringify({ ...state(outPath), nextPage: 0 }),
+      JSON.stringify({
+        ...state(outPath),
+        partitions: [{ key: "anime-TV-false", nextPage: 0, done: false }],
+      }),
       "utf-8",
     );
 

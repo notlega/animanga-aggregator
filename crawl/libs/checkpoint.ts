@@ -2,6 +2,17 @@ import { readFile, rename, rm, writeFile } from "node:fs/promises";
 
 import { MEDIA_TYPES, type MediaType } from "../../src/consts";
 
+export interface PartitionState {
+  /** partition key from the adapter spec list */
+  key: string;
+
+  /** next page to fetch within the partition */
+  nextPage: number;
+
+  /** partition fully walked */
+  done: boolean;
+}
+
 export interface CheckpointState {
   /** owning provider */
   provider: string;
@@ -9,14 +20,14 @@ export interface CheckpointState {
   /** crawled media type */
   type: MediaType;
 
-  /** next page to fetch, the resume position */
-  nextPage: number;
-
   /** the JSONL this checkpoint governs, resume must match it exactly */
   outPath: string;
 
   /** entries appended so far, best effort, display only */
   entryCount: number;
+
+  /** walk position of every partition, in adapter order */
+  partitions: PartitionState[];
 }
 
 const isNonEmptyString = (value: unknown): value is string =>
@@ -31,6 +42,20 @@ const isPageNumber = (value: unknown): value is number =>
 const isEntryCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
 
+function isPartitionState(value: unknown): value is PartitionState {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const state = value as Partial<PartitionState>;
+
+  return (
+    isNonEmptyString(state.key) &&
+    isPageNumber(state.nextPage) &&
+    typeof state.done === "boolean"
+  );
+}
+
 function isValidState(value: unknown): value is CheckpointState {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -41,9 +66,10 @@ function isValidState(value: unknown): value is CheckpointState {
   return (
     isNonEmptyString(state.provider) &&
     isMediaType(state.type) &&
-    isPageNumber(state.nextPage) &&
     isNonEmptyString(state.outPath) &&
-    isEntryCount(state.entryCount)
+    isEntryCount(state.entryCount) &&
+    Array.isArray(state.partitions) &&
+    state.partitions.every((partition) => isPartitionState(partition))
   );
 }
 
@@ -92,7 +118,7 @@ export async function readCheckpoint(
  * leaves a half written state file
  *
  * @param outPath - the JSONL path the state governs
- * @param state - full state including nextPage and entryCount
+ * @param state - full state including per-partition walk positions
  */
 export async function writeCheckpoint(
   outPath: string,

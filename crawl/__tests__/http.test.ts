@@ -145,7 +145,9 @@ describe("createRateLimitedFetch", () => {
 
 describe("ensureOk", () => {
   it("collapses whitespace in body excerpts", async () => {
-    const response = new Response("<html>\n<body>\n  blocked\n</body>", { status: 429 });
+    const response = new Response("<html>\n<body>\n  blocked\n</body>", {
+      status: 429,
+    });
 
     await expect(ensureOk(response)).rejects.toThrow(
       /HTTP 429 error - <html> <body> blocked <\/body>/,

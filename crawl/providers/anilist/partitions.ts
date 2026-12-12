@@ -1,0 +1,78 @@
+import type { MediaType, PartitionSpec } from "../../types";
+
+const ANIME_FORMATS = [
+  "TV",
+  "TV_SHORT",
+  "MOVIE",
+  "OVA",
+  "ONA",
+  "SPECIAL",
+  "MUSIC",
+] as const;
+const MANGA_FORMATS = ["MANGA", "NOVEL", "ONE_SHOT"] as const;
+
+/**
+ * format:isAdult pairs that overflowed the anilist 5000-entry page depth cap
+ * during live probes (2026-12). these walk one seasonYear at a time instead of
+ * a single flat walk
+ */
+const YEAR_SPLIT: Record<MediaType, ReadonlySet<string>> = {
+  anime: new Set(["TV:false"]),
+  manga: new Set([
+    "MANGA:false",
+    "MANGA:true",
+    "NOVEL:false",
+    "ONE_SHOT:false",
+    "ONE_SHOT:true",
+  ]),
+};
+
+export interface AniListPartition extends PartitionSpec {
+  /** graphql filter fragment, e.g. "format: TV, isAdult: false" */
+  filters: string;
+}
+
+const FIRST_YEAR = 1917;
+const FIRST_TV_YEAR = 1963;
+
+/** current year at process start, so january crawls never miss the newest season */
+const LAST_YEAR = new Date().getFullYear();
+
+/**
+ * enumerates the anilist partition list for one media type
+ *
+ * partitions are disjoint (format x isAdult x seasonYear never overlap), so a
+ * full walk visits every entry exactly once. entries with a null seasonYear
+ * inside year-split partitions are unreachable via exact-year filters, a small
+ * known gap
+ *
+ * @param type - which media type to enumerate
+ * @returns the deterministic partition list
+ */
+export function anilistPartitions(type: MediaType): AniListPartition[] {
+  const specs: AniListPartition[] = [];
+  const formats = type === "anime" ? ANIME_FORMATS : MANGA_FORMATS;
+  const firstYear = type === "anime" ? FIRST_TV_YEAR : FIRST_YEAR;
+
+  for (const format of formats) {
+    for (const isAdult of [false, true]) {
+      if (YEAR_SPLIT[type].has(`${format}:${isAdult}`)) {
+        for (let year = firstYear; year <= LAST_YEAR; year += 1) {
+          specs.push({
+            key: `${type}-${format}-${isAdult}-${year}`,
+            filters: `format: ${format}, isAdult: ${isAdult}, seasonYear: ${year}`,
+          });
+        }
+
+        continue;
+      }
+
+      specs.push({
+        key: `${type}-${format}-${isAdult}`,
+        filters: `format: ${format}, isAdult: ${isAdult}`,
+      });
+    }
+  }
+
+  return specs;
+}

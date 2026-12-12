@@ -10,6 +10,29 @@ export interface PageResult {
   hasNextPage: boolean;
 }
 
+/**
+ * one queryable slice of a provider catalog, disjoint from all others
+ *
+ * providers may need to slice by format, adult flag or season year to stay
+ * under per-query depth caps (anilist caps page x perPage at 5000). the key is
+ * stable across runs and doubles as the checkpoint key
+ */
+export interface PartitionSpec {
+  /** stable partition id, checkpoint key */
+  key: string;
+}
+
+/** resumable walk position of one partition */
+export interface PartitionState {
+  key: string;
+
+  /** next page to fetch within the partition */
+  nextPage: number;
+
+  /** partition fully walked */
+  done: boolean;
+}
+
 export interface CrawlPair {
   provider: ProviderId;
   type: MediaType;
@@ -67,10 +90,16 @@ export interface NormalisedEntry {
 /**
  * page walk adapter, one per provider
  *
- * fetchPage must trust hasNextPage only: total and lastPage are degraded on
- * anilist and absent elsewhere
+ * partitions() must return a deterministic, disjoint list covering the whole
+ * catalog. fetchPage must trust hasNextPage only: total and lastPage are
+ * degraded on anilist and absent elsewhere
  */
 export interface PageAdapter {
   provider: ProviderId;
-  fetchPage(page: number, type: MediaType): Promise<PageResult>;
+  partitions(type: MediaType): PartitionSpec[];
+  fetchPage(
+    spec: PartitionSpec,
+    page: number,
+    type: MediaType,
+  ): Promise<PageResult>;
 }

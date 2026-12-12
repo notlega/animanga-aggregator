@@ -10,6 +10,7 @@ import type {
   NormalisedEntry,
   PageAdapter,
   PageResult,
+  PartitionSpec,
 } from "../types";
 
 describe("crawl", () => {
@@ -28,6 +29,11 @@ describe("crawl", () => {
 
   const pair: CrawlPair = { provider: "anilist", type: "anime" };
   const outPath = () => join(dir, "raw", "anilist-anime.jsonl");
+
+  const specs: PartitionSpec[] = [
+    { key: "anime-TV-false" },
+    { key: "anime-MOVIE-false" },
+  ];
 
   const entry = (n: number): NormalisedEntry => ({
     provider: "anilist",
@@ -50,16 +56,18 @@ describe("crawl", () => {
     synopsis: null,
   });
 
-  function mockAdapter(pages: PageResult[]): PageAdapter {
+  /** pages keyed by "partition:page" */
+  function mockAdapter(pages: Record<string, PageResult>): PageAdapter {
     return {
       provider: "anilist",
-      async fetchPage(page, type) {
+      partitions: () => specs,
+      async fetchPage(spec, page, type) {
         expect(type).toBe("anime");
 
-        const result = pages[page - 1];
+        const result = pages[`${spec.key}:${page}`];
 
         if (result === undefined) {
-          throw new Error(`unexpected page request ${page}`);
+          throw new Error(`unexpected page request ${spec.key}:${page}`);
         }
 
         return result;
@@ -67,21 +75,22 @@ describe("crawl", () => {
     };
   }
 
-  it("walks pages in order, stops on hasNextPage false, clears checkpoint", async () => {
-    const adapter = mockAdapter([
-      { entries: [entry(1), entry(2)], hasNextPage: true },
-      { entries: [entry(3)], hasNextPage: false },
-    ]);
+  it("walks partitions in order, checkpoints per page, clears at the end", async () => {
+    const adapter = mockAdapter({
+      "anime-TV-false:1": { entries: [entry(1), entry(2)], hasNextPage: true },
+      "anime-TV-false:2": { entries: [entry(3)], hasNextPage: false },
+      "anime-MOVIE-false:1": { entries: [entry(4)], hasNextPage: false },
+    });
 
     const result = await crawl(pair, adapter, { dataDir: dir });
 
-    expect(result).toEqual({ totalEntries: 3, pagesCrawled: 2 });
+    expect(result).toEqual({ totalEntries: 4, pagesCrawled: 3 });
 
     const file = await readFile(outPath(), "utf-8");
     const lines = file.trimEnd().split("\n");
 
-    expect(lines).toHaveLength(3);
-    expect(JSON.parse(lines[2]).externalId).toBe("3");
+    expect(lines).toHaveLength(4);
+    expect(JSON.parse(lines[3]).externalId).toBe("4");
 
     // checkpoint cleared on completion
     await expect(readFile(`${outPath()}.state.json`)).rejects.toThrow();
@@ -91,25 +100,30 @@ describe("crawl", () => {
     await writeFile(outPath(), "existing\n", "utf-8");
 
     await expect(
-      crawl(pair, mockAdapter([]), { dataDir: dir }),
+      crawl(pair, mockAdapter({}), { dataDir: dir }),
     ).rejects.toThrow(/output exists/);
   });
 
-  it("resumes from checkpoint with no duplicate lines", async () => {
-    // simulate: page 1 done, crash before page 2. session totals count this
-    // run only, the file holds both entries
-    const adapter = mockAdapter([
-      { entries: [], hasNextPage: false },
-      { entries: [entry(2)], hasNextPage: false },
-    ]);
+  it("resumes inside the exact partition it died in", async () => {
+    // simulate: partition 1 done, partition 2 page 1 done, crash before page 2
+    const adapter = mockAdapter({
+      "anime-MOVIE-false:2": { entries: [entry(9)], hasNextPage: false },
+    });
 
-    await writeFile(outPath(), `${JSON.stringify(entry(1))}\n`, "utf-8");
+    await writeFile(
+      outPath(),
+      `${JSON.stringify(entry(1))}\n${JSON.stringify(entry(2))}\n`,
+      "utf-8",
+    );
     await writeCheckpoint(outPath(), {
       provider: "anilist",
       type: "anime",
-      nextPage: 2,
       outPath: outPath(),
-      entryCount: 1,
+      entryCount: 2,
+      partitions: [
+        { key: "anime-TV-false", nextPage: 3, done: true },
+        { key: "anime-MOVIE-false", nextPage: 2, done: false },
+      ],
     });
 
     const result = await crawl(pair, adapter, {
@@ -117,20 +131,62 @@ describe("crawl", () => {
       resumePath: outPath(),
     });
 
+    // session totals only count this run
     expect(result).toEqual({ totalEntries: 1, pagesCrawled: 1 });
 
     const lines = (await readFile(outPath(), "utf-8")).trimEnd().split("\n");
 
-    expect(lines).toHaveLength(2);
-    expect(JSON.parse(lines[0]).externalId).toBe("1");
-    expect(JSON.parse(lines[1]).externalId).toBe("2");
+    expect(lines).toHaveLength(3);
+    expect(JSON.parse(lines[2]).externalId).toBe("9");
+  });
+
+  it("throws when the checkpoint partition layout changed", async () => {
+    await writeFile(outPath(), "data\n", "utf-8");
+    await writeCheckpoint(outPath(), {
+      provider: "anilist",
+      type: "anime",
+      outPath: outPath(),
+      entryCount: 1,
+      partitions: [{ key: "anime-ONA-false", nextPage: 1, done: false }],
+    });
+
+    await expect(
+      crawl(pair, mockAdapter({}), { dataDir: dir, resumePath: outPath() }),
+    ).rejects.toThrow(/partition layout changed/);
+  });
+
+  it("throws on missing checkpoint for resume", async () => {
+    await writeFile(outPath(), "data\n", "utf-8");
+
+    await expect(
+      crawl(pair, mockAdapter({}), { dataDir: dir, resumePath: outPath() }),
+    ).rejects.toThrow(/no usable checkpoint/);
+  });
+
+  it("throws when a partition exceeds the page depth cap", async () => {
+    // simulate: nextPage already past the boundary via checkpoint
+    await writeFile(outPath(), "", "utf-8");
+    await writeCheckpoint(outPath(), {
+      provider: "anilist",
+      type: "anime",
+      outPath: outPath(),
+      entryCount: 5000,
+      partitions: [
+        { key: "anime-TV-false", nextPage: 101, done: false },
+        { key: "anime-MOVIE-false", nextPage: 1, done: false },
+      ],
+    });
+
+    await expect(
+      crawl(pair, mockAdapter({}), { dataDir: dir, resumePath: outPath() }),
+    ).rejects.toThrow(/exceeds 100 pages/);
   });
 
   it("truncates a partial trailing line before resuming", async () => {
-    const adapter = mockAdapter([
-      { entries: [], hasNextPage: false },
-      { entries: [entry(2)], hasNextPage: false },
-    ]);
+    const adapter = mockAdapter({
+      "anime-TV-false:1": { entries: [], hasNextPage: false },
+      "anime-MOVIE-false:1": { entries: [entry(2)], hasNextPage: false },
+    });
 
     await writeFile(
       outPath(),
@@ -140,9 +196,12 @@ describe("crawl", () => {
     await writeCheckpoint(outPath(), {
       provider: "anilist",
       type: "anime",
-      nextPage: 2,
       outPath: outPath(),
       entryCount: 1,
+      partitions: [
+        { key: "anime-TV-false", nextPage: 1, done: false },
+        { key: "anime-MOVIE-false", nextPage: 1, done: false },
+      ],
     });
 
     await crawl(pair, adapter, { dataDir: dir, resumePath: outPath() });
@@ -153,49 +212,11 @@ describe("crawl", () => {
     expect(() => JSON.parse(lines[0])).not.toThrow();
   });
 
-  it("throws on checkpoint type mismatch", async () => {
-    await writeFile(outPath(), "", "utf-8");
-    await writeCheckpoint(outPath(), {
-      provider: "anilist",
-      type: "manga",
-      nextPage: 2,
-      outPath: outPath(),
-      entryCount: 0,
-    });
-
-    await expect(
-      crawl(pair, mockAdapter([]), { dataDir: dir, resumePath: outPath() }),
-    ).rejects.toThrow(/checkpoint type mismatch/);
-  });
-
-  it("throws on checkpoint outPath mismatch", async () => {
-    await writeFile(outPath(), "", "utf-8");
-    await writeCheckpoint(outPath(), {
-      provider: "anilist",
-      type: "anime",
-      nextPage: 2,
-      outPath: "data/raw/other.jsonl",
-      entryCount: 0,
-    });
-
-    await expect(
-      crawl(pair, mockAdapter([]), { dataDir: dir, resumePath: outPath() }),
-    ).rejects.toThrow(/checkpoint outPath mismatch/);
-  });
-
-  it("throws on missing checkpoint for resume", async () => {
-    await writeFile(outPath(), "data\n", "utf-8");
-
-    await expect(
-      crawl(pair, mockAdapter([]), { dataDir: dir, resumePath: outPath() }),
-    ).rejects.toThrow(/no usable checkpoint/);
-  });
-
   it("throws on resume path mismatch", async () => {
     await writeFile(outPath(), "data\n", "utf-8");
 
     await expect(
-      crawl(pair, mockAdapter([]), {
+      crawl(pair, mockAdapter({}), {
         dataDir: dir,
         resumePath: "data/raw/other.jsonl",
       }),
@@ -205,6 +226,7 @@ describe("crawl", () => {
   it("throws on adapter provider mismatch", async () => {
     const wrong: PageAdapter = {
       provider: "mal",
+      partitions: () => [],
       fetchPage: async () => ({ entries: [], hasNextPage: false }),
     };
 

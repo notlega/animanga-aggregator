@@ -1,9 +1,17 @@
 import { access, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 
-import type { CrawlPair, PageAdapter } from "../types";
-import { clearCheckpoint, readCheckpoint, writeCheckpoint } from "./checkpoint";
+import type { CrawlPair, PageAdapter, PartitionState } from "../types";
+import {
+  type CheckpointState,
+  clearCheckpoint,
+  readCheckpoint,
+  writeCheckpoint,
+} from "./checkpoint";
 import { appendEntries, repairTail } from "./jsonl";
+
+/** anilist page depth cap is 5000 entries, 100 pages at perPage 50 */
+const MAX_PAGES_PER_PARTITION = 100;
 
 export interface CrawlOptions {
   /** --resume value, the exact outPath of the session being resumed */
@@ -19,17 +27,18 @@ export interface CrawlResult {
 }
 
 /**
- * page walk runner for a single provider and type pair
+ * partitioned page-walk runner for a single provider and type pair
  *
- * fresh runs refuse to clobber an existing JSONL. resumes validate the
- * checkpoint against the pair and repair a partial trailing line before
- * appending. checkpoints after every page, cleared on completion
+ * walks every partition from the adapter list, one at a time, appending to a
+ * shared JSONL. checkpoints after every page with per-partition positions, so
+ * a resume continues inside the exact partition it died in. fresh runs refuse
+ * to clobber an existing JSONL
  *
  * @param pair - the provider and type pair to crawl
  * @param adapter - the provider page adapter from the registry
  * @param options - resume path and data dir
  * @returns totals for the CLI summary line
- * @throws {Error} on clobber attempts, checkpoint mismatches, adapter mismatch
+ * @throws {Error} on clobber attempts, checkpoint mismatches, partition overflow
  */
 export async function crawl(
   pair: CrawlPair,
@@ -62,76 +71,138 @@ export async function crawl(
     }
   }
 
-  let nextPage = 1;
+  const specs = adapter.partitions(type);
 
-  if (options.resumePath !== undefined) {
-    const checkpoint = await readCheckpoint(outPath);
-
-    if (checkpoint === null) {
-      throw new Error(
-        `no usable checkpoint for ${outPath} - delete the file for a fresh run`,
-      );
-    }
-
-    if (checkpoint.provider !== provider) {
-      throw new Error(
-        `checkpoint provider mismatch: ${checkpoint.provider} != ${provider}`,
-      );
-    }
-
-    if (checkpoint.type !== type) {
-      throw new Error(
-        `checkpoint type mismatch: ${checkpoint.type} != ${type}`,
-      );
-    }
-
-    if (checkpoint.outPath !== outPath) {
-      throw new Error(
-        `checkpoint outPath mismatch: ${checkpoint.outPath} != ${outPath}`,
-      );
-    }
-
-    await repairTail(outPath);
-
-    nextPage = checkpoint.nextPage;
-
-    console.info(
-      `resuming ${provider}/${type} at page ${nextPage}, ${checkpoint.entryCount} entries present`,
-    );
+  if (specs.length === 0) {
+    throw new Error(`adapter returned no partitions for ${type}`);
   }
 
-  let totalEntries = 0;
+  const state = await restoreState(pair, outPath, specs, options);
+
+  let cumulativeEntries = state.entryCount;
+  let sessionEntries = 0;
   let pagesCrawled = 0;
 
-  for (;;) {
-    const { entries, hasNextPage } = await adapter.fetchPage(nextPage, type);
-
-    await appendEntries(outPath, entries);
-    totalEntries += entries.length;
-    pagesCrawled += 1;
-
-    await writeCheckpoint(outPath, {
-      provider,
-      type,
-      nextPage: nextPage + 1,
-      outPath,
-      entryCount: totalEntries,
-    });
-
-    console.info(
-      `${provider}/${type} page ${nextPage}: ${entries.length} entries`,
-    );
-
-    if (!hasNextPage) {
-      break;
+  for (const partition of state.partitions) {
+    if (partition.done) {
+      continue;
     }
 
-    nextPage += 1;
+    const spec = specs.find((s) => s.key === partition.key);
+
+    if (spec === undefined) {
+      throw new Error(
+        `checkpoint partition ${partition.key} missing from adapter list`,
+      );
+    }
+
+    for (;;) {
+      if (partition.nextPage > MAX_PAGES_PER_PARTITION) {
+        throw new Error(
+          `partition ${partition.key} exceeds ${MAX_PAGES_PER_PARTITION} pages (5000 entries) - needs finer subdivision`,
+        );
+      }
+
+      const { entries, hasNextPage } = await adapter.fetchPage(
+        spec,
+        partition.nextPage,
+        type,
+      );
+
+      await appendEntries(outPath, entries);
+      cumulativeEntries += entries.length;
+      sessionEntries += entries.length;
+      pagesCrawled += 1;
+
+      partition.done = !hasNextPage;
+
+      await writeCheckpoint(outPath, {
+        ...state,
+        entryCount: cumulativeEntries,
+      });
+
+      console.info(
+        `${provider}/${type} [${partition.key}] page ${partition.nextPage}: ${entries.length} entries`,
+      );
+
+      if (partition.done) {
+        break;
+      }
+
+      partition.nextPage += 1;
+    }
   }
 
   await clearCheckpoint(outPath);
 
-  return { totalEntries, pagesCrawled };
+  return { totalEntries: sessionEntries, pagesCrawled };
+}
+
+async function restoreState(
+  pair: CrawlPair,
+  outPath: string,
+  specs: ReturnType<PageAdapter["partitions"]>,
+  options: CrawlOptions,
+): Promise<CheckpointState> {
+  const fresh = (): CheckpointState => ({
+    provider: pair.provider,
+    type: pair.type,
+    outPath,
+    entryCount: 0,
+    partitions: specs.map((spec) => ({
+      key: spec.key,
+      nextPage: 1,
+      done: false,
+    })),
+  });
+
+  if (options.resumePath === undefined) {
+    return fresh();
+  }
+
+  const checkpoint = await readCheckpoint(outPath);
+
+  if (checkpoint === null) {
+    throw new Error(
+      `no usable checkpoint for ${outPath} - delete the file for a fresh run`,
+    );
+  }
+
+  if (checkpoint.provider !== pair.provider) {
+    throw new Error(
+      `checkpoint provider mismatch: ${checkpoint.provider} != ${pair.provider}`,
+    );
+  }
+
+  if (checkpoint.type !== pair.type) {
+    throw new Error(
+      `checkpoint type mismatch: ${checkpoint.type} != ${pair.type}`,
+    );
+  }
+
+  if (checkpoint.outPath !== outPath) {
+    throw new Error(
+      `checkpoint outPath mismatch: ${checkpoint.outPath} != ${outPath}`,
+    );
+  }
+
+  const keys = checkpoint.partitions
+    .map((partition) => partition.key)
+    .join(",");
+
+  if (keys !== specs.map((spec) => spec.key).join(",")) {
+    throw new Error(
+      `checkpoint partition layout changed - delete the file for a fresh run`,
+    );
+  }
+
+  await repairTail(outPath);
+
+  console.info(
+    `resuming ${pair.provider}/${pair.type}, ${checkpoint.entryCount} entries present`,
+  );
+
+  return checkpoint;
 }
 
 async function fileExists(path: string): Promise<boolean> {
@@ -143,3 +214,5 @@ async function fileExists(path: string): Promise<boolean> {
     return false;
   }
 }
+
+export type { PartitionState };

@@ -12,9 +12,10 @@
     "dev": "astro dev",
     "fix": "biome check --write",
     "generate-config-schema": "tsx scripts/generate-config-schema.ts",
-    "lint": "biome check",
     "preview": "astro preview",
     "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && biome check",
     "test": "vitest run"
   },
   "dependencies": {
