@@ -61,7 +61,7 @@ pnpm build:db
 pnpm import:mal ~/Downloads/mangalist_your-id.xml
 ```
 
-start the app and open http://localhost:5173:
+start the app and open [http://localhost:5173](http://localhost:5173):
 
 ```bash
 pnpm dev
@@ -147,9 +147,9 @@ writer) is kept strictly separate.
 | metric         | value         |
 | -------------- | ------------- |
 | manga catalog  | 142,393 works |
-| crawl duration | ~2 h per type |
+| crawl duration | ~2h per type  |
 | database size  | 193.1 mb      |
-| test suite     | 127 tests     |
+| test suite     | 130 tests     |
 
 ## roadmap
 
