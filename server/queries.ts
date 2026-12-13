@@ -1,7 +1,8 @@
-import type { Database } from "@db/types";
+import type { Database, LibraryStatus } from "@db/types";
+import { PAGE_SIZE } from "@libs/consts";
 import type { Kysely } from "kysely";
 
-export const PAGE_SIZE = 50;
+export { PAGE_SIZE };
 
 export interface BrowseRow {
   internal_id: number;
@@ -19,7 +20,8 @@ export interface BrowseResult {
 
 export interface LibraryRow {
   internal_id: number;
-  status: string;
+
+  status: LibraryStatus;
   score: number | null;
   progress: number;
   needs_review: number;
@@ -29,7 +31,7 @@ export interface LibraryRow {
   sources: {
     source: string;
     source_ref: string;
-    status: string | null;
+    status: LibraryStatus | null;
     score: number | null;
     progress: number | null;
   }[];

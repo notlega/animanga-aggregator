@@ -1,3 +1,4 @@
+import { LIBRARY_STATUSES } from "@db/types";
 import { applyLibraryEdit, resolveReviewEntry } from "@library/edit";
 import { os } from "@orpc/server";
 import { similar } from "@recs/engine";
@@ -62,7 +63,7 @@ const media = base
       limit: 20,
     });
 
-    return { detail, similar: recs };
+    return { detail, similar: recs, weights: context.weights };
   });
 
 const listLibrary = base
@@ -83,16 +84,7 @@ const editLibrary = base
       internalId: z.number().int().min(1),
       edit: z
         .object({
-          status: z
-            .enum([
-              "watching",
-              "reading",
-              "completed",
-              "on_hold",
-              "dropped",
-              "planning",
-            ])
-            .optional(),
+          status: z.enum(LIBRARY_STATUSES).optional(),
           score: z.number().min(0).max(10).nullable().optional(),
           progress: z.number().int().min(0).optional(),
         })

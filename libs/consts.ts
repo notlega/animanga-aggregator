@@ -24,3 +24,6 @@ export type MangaProviderId = (typeof MANGA_PROVIDERS)[number];
 
 export const MEDIA_TYPES = ["anime", "manga"] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
+
+/** rows per catalog page, shared by the query layer and the web pager */
+export const PAGE_SIZE = 50;

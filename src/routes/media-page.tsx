@@ -1,0 +1,114 @@
+import { RecBreakdown } from "@components/rec-breakdown";
+import { Badge } from "@components/ui/badge";
+import { countLabel, countryLabel, scoreLabel } from "@lib/format";
+import { queryUtils } from "@lib/orpc";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "@tanstack/react-router";
+
+export default function MediaPage() {
+  const { id } = useParams({ from: "/media/$id" });
+  const internalId = Number(id);
+  const { data } = useQuery(
+    queryUtils.media.queryOptions({ input: { internalId } }),
+  );
+
+  if (data === null) {
+    return <p className="text-sm text-muted">unknown work #{internalId}</p>;
+  }
+
+  if (data === undefined) {
+    return null;
+  }
+
+  const { detail, similar, weights } = data;
+  const media = detail.media;
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-xl font-semibold">
+          {media.title_romaji ??
+            media.title_english ??
+            media.title_native ??
+            "untitled"}
+        </h1>
+        <p className="text-sm text-muted">
+          {[media.title_english, media.title_native]
+            .filter((title) => title !== null && title !== media.title_romaji)
+            .join(" / ")}
+        </p>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Badge variant="accent">
+            {countryLabel(media.country_of_origin)}
+          </Badge>
+          <Badge>{media.type}</Badge>
+          {media.format !== null && <Badge>{media.format.toLowerCase()}</Badge>}
+          {media.status !== null && <Badge>{media.status.toLowerCase()}</Badge>}
+          {media.start_year !== null && <Badge>{media.start_year}</Badge>}
+          <Badge variant="success">{scoreLabel(media.score)}</Badge>
+          <Badge>{countLabel(media.popularity)} users</Badge>
+        </div>
+      </div>
+
+      {media.synopsis !== null && (
+        <p className="max-w-3xl text-sm text-muted">{media.synopsis}</p>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">genres</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {detail.genres.map((genre) => (
+              <Badge key={genre} variant="neutral">
+                {genre}
+              </Badge>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">tags</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {detail.tags.map((tag) => (
+              <Badge key={tag.raw} variant="neutral">
+                {tag.raw}
+                {tag.rank !== null && (
+                  <span className="ml-1 text-muted">{tag.rank}</span>
+                )}
+              </Badge>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">staff and studios</h2>
+          <ul className="space-y-0.5 text-sm text-muted">
+            {detail.people.map((person) => (
+              <li key={`${person.person}-${person.role}`}>
+                {person.person}
+                <span className="ml-1.5 text-xs">{person.role}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">ids</h2>
+          <ul className="space-y-0.5 font-mono text-xs text-muted">
+            {detail.refs.map((ref) => (
+              <li key={`${ref.provider}-${ref.external_id}`}>
+                {ref.provider}:{ref.external_id}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="text-sm font-semibold">similar</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {similar.map((rec) => (
+            <RecBreakdown key={rec.internalId} rec={rec} weights={weights} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

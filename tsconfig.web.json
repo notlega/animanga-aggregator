@@ -3,7 +3,20 @@
   "compilerOptions": {
     "lib": ["ES2025", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@crawl/*": ["./crawl/*"],
+      "@db/*": ["./db/*"],
+      "@library/*": ["./library/*"],
+      "@libs/*": ["./libs/*"],
+      "@recs/*": ["./recs/*"],
+      "@scripts/*": ["./scripts/*"],
+      "@server/*": ["./server/*"],
+      "@components/*": ["./src/components/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@routes/*": ["./src/routes/*"],
+      "@styles/*": ["./src/styles/*"]
+    }
   },
   "include": ["src"],
   "exclude": ["dist", "dist-server", "node_modules"]

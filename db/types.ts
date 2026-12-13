@@ -101,14 +101,18 @@ export interface MediaPeopleTable {
   role: string;
 }
 
+/** canonical user library statuses, single source for the union */
+export const LIBRARY_STATUSES = [
+  "watching",
+  "reading",
+  "completed",
+  "on_hold",
+  "dropped",
+  "planning",
+] as const;
+
 /** canonical user library status */
-export type LibraryStatus =
-  | "watching"
-  | "reading"
-  | "completed"
-  | "on_hold"
-  | "dropped"
-  | "planning";
+export type LibraryStatus = (typeof LIBRARY_STATUSES)[number];
 
 export interface LibraryTable {
   /** the catalog work this row tracks, one row per work */
