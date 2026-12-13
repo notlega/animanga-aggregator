@@ -23,8 +23,8 @@ app.use("/rpc/*", async (c, next) => {
 });
 
 // prod: hono serves the built spa, dev: vite owns the frontend
-app.use("*", serveStatic({ root: "./dist" }));
-app.get("*", serveStatic({ path: "./dist/index.html" }));
+app.use("*", serveStatic({ root: "./dist/web" }));
+app.get("*", serveStatic({ path: "./dist/web/index.html" }));
 
 const port = Number(process.env.PORT ?? 5174);
 

@@ -14,6 +14,7 @@ const rpcProxy = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: { outDir: "dist/web" },
   resolve: {
     alias: {
       "@components": src("components"),

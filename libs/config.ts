@@ -51,7 +51,8 @@ export const ConfigSchema = z.object({
 
 export type Config = z.infer<typeof ConfigSchema>;
 
-const CONFIG_PATH = join(import.meta.dirname, "..", "config.json");
+// resolves from the working directory like every other runtime path, so bundle depth is irrelevant
+const CONFIG_PATH = join(process.cwd(), "config.json");
 
 /**
  * reads and validates config.json

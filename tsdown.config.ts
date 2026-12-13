@@ -2,7 +2,7 @@ import { defineConfig } from "tsdown";
 
 export default defineConfig({
   entry: ["server/index.ts"],
-  outDir: "dist-server",
+  outDir: "dist/server",
   format: "esm",
   platform: "node",
   // native module cannot be bundled

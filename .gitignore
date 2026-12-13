@@ -3,10 +3,6 @@ config.json
 
 # build output
 dist/
-dist-server/
-
-# generated types
-.astro/
 
 # data artifacts (taxonomy is hand-curated, keep it tracked)
 data/*
