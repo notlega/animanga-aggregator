@@ -46,8 +46,8 @@ pnpm install --frozen-lockfile
 cp config.example.json config.json
 ```
 
-crawl the anilist catalog, roughly 55 minutes per type (the time it takes to
-watch four episodes):
+crawl the anilist catalog, roughly two hours per type (the time it takes to
+watch six episodes):
 
 ```bash
 pnpm crawl
@@ -97,7 +97,7 @@ pnpm seed:taxonomy
 
 ## build commands
 
-crawl whatever is enabled in `config.json` (roughly 45-55 minutes per type
+crawl whatever is enabled in `config.json` (roughly two hours per type
 for the full catalog at 1 request / 2.1s):
 
 ```bash
@@ -146,10 +146,10 @@ writer) is kept strictly separate.
 
 | metric         | value            |
 | -------------- | ---------------- |
-| manga catalog  | 150,861 entries  |
-| crawl duration | ~55 min per type |
+| manga catalog  | 150,890 entries  |
+| crawl duration | ~2 h per type    |
 | database size  | 179.2 mb         |
-| test suite     | 121 tests        |
+| test suite     | 127 tests        |
 
 ## roadmap
 
