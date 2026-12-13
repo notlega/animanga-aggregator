@@ -1,3 +1,4 @@
+import { RouteSkeleton } from "@components/loading";
 import { queryUtils } from "@lib/orpc";
 import { queryClient } from "@lib/query";
 import {
@@ -76,6 +77,8 @@ const routeTree = rootRoute.addChildren([
 export const router = createRouter({
   routeTree,
   context: { queryClient },
+  defaultPendingMs: 100,
+  defaultPendingComponent: RouteSkeleton,
 });
 
 declare module "@tanstack/react-router" {
