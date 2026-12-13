@@ -1,11 +1,49 @@
 import type { Database, LibraryStatus } from "@db/types";
-import { PAGE_SIZE } from "@libs/consts";
-import type { Kysely } from "kysely";
+import {
+  BROWSE_SORTS,
+  type BrowseSort,
+  CATALOG_SORTS,
+  type CatalogSort,
+  PAGE_SIZE,
+} from "@libs/consts";
+import type { Kysely, SelectQueryBuilder } from "kysely";
+import { sql } from "kysely";
+import { z } from "zod";
 
 export { PAGE_SIZE };
 
+/** facets usable on both the search and the browse surfaces */
+export const CatalogFiltersSchema = z
+  .object({
+    type: z.enum(["anime", "manga"]).optional(),
+    format: z.string().min(1).max(30).optional(),
+    status: z.string().min(1).max(30).optional(),
+    country: z.string().length(2).optional(),
+    genre: z.string().min(1).max(60).optional(),
+    yearFrom: z.number().int().min(1917).max(2100).optional(),
+    yearTo: z.number().int().min(1917).max(2100).optional(),
+    minScore: z.number().int().min(0).max(100).optional(),
+  })
+  .optional();
+
+export type CatalogFilters = NonNullable<z.infer<typeof CatalogFiltersSchema>>;
+
+/** orders the search pool, relevance preserves the minisearch rank */
+export const CatalogSortSchema = z.enum(CATALOG_SORTS);
+
+export type { CatalogSort };
+
+/** orders the browse surface, no query means relevance has no meaning */
+export const BrowseSortSchema = z.enum(BROWSE_SORTS);
+
+export type { BrowseSort };
+
+/** largest title-match pool the search procedure pulls before sql filtering */
+export const SEARCH_POOL = 500;
+
 export interface BrowseRow {
   internal_id: number;
+
   provider: string;
   type: string;
   title: string;
@@ -41,6 +79,7 @@ export interface LibraryRow {
 
 export interface ReviewQueueRow {
   id: number;
+
   raw_title: string;
   source: string;
   source_ref: string | null;
@@ -52,6 +91,7 @@ export interface ReviewQueueRow {
 export interface MediaDetail {
   media: {
     internal_id: number;
+
     provider: string;
     external_id: string;
     type: string;
@@ -91,19 +131,179 @@ export function pickTitle(row: {
 }
 
 /**
- * popularity-ordered page of the catalog
+ * applies the shared catalog filters to a media select
+ *
+ * year filters compare against coalesce(season_year, start_year) because
+ * anime carries season_year and manga only start_year
+ *
+ * @param qb - the media select being built
+ * @param filters - the facet values to constrain by
+ * @returns the constrained select
+ */
+function withCatalogFilters<T extends Record<string, unknown>>(
+  qb: SelectQueryBuilder<Database, "media", T>,
+  filters: CatalogFilters,
+): SelectQueryBuilder<Database, "media", T> {
+  const { type, format, status, country, genre, yearFrom, yearTo, minScore } =
+    filters;
+
+  let filtered = qb;
+
+  if (type !== undefined) {
+    filtered = filtered.where("type", "=", type);
+  }
+
+  if (format !== undefined) {
+    filtered = filtered.where("format", "=", format);
+  }
+
+  if (status !== undefined) {
+    filtered = filtered.where("status", "=", status);
+  }
+
+  if (country !== undefined) {
+    filtered = filtered.where("country_of_origin", "=", country);
+  }
+
+  if (genre !== undefined) {
+    filtered = filtered.where("internal_id", "in", (eb) =>
+      eb
+        .selectFrom("media_genres")
+        .select("internal_id")
+        .where("canonical_id", "=", genre),
+    );
+  }
+
+  if (yearFrom !== undefined) {
+    filtered = filtered.where(
+      (eb) => eb.fn.coalesce("season_year", "start_year"),
+      ">=",
+      yearFrom,
+    );
+  }
+
+  if (yearTo !== undefined) {
+    filtered = filtered.where(
+      (eb) => eb.fn.coalesce("season_year", "start_year"),
+      "<=",
+      yearTo,
+    );
+  }
+
+  if (minScore !== undefined) {
+    filtered = filtered.where("score", ">=", minScore);
+  }
+
+  return filtered;
+}
+
+/**
+ * popularity, score or year ordering with a stable id tiebreaker
+ *
+ * @param qb - the media select being built
+ * @param sort - the requested order
+ * @returns the ordered select
+ */
+function withCatalogOrder<T extends Record<string, unknown>>(
+  qb: SelectQueryBuilder<Database, "media", T>,
+  sort: "popularity" | "score" | "year",
+): SelectQueryBuilder<Database, "media", T> {
+  if (sort === "score") {
+    return qb.orderBy("score", "desc").orderBy("internal_id", "asc");
+  }
+
+  if (sort === "year") {
+    return qb
+      .orderBy((eb) => eb.fn.coalesce("season_year", "start_year"), "desc")
+      .orderBy("internal_id", "asc");
+  }
+
+  return qb.orderBy("popularity", "desc").orderBy("internal_id", "asc");
+}
+
+/**
+ * filtered page of the catalog in the requested order
  *
  * @param db - open catalog database
  * @param page - one-based page number
- * @returns rows plus the total catalog size
+ * @param filters - facet values, null means unfiltered
+ * @param sort - result order, popularity by default
+ * @returns rows plus the total matching size
  */
 export async function browsePage(
   db: Kysely<Database>,
   page: number,
+  filters: CatalogFilters | null = null,
+  sort: BrowseSort = "popularity",
 ): Promise<BrowseResult> {
   const offset = (page - 1) * PAGE_SIZE;
 
   const [rows, total] = await Promise.all([
+    withCatalogOrder(
+      withCatalogFilters(
+        db
+          .selectFrom("media")
+          .select([
+            "internal_id",
+            "provider",
+            "type",
+            "title_romaji",
+            "title_english",
+            "title_native",
+            "cover_url",
+            "score",
+            "popularity",
+          ]),
+        filters ?? {},
+      ),
+      sort,
+    )
+      .offset(offset)
+      .limit(PAGE_SIZE)
+      .execute(),
+    withCatalogFilters(db.selectFrom("media"), filters ?? {})
+      .select((eb) => eb.fn.countAll<number>().as("total"))
+      .executeTakeFirstOrThrow(),
+  ]);
+
+  return {
+    rows: rows.map((row) => ({ ...row, title: pickTitle(row) })),
+    total: Number(total.total),
+  };
+}
+
+/**
+ * filters and orders the title-match pool from the search index
+ *
+ * relevance keeps the minisearch rank through a case expression, any other
+ * sort orders in sql
+ *
+ * @param db - open catalog database
+ * @param ids - minisearch hit ids, best first
+ * @param filters - facet values to constrain the pool by
+ * @param sort - result order, relevance by default
+ * @returns ordered catalog rows
+ */
+export async function searchCatalog(
+  db: Kysely<Database>,
+  ids: number[],
+  filters: CatalogFilters | null = null,
+  sort: CatalogSort = "relevance",
+): Promise<
+  {
+    internal_id: number;
+
+    provider: string;
+    type: string;
+    title_romaji: string | null;
+    title_english: string | null;
+    title_native: string | null;
+    cover_url: string | null;
+    score: number | null;
+    popularity: number | null;
+  }[]
+> {
+  let filtered = withCatalogFilters(
     db
       .selectFrom("media")
       .select([
@@ -116,22 +316,22 @@ export async function browsePage(
         "cover_url",
         "score",
         "popularity",
-      ])
-      .orderBy("popularity", "desc")
-      .orderBy("internal_id", "asc")
-      .offset(offset)
-      .limit(PAGE_SIZE)
-      .execute(),
-    db
-      .selectFrom("media")
-      .select((eb) => eb.fn.countAll<number>().as("total"))
-      .executeTakeFirstOrThrow(),
-  ]);
+      ]),
+    filters ?? {},
+  ).where("internal_id", "in", ids);
 
-  return {
-    rows: rows.map((row) => ({ ...row, title: pickTitle(row) })),
-    total: Number(total.total),
-  };
+  if (sort === "relevance") {
+    const rank = sql`case ${sql.join(
+      ids.map((id, index) => sql`when internal_id = ${id} then ${index}`),
+      sql` `,
+    )} else ${ids.length} end`;
+
+    filtered = filtered.orderBy(rank, "asc");
+  } else {
+    filtered = withCatalogOrder(filtered, sort);
+  }
+
+  return filtered.limit(SEARCH_POOL).execute();
 }
 
 /**

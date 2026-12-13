@@ -34,6 +34,7 @@ describe("server queries", () => {
           cover_url: "https://s4.anilist.co/1.jpg",
           popularity: 900,
           score: 85,
+          country_of_origin: "JP",
           updated_at: now,
         },
         {
@@ -46,17 +47,36 @@ describe("server queries", () => {
           score: 70,
           updated_at: now,
         },
+        {
+          internal_id: 3,
+          provider: "anilist",
+          external_id: "3",
+          type: "anime",
+          title_romaji: "Mid Show",
+          season_year: 2021,
+          popularity: 500,
+          score: 60,
+          updated_at: now,
+        },
       ])
       .execute();
 
     await db
       .insertInto("media_genres")
-      .values({
-        internal_id: 1,
-        canonical_id: "sci-fi",
-        provider: "anilist",
-        raw: "Sci-Fi",
-      })
+      .values([
+        {
+          internal_id: 1,
+          canonical_id: "sci-fi",
+          provider: "anilist",
+          raw: "Sci-Fi",
+        },
+        {
+          internal_id: 3,
+          canonical_id: "sci-fi",
+          provider: "anilist",
+          raw: "Sci-Fi",
+        },
+      ])
       .execute();
 
     await db
@@ -121,20 +141,65 @@ describe("server queries", () => {
   it("orders browse by popularity desc and reports total", async () => {
     const result = await browsePage(db, 1);
 
-    expect(result.total).toBe(2);
+    expect(result.total).toBe(3);
     expect(result.rows.map((row) => row.title)).toEqual([
       "Popular Show",
+      "Mid Show",
       "Quiet Manga",
     ]);
     expect(result.rows[0]?.cover_url).toBe("https://s4.anilist.co/1.jpg");
-    expect(result.rows[1]?.cover_url).toBeNull();
   });
 
   it("offsets browse pages", async () => {
     const result = await browsePage(db, 2);
 
     expect(result.rows).toHaveLength(0);
-    expect(result.total).toBe(2);
+    expect(result.total).toBe(3);
+  });
+
+  it("filters browse by type, country, genre and min score", async () => {
+    const anime = await browsePage(db, 1, { type: "anime" });
+
+    expect(anime.rows.map((row) => row.internal_id)).toEqual([1, 3]);
+
+    const japanese = await browsePage(db, 1, { country: "JP", minScore: 80 });
+
+    expect(japanese.rows.map((row) => row.internal_id)).toEqual([1]);
+
+    const sciFi = await browsePage(db, 1, { genre: "sci-fi" });
+
+    expect(sciFi.rows.map((row) => row.internal_id)).toEqual([1, 3]);
+
+    const none = await browsePage(db, 1, { type: "manga", minScore: 90 });
+
+    expect(none.rows).toHaveLength(0);
+    expect(none.total).toBe(0);
+  });
+
+  it("filters browse by year across the coalesced year column", async () => {
+    await db
+      .updateTable("media")
+      .set({ start_year: 1998 })
+      .where("internal_id", "=", 1)
+      .execute();
+
+    const recent = await browsePage(db, 1, { yearFrom: 2020 });
+
+    expect(recent.rows.map((row) => row.internal_id)).toEqual([3]);
+
+    const classic = await browsePage(db, 1, { yearTo: 2000 });
+
+    expect(classic.rows.map((row) => row.internal_id)).toEqual([1]);
+  });
+
+  it("sorts browse by score and year", async () => {
+    const byScore = await browsePage(db, 1, null, "score");
+
+    expect(byScore.rows.map((row) => row.internal_id)).toEqual([1, 2, 3]);
+
+    const byYear = await browsePage(db, 1, null, "year");
+
+    expect(byYear.rows.map((row) => row.internal_id)).toEqual([3, 1, 2]);
   });
 
   it("joins detail blocks for one work", async () => {

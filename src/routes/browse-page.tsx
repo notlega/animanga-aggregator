@@ -1,15 +1,37 @@
+import { Breadcrumbs } from "@components/breadcrumbs";
+import { FiltersPanel } from "@components/filters-panel";
 import { MediaRow } from "@components/media-row";
 import { Button } from "@components/ui/button";
+import { BROWSE_SORT_OPTIONS, type FilterKey, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
 import { PAGE_SIZE } from "@libs/consts";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 
 export default function BrowsePage() {
-  const { page } = useSearch({ from: "/browse" });
+  const params = useSearch({ from: "/browse" });
+  const navigate = useNavigate({ from: "/browse" });
+  const filters = toFilters(params);
+  const sort = params.sort ?? "popularity";
+
   const { data } = useQuery(
-    queryUtils.browse.queryOptions({ input: { page } }),
+    queryUtils.browse.queryOptions({
+      input: { page: params.page, filters, sort },
+    }),
   );
+
+  const facetsQuery = useQuery(
+    queryUtils.facets.queryOptions({ input: undefined }),
+  );
+
+  const setParam = (
+    key: FilterKey | "sort",
+    value: string | number | undefined,
+  ) => {
+    navigate({
+      search: (previous) => ({ ...previous, [key]: value }) as typeof params,
+    });
+  };
 
   if (data === undefined) {
     return null;
@@ -19,10 +41,23 @@ export default function BrowsePage() {
 
   return (
     <div className="space-y-4">
+      <Breadcrumbs items={[{ label: "browse" }]} />
+
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">browse</h1>
         <span className="text-xs text-muted">{data.total} works</span>
       </div>
+
+      <FiltersPanel
+        params={params}
+        sort={params.sort}
+        sorts={BROWSE_SORT_OPTIONS}
+        genreOptions={facetsQuery.data?.map((row) => row.canonical_id)}
+        onChange={setParam}
+        onSort={(value) => setParam("sort", value)}
+        onReset={() => navigate({ search: { page: 1 } })}
+      />
+
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs text-muted">
@@ -48,9 +83,10 @@ export default function BrowsePage() {
           ))}
         </tbody>
       </table>
+
       <div className="flex items-center justify-between">
-        {page > 1 ? (
-          <Link to="/browse" search={{ page: page - 1 }}>
+        {params.page > 1 ? (
+          <Link to="/browse" search={{ ...params, page: params.page - 1 }}>
             <Button variant="outline" size="sm">
               previous
             </Button>
@@ -59,10 +95,10 @@ export default function BrowsePage() {
           <span />
         )}
         <span className="text-xs text-muted">
-          page {page} of {totalPages}
+          page {params.page} of {totalPages}
         </span>
-        {page < totalPages ? (
-          <Link to="/browse" search={{ page: page + 1 }}>
+        {params.page < totalPages ? (
+          <Link to="/browse" search={{ ...params, page: params.page + 1 }}>
             <Button variant="outline" size="sm">
               next
             </Button>

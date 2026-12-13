@@ -4,11 +4,17 @@ import { os } from "@orpc/server";
 import { similar } from "@recs/engine";
 import type { ServerContext } from "@server/context";
 import {
+  BrowseSortSchema,
   browsePage,
+  CatalogFiltersSchema,
+  CatalogSortSchema,
   libraryList,
   mediaDetail,
   reviewQueueList,
+  SEARCH_POOL,
+  searchCatalog,
 } from "@server/queries";
+import { sql } from "kysely";
 import { z } from "zod";
 
 const base = os.$context<ServerContext>();
@@ -18,37 +24,51 @@ const searchQuery = base
     z.object({
       query: z.string().min(1).max(200),
       limit: z.number().int().min(1).max(50).default(20),
+      filters: CatalogFiltersSchema,
+      sort: CatalogSortSchema.default("relevance"),
     }),
   )
   .handler(async ({ input, context }) => {
-    const ids = context.search.search(input.query, input.limit);
+    const ids = context.search.search(input.query, SEARCH_POOL);
 
     if (ids.length === 0) {
       return [];
     }
 
-    return context.db
-      .selectFrom("media")
-      .select([
-        "internal_id",
-        "provider",
-        "type",
-        "title_romaji",
-        "title_english",
-        "title_native",
-        "cover_url",
-        "score",
-        "popularity",
-      ])
-      .where("internal_id", "in", ids)
-      .execute();
+    const rows = await searchCatalog(
+      context.db,
+      ids,
+      input.filters ?? null,
+      input.sort,
+    );
+
+    return rows.slice(0, input.limit);
   });
 
 const browse = base
-  .input(z.object({ page: z.number().int().min(1).default(1) }))
+  .input(
+    z.object({
+      page: z.number().int().min(1).default(1),
+      filters: CatalogFiltersSchema,
+      sort: BrowseSortSchema.default("popularity"),
+    }),
+  )
   .handler(async ({ input, context }) => {
-    return browsePage(context.db, input.page);
+    return browsePage(
+      context.db,
+      input.page,
+      input.filters ?? null,
+      input.sort,
+    );
   });
+
+const facets = base.input(z.object({}).optional()).handler(({ context }) => {
+  return context.db
+    .selectFrom("media_genres")
+    .select(sql<string>`distinct canonical_id`.as("canonical_id"))
+    .orderBy("canonical_id", "asc")
+    .execute();
+});
 
 const media = base
   .input(z.object({ internalId: z.number().int().min(1) }))
@@ -120,6 +140,7 @@ const resolveQueue = base
 export const appRouter = {
   search: searchQuery,
   browse,
+  facets,
   media,
   library: {
     list: listLibrary,

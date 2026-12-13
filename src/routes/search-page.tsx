@@ -1,9 +1,11 @@
+import { FiltersPanel } from "@components/filters-panel";
 import { MediaRow } from "@components/media-row";
 import { Input } from "@components/ui/input";
+import { type FilterKey, SEARCH_SORTS, toFilters } from "@lib/filters";
 import { useDebounced } from "@lib/hooks";
 import { queryUtils } from "@lib/orpc";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
 interface CatalogRow {
@@ -53,13 +55,21 @@ function CatalogTable({ rows }: { rows: CatalogRow[] }) {
 }
 
 export default function SearchPage() {
+  const params = useSearch({ from: "/" });
+  const navigate = useNavigate({ from: "/" });
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query, 200);
+  const filters = toFilters(params);
   const searching = debounced.trim() !== "";
 
   const searchQuery = useQuery({
     ...queryUtils.search.queryOptions({
-      input: { query: debounced, limit: 20 },
+      input: {
+        query: debounced,
+        limit: 20,
+        filters,
+        sort: params.sort ?? "relevance",
+      },
       enabled: searching,
     }),
     placeholderData: keepPreviousData,
@@ -70,6 +80,19 @@ export default function SearchPage() {
     enabled: !searching,
     placeholderData: keepPreviousData,
   });
+
+  const facetsQuery = useQuery(
+    queryUtils.facets.queryOptions({ input: undefined }),
+  );
+
+  const setParam = (
+    key: FilterKey | "sort",
+    value: string | number | undefined,
+  ) => {
+    navigate({
+      search: (previous) => ({ ...previous, [key]: value }) as typeof params,
+    });
+  };
 
   const rows: CatalogRow[] | undefined = searching
     ? searchQuery.data?.map((row) => ({
@@ -94,6 +117,16 @@ export default function SearchPage() {
         onChange={(event) => setQuery(event.target.value)}
         placeholder="search the catalog"
         className="h-10 text-base"
+      />
+
+      <FiltersPanel
+        params={params}
+        sort={params.sort}
+        sorts={SEARCH_SORTS}
+        genreOptions={facetsQuery.data?.map((row) => row.canonical_id)}
+        onChange={setParam}
+        onSort={(value) => setParam("sort", value)}
+        onReset={() => navigate({ search: {} })}
       />
 
       {!searching && (

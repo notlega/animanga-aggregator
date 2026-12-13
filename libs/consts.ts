@@ -25,5 +25,20 @@ export type MangaProviderId = (typeof MANGA_PROVIDERS)[number];
 export const MEDIA_TYPES = ["anime", "manga"] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
 
+/** orders the search pool, relevance preserves the minisearch rank */
+export const CATALOG_SORTS = [
+  "relevance",
+  "popularity",
+  "score",
+  "year",
+] as const;
+export type CatalogSort = (typeof CATALOG_SORTS)[number];
+
+export type BrowseSort = Exclude<CatalogSort, "relevance">;
+
+export const BROWSE_SORTS = CATALOG_SORTS.filter(
+  (sort): sort is BrowseSort => sort !== "relevance",
+);
+
 /** rows per catalog page, shared by the query layer and the web pager */
 export const PAGE_SIZE = 50;

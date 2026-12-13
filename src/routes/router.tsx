@@ -1,5 +1,6 @@
 import { RouteSkeleton } from "@components/loading";
 import { SiteNav } from "@components/site-nav";
+import { catalogSearchSchema, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
 import { queryClient } from "@lib/query";
 import {
@@ -67,25 +68,41 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: () =>
+  validateSearch: catalogSearchSchema,
+  beforeLoad: () => {
     queryClient.ensureQueryData(
       queryUtils.browse.queryOptions({ input: { page: 1 } }),
-    ),
+    );
+    queryClient.ensureQueryData(
+      queryUtils.facets.queryOptions({ input: undefined }),
+    );
+  },
   component: lazyRouteComponent(() => import("@routes/search-page")),
 });
 
-const browseSearchSchema = z.object({
+const browseSearchSchema = catalogSearchSchema.extend({
   page: z.coerce.number().int().min(1).catch(1),
+  sort: z.enum(["popularity", "score", "year"]).optional().catch(undefined),
 });
 
 const browseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/browse",
   validateSearch: browseSearchSchema,
-  beforeLoad: ({ search }) =>
+  beforeLoad: ({ search }) => {
     queryClient.ensureQueryData(
-      queryUtils.browse.queryOptions({ input: { page: search.page } }),
-    ),
+      queryUtils.browse.queryOptions({
+        input: {
+          page: search.page,
+          filters: toFilters(search),
+          sort: search.sort ?? "popularity",
+        },
+      }),
+    );
+    queryClient.ensureQueryData(
+      queryUtils.facets.queryOptions({ input: undefined }),
+    );
+  },
   component: lazyRouteComponent(() => import("@routes/browse-page")),
 });
 
