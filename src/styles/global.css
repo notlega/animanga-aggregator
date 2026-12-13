@@ -43,6 +43,15 @@ body {
   transform: scale(0.97);
 }
 
+/* pointer affordance on every pressable, tailwind preflight does not set it */
+:where(button, [role="button"], summary):not(:disabled) {
+  cursor: pointer;
+}
+
+:where(button, [role="button"], summary):disabled {
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(button, [role="button"], a) {
     transition: opacity 160ms ease-out;
