@@ -60,11 +60,10 @@
       "default": {},
       "type": "object",
       "properties": {
-        "genres": { "default": 1, "type": "number", "minimum": 0 },
-        "tags": { "default": 2, "type": "number", "minimum": 0 },
-        "studios": { "default": 1.5, "type": "number", "minimum": 0 },
-        "staff": { "default": 1.5, "type": "number", "minimum": 0 },
-        "themes": { "default": 1.5, "type": "number", "minimum": 0 },
+        "genres": { "default": 2, "type": "number", "minimum": 0 },
+        "tags": { "default": 1.5, "type": "number", "minimum": 0 },
+        "studios": { "default": 1, "type": "number", "minimum": 0 },
+        "staff": { "default": 1, "type": "number", "minimum": 0 },
         "dense": { "default": 1, "type": "number", "minimum": 0 }
       }
     }

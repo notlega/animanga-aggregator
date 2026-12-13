@@ -6,16 +6,16 @@ import { ANIME_PROVIDERS, MANGA_PROVIDERS } from "./consts";
 
 export const WeightsSchema = z.object({
   /** genre jaccard weight */
-  genres: z.number().min(0).default(1.0),
+  genres: z.number().min(0).default(2.0),
 
   /** rank weighted tag overlap weight */
-  tags: z.number().min(0).default(2.0),
+  tags: z.number().min(0).default(1.5),
 
   /** studio overlap weight */
-  studios: z.number().min(0).default(1.5),
+  studios: z.number().min(0).default(1.0),
 
   /** staff jaccard weight */
-  staff: z.number().min(0).default(1.5),
+  staff: z.number().min(0).default(1.0),
 
   /** synopsis embedding similarity weight, dormant until embeddings land */
   dense: z.number().min(0).default(1.0),
