@@ -1,9 +1,12 @@
 import { FiltersPanel } from "@components/filters-panel";
 import { MediaGrid } from "@components/media-grid";
+import { Pagination } from "@components/pagination";
+import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { type FilterKey, SEARCH_SORTS, toFilters } from "@lib/filters";
 import { useDebounced } from "@lib/hooks";
 import { queryUtils } from "@lib/orpc";
+import { PAGE_SIZE } from "@libs/consts";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
@@ -20,6 +23,7 @@ export default function SearchPage() {
     ...queryUtils.search.queryOptions({
       input: {
         query: debounced,
+        page: params.page,
         filters,
         sort: params.sort ?? "relevance",
       },
@@ -43,18 +47,22 @@ export default function SearchPage() {
     value: string | number | undefined,
   ) => {
     navigate({
-      search: (previous) => ({ ...previous, [key]: value }) as typeof params,
+      search: (previous) =>
+        ({ ...previous, [key]: value, page: 1 }) as typeof params,
     });
   };
 
-  const rows = (searchQuery.data ?? []).map((row) => ({
-    internal_id: row.internal_id,
-    title:
-      row.title_romaji ?? row.title_english ?? row.title_native ?? "untitled",
-    cover_url: row.cover_url,
-    type: row.type,
-    score: row.score,
-  }));
+  const makePageLink = (target: number) => (
+    <Link to="/" search={{ ...params, page: target }}>
+      <Button variant="outline" size="sm">
+        {target < params.page ? "previous" : "next"}
+      </Button>
+    </Link>
+  );
+
+  const totalPages = searchQuery.data
+    ? Math.max(Math.ceil(searchQuery.data.total / PAGE_SIZE), 1)
+    : 1;
 
   return (
     <div className="space-y-4">
@@ -90,10 +98,20 @@ export default function SearchPage() {
         </div>
       )}
 
-      {searching && rows.length > 0 && <MediaGrid rows={rows} />}
+      {searching && searchQuery.data !== undefined && (
+        <MediaGrid rows={searchQuery.data.rows} />
+      )}
 
-      {searching && searchQuery.data?.length === 0 && (
+      {searching && searchQuery.data?.rows.length === 0 && (
         <p className="text-sm text-muted">nothing matches "{debounced}"</p>
+      )}
+
+      {searching && (
+        <Pagination
+          page={params.page}
+          totalPages={totalPages}
+          makeLink={makePageLink}
+        />
       )}
 
       {!searching && popularQuery.data !== undefined && (

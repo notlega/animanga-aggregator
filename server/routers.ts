@@ -1,5 +1,6 @@
 import { LIBRARY_STATUSES } from "@db/types";
 import { applyLibraryEdit, resolveReviewEntry } from "@library/edit";
+import { PAGE_SIZE } from "@libs/consts";
 import { os } from "@orpc/server";
 import { similar } from "@recs/engine";
 import type { ServerContext } from "@server/context";
@@ -10,6 +11,7 @@ import {
   CatalogSortSchema,
   libraryList,
   mediaDetail,
+  pickTitle,
   reviewQueueList,
   SEARCH_POOL,
   searchCatalog,
@@ -23,7 +25,7 @@ const searchQuery = base
   .input(
     z.object({
       query: z.string().min(1).max(200),
-      limit: z.number().int().min(1).max(50).default(20),
+      page: z.number().int().min(1).default(1),
       filters: CatalogFiltersSchema,
       sort: CatalogSortSchema.default("relevance"),
     }),
@@ -32,17 +34,24 @@ const searchQuery = base
     const ids = context.search.search(input.query, SEARCH_POOL);
 
     if (ids.length === 0) {
-      return [];
+      return { rows: [], total: 0 };
     }
 
-    const rows = await searchCatalog(
+    const pool = await searchCatalog(
       context.db,
       ids,
       input.filters ?? null,
       input.sort,
     );
 
-    return rows.slice(0, input.limit);
+    const offset = (input.page - 1) * PAGE_SIZE;
+
+    return {
+      rows: pool
+        .slice(offset, offset + PAGE_SIZE)
+        .map((row) => ({ ...row, title: pickTitle(row) })),
+      total: pool.length,
+    };
   });
 
 const browse = base

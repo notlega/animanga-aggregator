@@ -62,13 +62,17 @@ function RootComponent() {
 
 const rootRoute = createRootRoute({
   component: RootComponent,
-  notFoundComponent: () => <Navigate to="/" />,
+  notFoundComponent: () => <Navigate to="/" search={{ page: 1 }} />,
+});
+
+const indexSearchSchema = catalogSearchSchema.extend({
+  page: z.coerce.number().int().min(1).catch(1),
 });
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  validateSearch: catalogSearchSchema,
+  validateSearch: indexSearchSchema,
   beforeLoad: () => {
     queryClient.ensureQueryData(
       queryUtils.browse.queryOptions({ input: { page: 1 } }),
