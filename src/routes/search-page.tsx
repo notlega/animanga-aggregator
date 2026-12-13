@@ -6,17 +6,85 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+interface CatalogRow {
+  internal_id: number;
+
+  title: string;
+  cover_url: string | null;
+  type: string;
+  score: number | null;
+  popularity: number | null;
+}
+
+/**
+ * dense catalog table shared by the popular landing and the results
+ *
+ * @param props - the rows to render
+ * @returns the table
+ */
+function CatalogTable({ rows }: { rows: CatalogRow[] }) {
+  return (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="border-b border-border text-left text-xs text-muted">
+          <th className="px-3 py-2 font-normal" colSpan={2}>
+            title
+          </th>
+          <th className="px-3 py-2 font-normal">type</th>
+          <th className="px-3 py-2 text-right font-normal">score</th>
+          <th className="px-3 py-2 text-right font-normal">popularity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <MediaRow
+            key={row.internal_id}
+            internalId={row.internal_id}
+            title={row.title}
+            coverUrl={row.cover_url}
+            type={row.type}
+            score={row.score}
+            popularity={row.popularity}
+          />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default function SearchPage() {
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query, 200);
+  const searching = debounced.trim() !== "";
 
-  const { data } = useQuery({
+  const searchQuery = useQuery({
     ...queryUtils.search.queryOptions({
       input: { query: debounced, limit: 20 },
-      enabled: debounced.trim() !== "",
+      enabled: searching,
     }),
     placeholderData: keepPreviousData,
   });
+
+  const popularQuery = useQuery({
+    ...queryUtils.browse.queryOptions({ input: { page: 1 } }),
+    enabled: !searching,
+    placeholderData: keepPreviousData,
+  });
+
+  const rows: CatalogRow[] | undefined = searching
+    ? searchQuery.data?.map((row) => ({
+        internal_id: row.internal_id,
+        title:
+          row.title_romaji ??
+          row.title_english ??
+          row.title_native ??
+          "untitled",
+        cover_url: row.cover_url,
+        type: row.type,
+        score: row.score,
+        popularity: row.popularity,
+      }))
+    : popularQuery.data?.rows.slice(0, 20);
 
   return (
     <div className="space-y-4">
@@ -27,44 +95,26 @@ export default function SearchPage() {
         placeholder="search the catalog"
         className="h-10 text-base"
       />
-      {data !== undefined && (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-xs text-muted">
-              <th className="px-3 py-2 font-normal" colSpan={2}>
-                title
-              </th>
-              <th className="px-3 py-2 font-normal">type</th>
-              <th className="px-3 py-2 text-right font-normal">score</th>
-              <th className="px-3 py-2 text-right font-normal">popularity</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((row) => (
-              <MediaRow
-                key={row.internal_id}
-                internalId={row.internal_id}
-                title={
-                  row.title_romaji ??
-                  row.title_english ??
-                  row.title_native ??
-                  "untitled"
-                }
-                coverUrl={row.cover_url}
-                type={row.type}
-                score={row.score}
-                popularity={row.popularity}
-              />
-            ))}
-          </tbody>
-        </table>
+
+      {!searching && (
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-semibold">popular</h2>
+
+          <Link
+            to="/browse"
+            search={{ page: 1 }}
+            className="text-sm text-muted hover:text-accent"
+          >
+            browse all
+          </Link>
+        </div>
       )}
-      {debounced.trim() !== "" && data?.length === 0 && (
+
+      {rows !== undefined && <CatalogTable rows={rows} />}
+
+      {searching && searchQuery.data?.length === 0 && (
         <p className="text-sm text-muted">nothing matches "{debounced}"</p>
       )}
-      <Link to="/library" className="text-sm text-muted hover:text-accent">
-        library
-      </Link>
     </div>
   );
 }

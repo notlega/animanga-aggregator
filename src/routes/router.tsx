@@ -67,6 +67,10 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  beforeLoad: () =>
+    queryClient.ensureQueryData(
+      queryUtils.browse.queryOptions({ input: { page: 1 } }),
+    ),
   component: lazyRouteComponent(() => import("@routes/search-page")),
 });
 
