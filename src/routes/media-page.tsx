@@ -3,7 +3,7 @@ import { Badge } from "@components/ui/badge";
 import { countLabel, countryLabel, scoreLabel } from "@lib/format";
 import { queryUtils } from "@lib/orpc";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 
 export default function MediaPage() {
   const { id } = useParams({ from: "/media/$id" });
@@ -25,28 +25,41 @@ export default function MediaPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold">
-          {media.title_romaji ??
-            media.title_english ??
-            media.title_native ??
-            "untitled"}
-        </h1>
-        <p className="text-sm text-muted">
-          {[media.title_english, media.title_native]
-            .filter((title) => title !== null && title !== media.title_romaji)
-            .join(" / ")}
-        </p>
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Badge variant="accent">
-            {countryLabel(media.country_of_origin)}
-          </Badge>
-          <Badge>{media.type}</Badge>
-          {media.format !== null && <Badge>{media.format.toLowerCase()}</Badge>}
-          {media.status !== null && <Badge>{media.status.toLowerCase()}</Badge>}
-          {media.start_year !== null && <Badge>{media.start_year}</Badge>}
-          <Badge variant="success">{scoreLabel(media.score)}</Badge>
-          <Badge>{countLabel(media.popularity)} users</Badge>
+      <div className="flex gap-4">
+        {media.cover_url !== null && (
+          <img
+            src={media.cover_url}
+            alt=""
+            className="h-44 w-30 rounded object-cover"
+          />
+        )}
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold">
+            {media.title_romaji ??
+              media.title_english ??
+              media.title_native ??
+              "untitled"}
+          </h1>
+          <p className="text-sm text-muted">
+            {[media.title_english, media.title_native]
+              .filter((title) => title !== null && title !== media.title_romaji)
+              .join(" / ")}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Badge variant="accent">
+              {countryLabel(media.country_of_origin)}
+            </Badge>
+            <Badge>{media.type}</Badge>
+            {media.format !== null && (
+              <Badge>{media.format.toLowerCase()}</Badge>
+            )}
+            {media.status !== null && (
+              <Badge>{media.status.toLowerCase()}</Badge>
+            )}
+            {media.start_year !== null && <Badge>{media.start_year}</Badge>}
+            <Badge variant="success">{scoreLabel(media.score)}</Badge>
+            <Badge>{countLabel(media.popularity)} users</Badge>
+          </div>
         </div>
       </div>
 
@@ -105,7 +118,14 @@ export default function MediaPage() {
         <h2 className="text-sm font-semibold">similar</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {similar.map((rec) => (
-            <RecBreakdown key={rec.internalId} rec={rec} weights={weights} />
+            <Link
+              key={rec.internalId}
+              to="/media/$id"
+              params={{ id: String(rec.internalId) }}
+              className="block rounded-md border border-border bg-surface p-3 transition-colors hover:border-accent"
+            >
+              <RecBreakdown rec={rec} weights={weights} />
+            </Link>
           ))}
         </div>
       </section>

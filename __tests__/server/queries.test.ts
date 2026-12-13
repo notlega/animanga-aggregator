@@ -180,6 +180,35 @@ describe("server queries", () => {
     expect(rows[1]?.sources).toEqual([]);
   });
 
+  it("filters the library by romaji, english and native titles", async () => {
+    await db
+      .insertInto("library")
+      .values({
+        internal_id: 2,
+        status: "reading",
+        progress: 10,
+        updated_at: new Date().toISOString(),
+      })
+      .execute();
+
+    await db
+      .updateTable("media")
+      .set({ title_native: "日本語タイトル" })
+      .where("internal_id", "=", 2)
+      .execute();
+
+    expect(await libraryList(db, "popular")).toHaveLength(1);
+    expect((await libraryList(db, "popular"))[0]?.internal_id).toBe(1);
+
+    expect(await libraryList(db, "Popular Show EN")).toHaveLength(1);
+
+    expect(await libraryList(db, "日本語")).toHaveLength(1);
+
+    expect(await libraryList(db, "nosuchtitle")).toHaveLength(0);
+
+    expect(await libraryList(db, null)).toHaveLength(2);
+  });
+
   it("edits a library row and stamps user_modified_at", async () => {
     await applyLibraryEdit(db, 1, { status: "completed", progress: 12 });
 

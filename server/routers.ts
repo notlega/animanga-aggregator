@@ -68,9 +68,15 @@ const media = base
   });
 
 const listLibrary = base
-  .input(z.object({}).optional())
-  .handler(({ context }) => {
-    return libraryList(context.db);
+  .input(
+    z
+      .object({
+        query: z.string().min(1).max(100).optional(),
+      })
+      .optional(),
+  )
+  .handler(({ input, context }) => {
+    return libraryList(context.db, input?.query ?? null);
   });
 
 const listReviewQueue = base

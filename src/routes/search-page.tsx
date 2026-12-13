@@ -1,28 +1,10 @@
 import { MediaRow } from "@components/media-row";
 import { Input } from "@components/ui/input";
+import { useDebounced } from "@lib/hooks";
 import { queryUtils } from "@lib/orpc";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-
-/**
- * debounces a value by a fixed delay
- *
- * @param value - the raw value
- * @param delay - milliseconds to wait
- * @returns the settled value
- */
-function useDebounced<T>(value: T, delay: number): T {
-  const [settled, setSettled] = useState(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), delay);
-
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return settled;
-}
+import { useState } from "react";
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
@@ -49,7 +31,9 @@ export default function SearchPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border text-left text-xs text-muted">
-              <th className="px-3 py-2 font-normal">title</th>
+              <th className="px-3 py-2 font-normal" colSpan={2}>
+                title
+              </th>
               <th className="px-3 py-2 font-normal">type</th>
               <th className="px-3 py-2 text-right font-normal">score</th>
               <th className="px-3 py-2 text-right font-normal">popularity</th>
@@ -66,6 +50,7 @@ export default function SearchPage() {
                   row.title_native ??
                   "untitled"
                 }
+                coverUrl={row.cover_url}
                 type={row.type}
                 score={row.score}
                 popularity={row.popularity}

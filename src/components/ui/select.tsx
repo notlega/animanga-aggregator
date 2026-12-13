@@ -46,7 +46,7 @@ export const SelectContent = forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md border border-border bg-surface text-text shadow-lg",
+        "z-50 min-w-32 overflow-hidden rounded-md border border-border bg-surface text-text shadow-lg",
         className,
       )}
       {...props}
@@ -67,7 +67,7 @@ export const SelectItem = forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-hover data-[state=checked]:text-accent",
+      "relative flex cursor-default select-none items-center rounded px-2 py-1.5 text-sm outline-none data-highlighted:bg-hover data-[state=checked]:text-accent",
       className,
     )}
     {...props}

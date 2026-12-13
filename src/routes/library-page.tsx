@@ -11,9 +11,15 @@ import {
 } from "@components/ui/select";
 import { LIBRARY_STATUSES, type LibraryStatus } from "@db/types";
 import { statusLabel } from "@lib/format";
+import { useDebounced } from "@lib/hooks";
 import { queryUtils } from "@lib/orpc";
 import type { LibraryRow } from "@server/queries";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -116,9 +122,15 @@ function EditCells({
 export default function LibraryPage() {
   const queryClient = useQueryClient();
 
-  const listQuery = useQuery(
-    queryUtils.library.list.queryOptions({ input: undefined }),
-  );
+  const [query, setQuery] = useState("");
+  const debounced = useDebounced(query, 200);
+
+  const listQuery = useQuery({
+    ...queryUtils.library.list.queryOptions({
+      input: { query: debounced || undefined },
+    }),
+    placeholderData: keepPreviousData,
+  });
   const queueQuery = useQuery(
     queryUtils.library.queue.queryOptions({ input: undefined }),
   );
@@ -160,7 +172,15 @@ export default function LibraryPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-lg font-semibold">library</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold">library</h1>
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="filter titles"
+          className="w-48"
+        />
+      </div>
 
       {conflicts.length > 0 && (
         <section className="space-y-2">
@@ -246,7 +266,9 @@ export default function LibraryPage() {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs text-muted">
-            <th className="px-3 py-2 font-normal">title</th>
+            <th className="px-3 py-2 font-normal" colSpan={2}>
+              title
+            </th>
             <th className="px-3 py-2 font-normal">type</th>
             <th className="px-3 py-2 font-normal">status</th>
             <th className="px-3 py-2 font-normal">score</th>
@@ -259,6 +281,16 @@ export default function LibraryPage() {
               key={row.internal_id}
               className="border-b border-border/60 hover:bg-hover"
             >
+              <td className="w-10 px-3 py-2">
+                {row.cover_url !== null && (
+                  <img
+                    src={row.cover_url}
+                    alt=""
+                    loading="lazy"
+                    className="h-10 w-8 rounded object-cover"
+                  />
+                )}
+              </td>
               <td className="px-3 py-2">
                 <Link
                   to="/media/$id"

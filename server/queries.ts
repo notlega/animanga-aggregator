@@ -207,12 +207,21 @@ export async function mediaDetail(
 }
 
 /**
- * merged library view with per-source facts
+ * merged library view with per-source facts, optionally filtered by title
+ *
+ * the filter is a case-insensitive LIKE on all three title columns, sqlite
+ * LIKE only folds ascii so kana titles match by exact substring
  *
  * @param db - open catalog database
- * @returns library rows with titles and sources
+ * @param query - optional title substring, null means unfiltered
+ * @returns matching library rows with titles and sources
  */
-export async function libraryList(db: Kysely<Database>): Promise<LibraryRow[]> {
+export async function libraryList(
+  db: Kysely<Database>,
+  query: string | null = null,
+): Promise<LibraryRow[]> {
+  const pattern = query === null ? null : `%${query}%`;
+
   const rows = await db
     .selectFrom("library as l")
     .innerJoin("media as m", "m.internal_id", "l.internal_id")
@@ -229,6 +238,15 @@ export async function libraryList(db: Kysely<Database>): Promise<LibraryRow[]> {
       "m.cover_url",
       "m.type",
     ])
+    .$if(pattern !== null, (qb) =>
+      qb.where((eb) =>
+        eb.or([
+          eb("m.title_romaji", "like", pattern),
+          eb("m.title_english", "like", pattern),
+          eb("m.title_native", "like", pattern),
+        ]),
+      ),
+    )
     .orderBy("needs_review", "desc")
     .orderBy("l.internal_id", "asc")
     .execute();

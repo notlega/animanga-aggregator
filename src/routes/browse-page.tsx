@@ -26,7 +26,9 @@ export default function BrowsePage() {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs text-muted">
-            <th className="px-3 py-2 font-normal">title</th>
+            <th className="px-3 py-2 font-normal" colSpan={2}>
+              title
+            </th>
             <th className="px-3 py-2 font-normal">type</th>
             <th className="px-3 py-2 text-right font-normal">score</th>
             <th className="px-3 py-2 text-right font-normal">popularity</th>
@@ -38,6 +40,7 @@ export default function BrowsePage() {
               key={row.internal_id}
               internalId={row.internal_id}
               title={row.title}
+              coverUrl={row.cover_url}
               type={row.type}
               score={row.score}
               popularity={row.popularity}

@@ -8,6 +8,9 @@ export interface MediaRowProps {
   /** display title */
   title: string;
 
+  /** remote cover image url, null means no cover */
+  coverUrl: string | null;
+
   /** anime or manga */
   type: string;
 
@@ -27,12 +30,25 @@ export interface MediaRowProps {
 export function MediaRow({
   internalId,
   title,
+  coverUrl,
   type,
   score,
   popularity,
 }: MediaRowProps) {
   return (
     <tr className="border-b border-border/60 hover:bg-hover">
+      <td className="w-10 px-3 py-2">
+        {coverUrl !== null && (
+          <Link to="/media/$id" params={{ id: String(internalId) }}>
+            <img
+              src={coverUrl}
+              alt=""
+              loading="lazy"
+              className="h-10 w-8 rounded object-cover"
+            />
+          </Link>
+        )}
+      </td>
       <td className="px-3 py-2">
         <Link
           to="/media/$id"
