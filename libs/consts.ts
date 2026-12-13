@@ -40,5 +40,9 @@ export const BROWSE_SORTS = CATALOG_SORTS.filter(
   (sort): sort is BrowseSort => sort !== "relevance",
 );
 
+/** orders the library list, direction is fixed per field */
+export const LIBRARY_SORTS = ["updated", "title", "score", "progress"] as const;
+export type LibrarySort = (typeof LIBRARY_SORTS)[number];
+
 /** rows per catalog page, shared by the query layer and the web pager */
 export const PAGE_SIZE = 50;

@@ -7,7 +7,7 @@ import {
   mediaDetail,
   reviewQueueList,
 } from "@server/queries";
-import type { Kysely } from "kysely";
+import type { InsertObject, Kysely } from "kysely";
 import { beforeEach, describe, expect, it } from "vitest";
 
 describe("server queries", () => {
@@ -218,7 +218,7 @@ describe("server queries", () => {
     expect(detail).toBeNull();
   });
 
-  it("attaches per-source facts and leads with needs_review rows", async () => {
+  it("attaches per-source facts and keeps conflicts out of the clean rows", async () => {
     await db
       .insertInto("library")
       .values({
@@ -229,11 +229,11 @@ describe("server queries", () => {
       })
       .execute();
 
-    const rows = await libraryList(db);
+    const result = await libraryList(db);
 
-    expect(rows).toHaveLength(2);
-    expect(rows[0]?.internal_id).toBe(1);
-    expect(rows[0]?.sources).toEqual([
+    expect(result.rows.map((row) => row.internal_id)).toEqual([2]);
+    expect(result.conflicts.map((row) => row.internal_id)).toEqual([1]);
+    expect(result.conflicts[0]?.sources).toEqual([
       {
         source: "mal",
         source_ref: "21",
@@ -242,7 +242,7 @@ describe("server queries", () => {
         progress: 3,
       },
     ]);
-    expect(rows[1]?.sources).toEqual([]);
+    expect(result.rows[0]?.sources).toEqual([]);
   });
 
   it("filters the library by romaji, english and native titles", async () => {
@@ -258,20 +258,112 @@ describe("server queries", () => {
 
     await db
       .updateTable("media")
-      .set({ title_native: "日本語タイトル" })
+      .set({ title_english: "Quiet Manga EN", title_native: "日本語タイトル" })
       .where("internal_id", "=", 2)
       .execute();
 
-    expect(await libraryList(db, "popular")).toHaveLength(1);
-    expect((await libraryList(db, "popular"))[0]?.internal_id).toBe(1);
+    const quiet = await libraryList(db, "Quiet");
 
-    expect(await libraryList(db, "Popular Show EN")).toHaveLength(1);
+    expect(quiet.rows).toHaveLength(1);
+    expect(quiet.rows[0]?.internal_id).toBe(2);
 
-    expect(await libraryList(db, "日本語")).toHaveLength(1);
+    expect((await libraryList(db, "Quiet Manga EN")).rows).toHaveLength(1);
 
-    expect(await libraryList(db, "nosuchtitle")).toHaveLength(0);
+    expect((await libraryList(db, "日本語")).rows).toHaveLength(1);
 
-    expect(await libraryList(db, null)).toHaveLength(2);
+    expect((await libraryList(db, "nosuchtitle")).rows).toHaveLength(0);
+
+    expect((await libraryList(db, null)).rows).toHaveLength(1);
+  });
+
+  it("keeps the conflicts list complete regardless of the title filter", async () => {
+    const result = await libraryList(db, "Quiet Manga");
+
+    expect(result.rows).toHaveLength(0);
+    expect(result.conflicts.map((row) => row.internal_id)).toEqual([1]);
+  });
+
+  it("paginates the clean rows and reports the total", async () => {
+    const mediaValues: InsertObject<Database, "media">[] = [];
+    const libraryValues: InsertObject<Database, "library">[] = [];
+
+    for (let index = 0; index < 55; index++) {
+      mediaValues.push({
+        internal_id: 10 + index,
+        provider: "anilist",
+        external_id: String(10 + index),
+        type: "manga",
+        title_romaji: `Bulk ${index}`,
+        updated_at: new Date().toISOString(),
+      });
+      libraryValues.push({
+        internal_id: 10 + index,
+        status: "planning",
+        progress: 0,
+        updated_at: new Date().toISOString(),
+      });
+    }
+
+    await db.insertInto("media").values(mediaValues).execute();
+    await db.insertInto("library").values(libraryValues).execute();
+
+    const firstPage = await libraryList(db, null, "updated", 1);
+    const secondPage = await libraryList(db, null, "updated", 2);
+
+    expect(firstPage.rows).toHaveLength(50);
+    expect(firstPage.total).toBe(55);
+    expect(secondPage.rows).toHaveLength(5);
+  });
+
+  it("sorts the library by updated, title, score and progress", async () => {
+    await db
+      .insertInto("media")
+      .values({
+        internal_id: 4,
+        provider: "anilist",
+        external_id: "4",
+        type: "manga",
+        title_romaji: "Aardvark",
+        updated_at: new Date().toISOString(),
+      })
+      .execute();
+
+    await db
+      .insertInto("library")
+      .values([
+        {
+          internal_id: 2,
+          status: "reading",
+          score: 5,
+          progress: 10,
+          user_modified_at: "2026-12-01T00:00:00.000Z",
+          updated_at: new Date().toISOString(),
+        },
+        {
+          internal_id: 4,
+          status: "completed",
+          score: 9,
+          progress: 40,
+          updated_at: new Date().toISOString(),
+        },
+      ])
+      .execute();
+
+    const byUpdated = await libraryList(db, null, "updated");
+
+    expect(byUpdated.rows.map((row) => row.internal_id)).toEqual([2, 4]);
+
+    const byTitle = await libraryList(db, null, "title");
+
+    expect(byTitle.rows.map((row) => row.internal_id)).toEqual([4, 2]);
+
+    const byScore = await libraryList(db, null, "score");
+
+    expect(byScore.rows.map((row) => row.internal_id)).toEqual([4, 2]);
+
+    const byProgress = await libraryList(db, null, "progress");
+
+    expect(byProgress.rows.map((row) => row.internal_id)).toEqual([4, 2]);
   });
 
   it("edits a library row and stamps user_modified_at", async () => {

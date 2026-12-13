@@ -1,6 +1,6 @@
 import { LIBRARY_STATUSES } from "@db/types";
 import { applyLibraryEdit, resolveReviewEntry } from "@library/edit";
-import { PAGE_SIZE } from "@libs/consts";
+import { LIBRARY_SORTS, PAGE_SIZE } from "@libs/consts";
 import { os } from "@orpc/server";
 import { similar } from "@recs/engine";
 import type { ServerContext } from "@server/context";
@@ -101,11 +101,18 @@ const listLibrary = base
     z
       .object({
         query: z.string().min(1).max(100).optional(),
+        page: z.number().int().min(1).default(1),
+        sort: z.enum(LIBRARY_SORTS).default("updated"),
       })
       .optional(),
   )
   .handler(({ input, context }) => {
-    return libraryList(context.db, input?.query ?? null);
+    return libraryList(
+      context.db,
+      input?.query ?? null,
+      input?.sort ?? "updated",
+      input?.page ?? 1,
+    );
   });
 
 const listReviewQueue = base

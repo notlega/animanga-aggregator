@@ -3,6 +3,7 @@ import { SiteNav } from "@components/site-nav";
 import { catalogSearchSchema, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
 import { queryClient } from "@lib/query";
+import { LIBRARY_SORTS } from "@libs/consts";
 import {
   createRootRoute,
   createRoute,
@@ -122,13 +123,15 @@ const mediaRoute = createRoute({
   component: lazyRouteComponent(() => import("@routes/media-page")),
 });
 
+const librarySearchSchema = z.object({
+  page: z.coerce.number().int().min(1).catch(1),
+  sort: z.enum(LIBRARY_SORTS).optional().catch(undefined),
+});
+
 const libraryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/library",
   beforeLoad: () => {
-    queryClient.ensureQueryData(
-      queryUtils.library.list.queryOptions({ input: undefined }),
-    );
     queryClient.ensureQueryData(
       queryUtils.library.queue.queryOptions({ input: undefined }),
     );
@@ -138,6 +141,14 @@ const libraryRoute = createRoute({
 const libraryIndexRoute = createRoute({
   getParentRoute: () => libraryRoute,
   path: "/",
+  validateSearch: librarySearchSchema,
+  beforeLoad: ({ search }) => {
+    queryClient.ensureQueryData(
+      queryUtils.library.list.queryOptions({
+        input: { page: search.page, sort: search.sort ?? "updated" },
+      }),
+    );
+  },
   component: lazyRouteComponent(() => import("@routes/library-page")),
 });
 

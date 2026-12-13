@@ -1,6 +1,8 @@
 import {
   BROWSE_SORTS as BROWSE_SORT_VALUES,
   CATALOG_SORTS,
+  LIBRARY_SORTS,
+  type LibrarySort,
   MEDIA_TYPES,
 } from "@libs/consts";
 import { z } from "zod";
@@ -69,6 +71,18 @@ export const SEARCH_SORTS: FacetOption[] = CATALOG_SORTS.map((value) => ({
 /** browse orders, relevance is meaningless without a query */
 export const BROWSE_SORT_OPTIONS: FacetOption[] = BROWSE_SORT_VALUES.map(
   (value) => ({ value, label: value }),
+);
+
+const LIBRARY_SORT_LABELS: Record<LibrarySort, string> = {
+  updated: "recently updated",
+  title: "title",
+  score: "score",
+  progress: "progress",
+};
+
+/** library orders, derived from the shared library sorts */
+export const LIBRARY_SORT_OPTIONS: FacetOption[] = LIBRARY_SORTS.map(
+  (value) => ({ value, label: LIBRARY_SORT_LABELS[value] }),
 );
 
 /** minimum score floors offered as one-select steps */

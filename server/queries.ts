@@ -1,9 +1,15 @@
-import type { Database, LibraryStatus } from "@db/types";
+import type {
+  Database,
+  LibraryStatus,
+  LibraryTable,
+  MediaTable,
+} from "@db/types";
 import {
   BROWSE_SORTS,
   type BrowseSort,
   CATALOG_SORTS,
   type CatalogSort,
+  type LibrarySort,
   PAGE_SIZE,
 } from "@libs/consts";
 import type { Kysely, SelectQueryBuilder } from "kysely";
@@ -79,6 +85,17 @@ export interface LibraryRow {
     score: number | null;
     progress: number | null;
   }[];
+}
+
+export interface LibraryResult {
+  /** clean rows on the requested page, needs_review excluded */
+  rows: LibraryRow[];
+
+  /** clean row count matching the title filter */
+  total: number;
+
+  /** every needs_review row, unfiltered so the resolver never hides one */
+  conflicts: LibraryRow[];
 }
 
 export interface ReviewQueueRow {
@@ -410,6 +427,53 @@ export async function mediaDetail(
   };
 }
 
+type LibraryJoinedDB = Database & { l: LibraryTable; m: MediaTable };
+
+/**
+ * library ordering with a stable id tiebreaker, direction fixed per field
+ *
+ * sqlite puts nulls last in desc order so unmodified rows trail the
+ * recently updated ones
+ *
+ * @param qb - the library select being built
+ * @param sort - the requested order
+ * @returns the ordered select
+ */
+function withLibraryOrder<R extends Record<string, unknown>>(
+  qb: SelectQueryBuilder<LibraryJoinedDB, "l" | "m", R>,
+  sort: LibrarySort,
+): SelectQueryBuilder<LibraryJoinedDB, "l" | "m", R> {
+  if (sort === "title") {
+    return qb.orderBy("m.title_romaji", "asc").orderBy("l.internal_id", "asc");
+  }
+
+  if (sort === "score") {
+    return qb.orderBy("l.score", "desc").orderBy("l.internal_id", "asc");
+  }
+
+  if (sort === "progress") {
+    return qb.orderBy("l.progress", "desc").orderBy("l.internal_id", "asc");
+  }
+
+  return qb
+    .orderBy("l.user_modified_at", "desc")
+    .orderBy("l.internal_id", "asc");
+}
+
+const LIBRARY_SELECT = [
+  "l.internal_id",
+  "l.status",
+  "l.score",
+  "l.progress",
+  "l.needs_review",
+  "l.user_modified_at",
+  "m.title_romaji",
+  "m.title_english",
+  "m.title_native",
+  "m.cover_url",
+  "m.type",
+] as const;
+
 /**
  * merged library view with per-source facts, optionally filtered by title
  *
@@ -418,44 +482,63 @@ export async function mediaDetail(
  *
  * @param db - open catalog database
  * @param query - optional title substring, null means unfiltered
- * @returns matching library rows with titles and sources
+ * @param sort - row order, recently updated by default
+ * @param page - one-based page number for the clean rows
+ * @returns one page of clean rows plus the full conflicts list
  */
 export async function libraryList(
   db: Kysely<Database>,
   query: string | null = null,
-): Promise<LibraryRow[]> {
+  sort: LibrarySort = "updated",
+  page: number = 1,
+): Promise<LibraryResult> {
   const pattern = query === null ? null : `%${query}%`;
+  const offset = (page - 1) * PAGE_SIZE;
 
-  const rows = await db
-    .selectFrom("library as l")
-    .innerJoin("media as m", "m.internal_id", "l.internal_id")
-    .select([
-      "l.internal_id",
-      "l.status",
-      "l.score",
-      "l.progress",
-      "l.needs_review",
-      "l.user_modified_at",
-      "m.title_romaji",
-      "m.title_english",
-      "m.title_native",
-      "m.cover_url",
-      "m.type",
-    ])
-    .$if(pattern !== null, (qb) =>
-      qb.where((eb) =>
-        eb.or([
-          eb("m.title_romaji", "like", pattern),
-          eb("m.title_english", "like", pattern),
-          eb("m.title_native", "like", pattern),
-        ]),
-      ),
-    )
-    .orderBy("needs_review", "desc")
-    .orderBy("l.internal_id", "asc")
-    .execute();
+  const cleanBase = () =>
+    db
+      .selectFrom("library as l")
+      .innerJoin("media as m", "m.internal_id", "l.internal_id")
+      .select([...LIBRARY_SELECT])
+      .where("l.needs_review", "=", 0)
+      .$if(pattern !== null, (qb) =>
+        qb.where((eb) =>
+          eb.or([
+            eb("m.title_romaji", "like", pattern),
+            eb("m.title_english", "like", pattern),
+            eb("m.title_native", "like", pattern),
+          ]),
+        ),
+      );
 
-  const sources = await db.selectFrom("library_sources").selectAll().execute();
+  const conflictBase = () =>
+    db
+      .selectFrom("library as l")
+      .innerJoin("media as m", "m.internal_id", "l.internal_id")
+      .select([...LIBRARY_SELECT])
+      .where("l.needs_review", "=", 1);
+
+  const [rows, total, conflictRows] = await Promise.all([
+    withLibraryOrder(cleanBase(), sort)
+      .offset(offset)
+      .limit(PAGE_SIZE)
+      .execute(),
+    cleanBase()
+      .select((eb) => eb.fn.countAll<number>().as("total"))
+      .executeTakeFirstOrThrow(),
+    withLibraryOrder(conflictBase(), sort).execute(),
+  ]);
+
+  const ids = [...rows, ...conflictRows].map((row) => row.internal_id);
+
+  const sources = await (ids.length > 0
+    ? db
+        .selectFrom("library_sources")
+        .selectAll()
+        .where("internal_id", "in", ids)
+        .execute()
+    : Promise.resolve([]));
+
   const byId = new Map<number, LibraryRow["sources"]>();
 
   for (const source of sources) {
@@ -471,7 +554,7 @@ export async function libraryList(
     byId.set(source.internal_id, list);
   }
 
-  return rows.map((row) => ({
+  const mapRow = (row: (typeof rows)[number]): LibraryRow => ({
     internal_id: row.internal_id,
     status: row.status,
     score: row.score,
@@ -482,7 +565,13 @@ export async function libraryList(
     cover_url: row.cover_url,
     type: row.type,
     sources: byId.get(row.internal_id) ?? [],
-  }));
+  });
+
+  return {
+    rows: rows.map(mapRow),
+    total: Number(total.total),
+    conflicts: conflictRows.map(mapRow),
+  };
 }
 
 /**

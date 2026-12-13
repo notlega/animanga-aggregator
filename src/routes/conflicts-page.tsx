@@ -45,8 +45,7 @@ export default function ConflictsPage() {
     },
   });
 
-  const conflicts =
-    listQuery.data?.filter((row) => row.needs_review === 1) ?? [];
+  const conflicts = listQuery.data?.conflicts ?? [];
   const queue = queueQuery.data?.filter((entry) => entry.resolved === 0) ?? [];
 
   return (
@@ -62,6 +61,7 @@ export default function ConflictsPage() {
           nothing to resolve, the library is clean
           <Link
             to="/library"
+            search={{ page: 1 }}
             className="ml-2 text-accent hover:text-accent-strong"
           >
             back to library

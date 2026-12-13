@@ -1,4 +1,6 @@
 import { Breadcrumbs } from "@components/breadcrumbs";
+import { Pagination } from "@components/pagination";
+import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import {
   Select,
@@ -8,9 +10,11 @@ import {
   SelectValue,
 } from "@components/ui/select";
 import { LIBRARY_STATUSES, type LibraryStatus } from "@db/types";
+import { LIBRARY_SORT_OPTIONS } from "@lib/filters";
 import { statusLabel } from "@lib/format";
 import { useDebounced } from "@lib/hooks";
 import { queryUtils } from "@lib/orpc";
+import { PAGE_SIZE } from "@libs/consts";
 import type { LibraryRow } from "@server/queries";
 import {
   keepPreviousData,
@@ -18,7 +22,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -119,13 +123,19 @@ function EditCells({
 
 export default function LibraryPage() {
   const queryClient = useQueryClient();
+  const params = useSearch({ from: "/library/" });
+  const navigate = useNavigate({ from: "/library/" });
 
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query, 200);
 
   const listQuery = useQuery({
     ...queryUtils.library.list.queryOptions({
-      input: { query: debounced || undefined },
+      input: {
+        query: debounced || undefined,
+        page: params.page,
+        sort: params.sort ?? "updated",
+      },
     }),
     placeholderData: keepPreviousData,
   });
@@ -147,8 +157,23 @@ export default function LibraryPage() {
     return null;
   }
 
-  const conflicts = listQuery.data.filter((row) => row.needs_review === 1);
-  const clean = listQuery.data.filter((row) => row.needs_review !== 1);
+  const conflictCount = listQuery.data.conflicts.length;
+
+  const totalPages = Math.max(Math.ceil(listQuery.data.total / PAGE_SIZE), 1);
+
+  const setSort = (sort: string) => {
+    navigate({
+      search: (previous) => ({ ...previous, sort, page: 1 }) as typeof params,
+    });
+  };
+
+  const makePageLink = (target: number) => (
+    <Link to="/library" search={{ ...params, page: target }}>
+      <Button variant="outline" size="sm">
+        {target < params.page ? "previous" : "next"}
+      </Button>
+    </Link>
+  );
 
   return (
     <div className="space-y-6">
@@ -157,14 +182,26 @@ export default function LibraryPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">library</h1>
         <div className="flex items-center gap-3">
-          {conflicts.length > 0 && (
+          {conflictCount > 0 && (
             <Link
               to="/library/conflicts"
               className="text-sm text-warning hover:text-accent"
             >
-              {conflicts.length} conflict{conflicts.length === 1 ? "" : "s"}
+              {conflictCount} conflict{conflictCount === 1 ? "" : "s"}
             </Link>
           )}
+          <Select value={params.sort ?? "updated"} onValueChange={setSort}>
+            <SelectTrigger className="h-8 w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LIBRARY_SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -187,7 +224,7 @@ export default function LibraryPage() {
           </tr>
         </thead>
         <tbody>
-          {clean.map((row) => (
+          {listQuery.data.rows.map((row) => (
             <tr
               key={row.internal_id}
               className="border-b border-border/60 hover:bg-hover"
@@ -222,6 +259,12 @@ export default function LibraryPage() {
           ))}
         </tbody>
       </table>
+
+      <Pagination
+        page={params.page}
+        totalPages={totalPages}
+        makeLink={makePageLink}
+      />
     </div>
   );
 }
