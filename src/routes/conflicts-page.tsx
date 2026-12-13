@@ -108,50 +108,57 @@ export default function ConflictsPage() {
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                {entry.candidates.map((candidate) => (
-                  <div
-                    key={candidate.internal_id}
-                    className="flex w-64 gap-2 rounded border border-border p-2"
-                  >
-                    {candidate.cover_url !== null ? (
-                      <img
-                        src={candidate.cover_url}
-                        alt=""
-                        loading="lazy"
-                        className="h-20 w-14 shrink-0 rounded object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded bg-hover text-xs text-muted">
-                        {candidate.type ?? "#"}
+                {entry.candidates
+                  .filter(
+                    (candidate, index, all) =>
+                      all.findIndex(
+                        (other) => other.internal_id === candidate.internal_id,
+                      ) === index,
+                  )
+                  .map((candidate) => (
+                    <div
+                      key={candidate.internal_id}
+                      className="flex w-64 gap-2 rounded border border-border p-2"
+                    >
+                      {candidate.cover_url !== null ? (
+                        <img
+                          src={candidate.cover_url}
+                          alt=""
+                          loading="lazy"
+                          className="h-20 w-14 shrink-0 rounded object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded bg-hover text-xs text-muted">
+                          {candidate.type ?? "#"}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to="/media/$id"
+                          params={{ id: String(candidate.internal_id) }}
+                          className="line-clamp-2 text-xs font-medium hover:text-accent"
+                        >
+                          {candidate.title ?? `#${candidate.internal_id}`}
+                        </Link>
+                        <p className="mt-1 text-xs text-muted">
+                          {scoreLabel(candidate.score)}
+                        </p>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="mt-1"
+                          onClick={() =>
+                            resolve.mutate({
+                              entryId: entry.id,
+                              internalId: candidate.internal_id,
+                            })
+                          }
+                        >
+                          link
+                        </Button>
                       </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        to="/media/$id"
-                        params={{ id: String(candidate.internal_id) }}
-                        className="line-clamp-2 text-xs font-medium hover:text-accent"
-                      >
-                        {candidate.title ?? `#${candidate.internal_id}`}
-                      </Link>
-                      <p className="mt-1 text-xs text-muted">
-                        {scoreLabel(candidate.score)}
-                      </p>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-1"
-                        onClick={() =>
-                          resolve.mutate({
-                            entryId: entry.id,
-                            internalId: candidate.internal_id,
-                          })
-                        }
-                      >
-                        link
-                      </Button>
                     </div>
-                  </div>
-                ))}
+                  ))}
               </div>
               <Button
                 variant="danger"
