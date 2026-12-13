@@ -98,6 +98,15 @@ export interface LibraryResult {
   conflicts: LibraryRow[];
 }
 
+export interface QueueCandidate {
+  internal_id: number;
+
+  title: string | null;
+  cover_url: string | null;
+  type: string | null;
+  score: number | null;
+}
+
 export interface ReviewQueueRow {
   id: number;
 
@@ -105,7 +114,7 @@ export interface ReviewQueueRow {
   source: string;
   source_ref: string | null;
   media_type: string | null;
-  candidates: number[];
+  candidates: QueueCandidate[];
   resolved: number;
 }
 
@@ -598,7 +607,7 @@ export async function reviewQueueList(
     .orderBy("id", "asc")
     .execute();
 
-  return rows.map((row) => {
+  const parsed = rows.map((row) => {
     // sqlite returns the text column raw even though kysely types it parsed
     const raw = row.candidates;
     const candidates =
@@ -606,4 +615,40 @@ export async function reviewQueueList(
 
     return { ...row, candidates };
   });
+
+  const candidateIds = [...new Set(parsed.flatMap((row) => row.candidates))];
+
+  const media = await (candidateIds.length > 0
+    ? db
+        .selectFrom("media")
+        .select([
+          "internal_id",
+          "title_romaji",
+          "title_english",
+          "title_native",
+          "cover_url",
+          "type",
+          "score",
+        ])
+        .where("internal_id", "in", candidateIds)
+        .execute()
+    : Promise.resolve([]));
+
+  const titles = new Map(
+    media.map((row) => [row.internal_id, pickTitle(row) as string | null]),
+  );
+  const covers = new Map(media.map((row) => [row.internal_id, row.cover_url]));
+  const types = new Map(media.map((row) => [row.internal_id, row.type]));
+  const scores = new Map(media.map((row) => [row.internal_id, row.score]));
+
+  return parsed.map((row) => ({
+    ...row,
+    candidates: row.candidates.map((id) => ({
+      internal_id: id,
+      title: titles.get(id) ?? null,
+      cover_url: covers.get(id) ?? null,
+      type: types.get(id) ?? null,
+      score: scores.get(id) ?? null,
+    })),
+  }));
 }

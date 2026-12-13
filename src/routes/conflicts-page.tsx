@@ -2,6 +2,7 @@ import { Breadcrumbs } from "@components/breadcrumbs";
 import { ConflictCard } from "@components/conflict-card";
 import { Badge } from "@components/ui/badge";
 import { Button } from "@components/ui/button";
+import { scoreLabel } from "@lib/format";
 import { queryUtils } from "@lib/orpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -106,31 +107,52 @@ export default function ConflictsPage() {
                   <span className="text-xs text-muted">{entry.media_type}</span>
                 )}
               </div>
-              <ul className="space-y-0.5 text-xs text-muted">
+              <div className="flex flex-wrap gap-2">
                 {entry.candidates.map((candidate) => (
-                  <li key={candidate} className="flex items-center gap-2">
-                    <Link
-                      to="/media/$id"
-                      params={{ id: String(candidate) }}
-                      className="hover:text-accent"
-                    >
-                      #{candidate}
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        resolve.mutate({
-                          entryId: entry.id,
-                          internalId: candidate,
-                        })
-                      }
-                    >
-                      link
-                    </Button>
-                  </li>
+                  <div
+                    key={candidate.internal_id}
+                    className="flex w-64 gap-2 rounded border border-border p-2"
+                  >
+                    {candidate.cover_url !== null ? (
+                      <img
+                        src={candidate.cover_url}
+                        alt=""
+                        loading="lazy"
+                        className="h-20 w-14 shrink-0 rounded object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded bg-hover text-xs text-muted">
+                        {candidate.type ?? "#"}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to="/media/$id"
+                        params={{ id: String(candidate.internal_id) }}
+                        className="line-clamp-2 text-xs font-medium hover:text-accent"
+                      >
+                        {candidate.title ?? `#${candidate.internal_id}`}
+                      </Link>
+                      <p className="mt-1 text-xs text-muted">
+                        {scoreLabel(candidate.score)}
+                      </p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-1"
+                        onClick={() =>
+                          resolve.mutate({
+                            entryId: entry.id,
+                            internalId: candidate.internal_id,
+                          })
+                        }
+                      >
+                        link
+                      </Button>
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
               <Button
                 variant="danger"
                 size="sm"

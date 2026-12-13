@@ -2,6 +2,7 @@ import { Badge } from "@components/ui/badge";
 import { Button } from "@components/ui/button";
 import { statusLabel } from "@lib/format";
 import type { LibraryRow } from "@server/queries";
+import { Link } from "@tanstack/react-router";
 
 /**
  * side-by-side per-source facts for a needs_review library row
@@ -19,10 +20,22 @@ export function ConflictCard({
   return (
     <div className="rounded-md border border-warning/40 bg-surface p-3">
       <div className="mb-2 flex items-center gap-2">
+        {row.cover_url !== null && (
+          <img
+            src={row.cover_url}
+            alt=""
+            loading="lazy"
+            className="h-20 w-14 rounded object-cover"
+          />
+        )}
         <Badge variant="warning">conflict</Badge>
-        <span className="text-sm font-medium">
+        <Link
+          to="/media/$id"
+          params={{ id: String(row.internal_id) }}
+          className="text-sm font-medium hover:text-accent"
+        >
           {row.title ?? `#${row.internal_id}`}
-        </span>
+        </Link>
       </div>
       <div className="grid grid-cols-2 gap-2 text-xs">
         {row.sources.map((source) => (

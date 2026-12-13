@@ -366,6 +366,20 @@ describe("server queries", () => {
     expect(byProgress.rows.map((row) => row.internal_id)).toEqual([4, 2]);
   });
 
+  it("resolves queue candidates to media rows", async () => {
+    const rows = await reviewQueueList(db);
+
+    expect(rows[0]?.candidates).toEqual([
+      {
+        internal_id: 2,
+        title: "Quiet Manga",
+        cover_url: null,
+        type: "manga",
+        score: 70,
+      },
+    ]);
+  });
+
   it("edits a library row and stamps user_modified_at", async () => {
     await applyLibraryEdit(db, 1, { status: "completed", progress: 12 });
 
