@@ -1,5 +1,5 @@
 import { FiltersPanel } from "@components/filters-panel";
-import { MediaRow } from "@components/media-row";
+import { MediaGrid } from "@components/media-grid";
 import { Input } from "@components/ui/input";
 import { type FilterKey, SEARCH_SORTS, toFilters } from "@lib/filters";
 import { useDebounced } from "@lib/hooks";
@@ -7,52 +7,6 @@ import { queryUtils } from "@lib/orpc";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-
-interface CatalogRow {
-  internal_id: number;
-
-  title: string;
-  cover_url: string | null;
-  type: string;
-  score: number | null;
-  popularity: number | null;
-}
-
-/**
- * dense catalog table shared by the popular landing and the results
- *
- * @param props - the rows to render
- * @returns the table
- */
-function CatalogTable({ rows }: { rows: CatalogRow[] }) {
-  return (
-    <table className="w-full text-sm">
-      <thead>
-        <tr className="border-b border-border text-left text-xs text-muted">
-          <th className="px-3 py-2 font-normal" colSpan={2}>
-            title
-          </th>
-          <th className="px-3 py-2 font-normal">type</th>
-          <th className="px-3 py-2 text-right font-normal">score</th>
-          <th className="px-3 py-2 text-right font-normal">popularity</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <MediaRow
-            key={row.internal_id}
-            internalId={row.internal_id}
-            title={row.title}
-            coverUrl={row.cover_url}
-            type={row.type}
-            score={row.score}
-            popularity={row.popularity}
-          />
-        ))}
-      </tbody>
-    </table>
-  );
-}
 
 export default function SearchPage() {
   const params = useSearch({ from: "/" });
@@ -66,7 +20,6 @@ export default function SearchPage() {
     ...queryUtils.search.queryOptions({
       input: {
         query: debounced,
-        limit: 20,
         filters,
         sort: params.sort ?? "relevance",
       },
@@ -94,20 +47,14 @@ export default function SearchPage() {
     });
   };
 
-  const rows: CatalogRow[] | undefined = searching
-    ? searchQuery.data?.map((row) => ({
-        internal_id: row.internal_id,
-        title:
-          row.title_romaji ??
-          row.title_english ??
-          row.title_native ??
-          "untitled",
-        cover_url: row.cover_url,
-        type: row.type,
-        score: row.score,
-        popularity: row.popularity,
-      }))
-    : popularQuery.data?.rows.slice(0, 20);
+  const rows = (searchQuery.data ?? []).map((row) => ({
+    internal_id: row.internal_id,
+    title:
+      row.title_romaji ?? row.title_english ?? row.title_native ?? "untitled",
+    cover_url: row.cover_url,
+    type: row.type,
+    score: row.score,
+  }));
 
   return (
     <div className="space-y-4">
@@ -143,10 +90,14 @@ export default function SearchPage() {
         </div>
       )}
 
-      {rows !== undefined && <CatalogTable rows={rows} />}
+      {searching && rows.length > 0 && <MediaGrid rows={rows} />}
 
       {searching && searchQuery.data?.length === 0 && (
         <p className="text-sm text-muted">nothing matches "{debounced}"</p>
+      )}
+
+      {!searching && popularQuery.data !== undefined && (
+        <MediaGrid rows={popularQuery.data.rows.slice(0, 20)} />
       )}
     </div>
   );

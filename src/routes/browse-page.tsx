@@ -1,6 +1,6 @@
 import { Breadcrumbs } from "@components/breadcrumbs";
 import { FiltersPanel } from "@components/filters-panel";
-import { MediaRow } from "@components/media-row";
+import { MediaGrid } from "@components/media-grid";
 import { Button } from "@components/ui/button";
 import { BROWSE_SORT_OPTIONS, type FilterKey, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
@@ -58,31 +58,7 @@ export default function BrowsePage() {
         onReset={() => navigate({ search: { page: 1 } })}
       />
 
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border text-left text-xs text-muted">
-            <th className="px-3 py-2 font-normal" colSpan={2}>
-              title
-            </th>
-            <th className="px-3 py-2 font-normal">type</th>
-            <th className="px-3 py-2 text-right font-normal">score</th>
-            <th className="px-3 py-2 text-right font-normal">popularity</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.rows.map((row) => (
-            <MediaRow
-              key={row.internal_id}
-              internalId={row.internal_id}
-              title={row.title}
-              coverUrl={row.cover_url}
-              type={row.type}
-              score={row.score}
-              popularity={row.popularity}
-            />
-          ))}
-        </tbody>
-      </table>
+      <MediaGrid rows={data.rows} />
 
       <div className="flex items-center justify-between">
         {params.page > 1 ? (

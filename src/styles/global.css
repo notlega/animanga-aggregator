@@ -30,25 +30,25 @@ body {
   background-color: var(--color-page);
   color: var(--color-text);
   font-family: ui-sans-serif, system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
 /* motion budget: only transform and opacity animate */
-:where(button, [role="button"]) {
+:where(button, [role="button"], a) {
   transition: transform 160ms ease-out;
 }
 
-:where(button, [role="button"]):active {
+:where(button, [role="button"], a):active {
   transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(button, [role="button"]) {
+  :where(button, [role="button"], a) {
     transition: opacity 160ms ease-out;
   }
 
-  :where(button, [role="button"]):active {
+  :where(button, [role="button"], a):active {
     transform: none;
   }
 }
