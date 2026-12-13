@@ -153,11 +153,17 @@ export default function LibraryPage() {
     },
   });
 
+  const queueQuery = useQuery(
+    queryUtils.library.queue.queryOptions({ input: undefined }),
+  );
+
   if (listQuery.data === undefined) {
     return null;
   }
 
-  const conflictCount = listQuery.data.conflicts.length;
+  const conflictCount =
+    listQuery.data.conflicts.length +
+    (queueQuery.data?.filter((entry) => entry.resolved === 0).length ?? 0);
 
   const totalPages = Math.max(Math.ceil(listQuery.data.total / PAGE_SIZE), 1);
 
