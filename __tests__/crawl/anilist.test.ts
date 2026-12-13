@@ -51,7 +51,7 @@ describe("anilistPartitions", () => {
       "startDate_greater: 20191231",
     );
     expect((y2020 as { filters: string }).filters).toContain(
-      "startDate_lesser: 20210101",
+      "startDate_lesser: 20201231",
     );
   });
 

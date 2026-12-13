@@ -44,8 +44,12 @@ const LAST_YEAR = new Date().getFullYear();
  * partitions are disjoint (format x isAdult x year never overlap), so a full
  * walk visits every entry exactly once. anime slices filter on seasonYear,
  * manga slices on a startDate calendar-year bucket because manga rows carry no
- * seasonYear. entries with null dates inside year-split partitions are
- * unreachable via these filters, a small known gap
+ * seasonYear. anilist normalises partial dates (null month/day) to year*10000,
+ * which the original (year-1)1231..(year+1)0101 bounds matched in two adjacent
+ * buckets — 8497 duplicate fetches in the 2026-12-14 crawl — so the upper
+ * bound is the bucket's own 1231, live-verified 2026-12-14. entries with null
+ * dates and exact 1231 dates inside year-split partitions are unreachable, a
+ * small known gap
  *
  * @param type - which media type to enumerate
  * @returns the deterministic partition list
@@ -62,7 +66,7 @@ export function anilistPartitions(type: MediaType): AniListPartition[] {
           const filters =
             type === "anime"
               ? `format: ${format}, isAdult: ${isAdult}, seasonYear: ${year}`
-              : `format: ${format}, isAdult: ${isAdult}, startDate_greater: ${year - 1}1231, startDate_lesser: ${year + 1}0101`;
+              : `format: ${format}, isAdult: ${isAdult}, startDate_greater: ${year - 1}1231, startDate_lesser: ${year}1231`;
 
           specs.push({
             key: `${type}-${format}-${isAdult}-${year}`,

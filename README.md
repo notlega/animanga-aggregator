@@ -144,12 +144,12 @@ writer) is kept strictly separate.
 
 ## stats
 
-| metric         | value            |
-| -------------- | ---------------- |
-| manga catalog  | 142,393 works    |
-| crawl duration | ~2 h per type    |
-| database size  | 193.1 mb         |
-| test suite     | 127 tests        |
+| metric         | value         |
+| -------------- | ------------- |
+| manga catalog  | 142,393 works |
+| crawl duration | ~2 h per type |
+| database size  | 193.1 mb      |
+| test suite     | 127 tests     |
 
 ## roadmap
 
