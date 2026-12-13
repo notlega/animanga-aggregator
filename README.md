@@ -37,6 +37,41 @@ raw jsonl is the immutable source of truth, the database is a disposable
 derived cache. schema fixes rerun `build:db` in minutes instead of a
 60-minute recrawl.
 
+## quick start
+
+from zero to recommendations in one sitting. install and configure:
+
+```bash
+pnpm install --frozen-lockfile
+cp config.example.json config.json
+```
+
+crawl the anilist catalog, roughly 55 minutes per type (the time it takes to
+watch four episodes):
+
+```bash
+pnpm crawl
+```
+
+compile the raw data, then import your mal library export (unzip the archive
+first):
+
+```bash
+pnpm build:db
+pnpm import:mal ~/Downloads/mangalist_your-id.xml
+```
+
+start the app and open http://localhost:5173:
+
+```bash
+pnpm dev
+```
+
+`pnpm dev` runs the hono api and the vite frontend together. search the
+catalog, open a work and read the per-block breakdown under "similar". tune
+the weights in `config.json` and watch the recommendations move on the next
+page load: scores are computed at query time, nothing is precomputed.
+
 ## setup
 
 install packages using pnpm:
@@ -109,21 +144,20 @@ writer) is kept strictly separate.
 
 ## stats
 
-| metric         | value                      |
-| -------------- | -------------------------- |
-| manga catalog  | 150,902 entries            |
-| crawl duration | ~55 min per type           |
-| database size  | tba after first full build |
-| test suite     | 95 tests                   |
+| metric         | value            |
+| -------------- | ---------------- |
+| manga catalog  | 150,861 entries  |
+| crawl duration | ~55 min per type |
+| database size  | 179.2 mb         |
+| test suite     | 121 tests        |
 
 ## roadmap
 
-1. astro ssr + ui. search, browse, per-entry rec breakdowns, library editing
-2. mangabaka ingest + id unification across providers
-3. personalised "for you" recs from your library
-4. enrichment (mal api, anidb title dump, dense embeddings)
+1. mangabaka ingest + id unification across providers
+2. personalised "for you" recs from your library
+3. enrichment (mal api, anidb title dump, dense embeddings)
 
 ## attribution
 
-mangabaka data (roadmap step 2) is licensed cc by-nc-sa. attribution will
+mangabaka data (roadmap step 1) is licensed cc by-nc-sa. attribution will
 appear here and in the ui footer.
