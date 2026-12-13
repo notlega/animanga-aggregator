@@ -18,7 +18,11 @@ export const CatalogFiltersSchema = z
     type: z.enum(["anime", "manga"]).optional(),
     format: z.string().min(1).max(30).optional(),
     status: z.string().min(1).max(30).optional(),
-    country: z.string().length(2).optional(),
+    country: z
+      .string()
+      .length(2)
+      .transform((value) => value.toUpperCase())
+      .optional(),
     genre: z.string().min(1).max(60).optional(),
     yearFrom: z.number().int().min(1917).max(2100).optional(),
     yearTo: z.number().int().min(1917).max(2100).optional(),

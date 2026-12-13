@@ -136,7 +136,7 @@ export function toFilters(params: CatalogSearchParams) {
     type: params.type,
     format: params.format,
     status: params.status,
-    country: params.country,
+    country: params.country?.toUpperCase(),
     genre: params.genre,
     yearFrom: params.yearFrom,
     yearTo: params.yearTo,
