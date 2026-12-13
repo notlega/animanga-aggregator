@@ -235,7 +235,7 @@ export default function LibraryPage() {
               key={row.internal_id}
               className="border-b border-border/60 hover:bg-hover"
             >
-              <td className="w-10 px-3 py-2">
+              <td className="w-20 px-3 py-2">
                 {row.cover_url !== null && (
                   <img
                     src={row.cover_url}
