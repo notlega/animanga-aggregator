@@ -146,9 +146,9 @@ writer) is kept strictly separate.
 
 | metric         | value            |
 | -------------- | ---------------- |
-| manga catalog  | 150,890 entries  |
+| manga catalog  | 142,393 works    |
 | crawl duration | ~2 h per type    |
-| database size  | 179.2 mb         |
+| database size  | 193.1 mb         |
 | test suite     | 127 tests        |
 
 ## roadmap
