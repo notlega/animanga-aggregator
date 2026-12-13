@@ -241,7 +241,7 @@ export default function LibraryPage() {
                     src={row.cover_url}
                     alt=""
                     loading="lazy"
-                    className="h-10 w-8 rounded object-cover"
+                    className="h-20 w-14 rounded object-cover"
                   />
                 )}
               </td>
