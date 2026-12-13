@@ -1,4 +1,4 @@
-import { scoreLabel } from "@lib/format";
+import { countLabel, scoreLabel } from "@lib/format";
 import { Link } from "@tanstack/react-router";
 
 export interface MediaGridRow {
@@ -16,6 +16,9 @@ export interface MediaGridRow {
 
   /** 0-100 provider score or null */
   score: number | null;
+
+  /** absolute popularity count or null */
+  popularity: number | null;
 }
 
 export interface MediaGridProps {
@@ -60,7 +63,17 @@ export function MediaGrid({ rows }: MediaGridProps) {
           <p className="mt-1.5 line-clamp-2 text-xs leading-snug group-hover:text-accent">
             {row.title}
           </p>
-          <p className="text-xs text-muted">{scoreLabel(row.score)}</p>
+          <p className="flex items-baseline gap-1.5 text-xs">
+            {row.score !== null && (
+              <span className="text-text">{scoreLabel(row.score)}</span>
+            )}
+            {row.score !== null && row.popularity !== null && (
+              <span className="text-muted">·</span>
+            )}
+            {row.popularity !== null && (
+              <span className="text-muted">{countLabel(row.popularity)}</span>
+            )}
+          </p>
         </Link>
       ))}
     </div>
