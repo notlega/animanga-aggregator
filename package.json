@@ -6,7 +6,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "build": "pnpm build:server && pnpm build:web",
+    "build": "concurrently \"pnpm build:server\" \"pnpm build:web\"",
     "build:db": "tsx db/build-db.ts",
     "build:server": "tsdown",
     "build:web": "vite build",
