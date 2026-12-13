@@ -44,6 +44,9 @@ export interface MediaTable {
   /** provider rank where no count exists, raw input only */
   popularity_rank: number | null;
 
+  /** derived at ingest from adult-flagged taxonomy genres and tags */
+  is_adult: ColumnType<number, number | undefined, number | undefined>;
+
   /** database clock, never written by us */
   created_at: ColumnType<string, never, never>;
 

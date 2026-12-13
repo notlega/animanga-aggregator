@@ -34,6 +34,7 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .addColumn("score_raw", "text")
     .addColumn("popularity", "integer")
     .addColumn("popularity_rank", "integer")
+    .addColumn("is_adult", "integer", (col) => col.notNull().defaultTo(0))
     .addColumn("created_at", "text", (col) =>
       col.notNull().defaultTo(sql`(datetime('now'))`),
     )

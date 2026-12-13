@@ -41,6 +41,20 @@ const taxonomyFile: TaxonomyFile = {
         comick: [],
       },
     },
+    {
+      id: "ecchi",
+      name: "Ecchi",
+      kind: "genre",
+      adult: true,
+      note: "",
+      aliases: {
+        anilist: ["Ecchi"],
+        mal: [],
+        mangabaka: [],
+        anidb: [],
+        comick: [],
+      },
+    },
   ],
 };
 
@@ -125,6 +139,18 @@ describe("ingestEntry", () => {
       .executeTakeFirstOrThrow();
 
     expect(media.cover_url).toBe("https://s4.anilist.co/new.jpg");
+  });
+
+  it("stores the adult flag from adult-flagged taxonomy matches", async () => {
+    await ingestEntry({ ...entry(20), genres: ["Ecchi"], tags: [] }, ctx);
+
+    const media = await db
+      .selectFrom("media")
+      .select("is_adult")
+      .where("external_id", "=", "20")
+      .executeTakeFirstOrThrow();
+
+    expect(media.is_adult).toBe(1);
   });
 
   it("links refs into media_ids", async () => {

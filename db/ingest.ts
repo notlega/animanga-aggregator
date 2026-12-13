@@ -33,6 +33,7 @@ export interface IngestContext {
 async function upsertMedia(
   trx: Transaction<Database>,
   entry: NormalisedEntry,
+  isAdult: boolean,
 ): Promise<number> {
   const row: Insertable<MediaTable> = {
     type: entry.type,
@@ -52,6 +53,7 @@ async function upsertMedia(
     score_raw: entry.scoreRaw === null ? null : JSON.stringify(entry.scoreRaw),
     popularity: entry.popularity,
     popularity_rank: entry.popularityRank,
+    is_adult: isAdult ? 1 : 0,
     updated_at: new Date().toISOString(),
   };
 
@@ -75,6 +77,7 @@ async function upsertMedia(
         score_raw: (eb) => eb.ref("excluded.score_raw"),
         popularity: (eb) => eb.ref("excluded.popularity"),
         popularity_rank: (eb) => eb.ref("excluded.popularity_rank"),
+        is_adult: (eb) => eb.ref("excluded.is_adult"),
         updated_at: (eb) => eb.ref("excluded.updated_at"),
       }),
     )
@@ -99,7 +102,22 @@ export async function ingestEntry(
   ctx: IngestContext,
 ): Promise<void> {
   await ctx.db.transaction().execute(async (trx) => {
-    const internalId = await upsertMedia(trx, entry);
+    const genreMatches = entry.genres.map((genre) => ({
+      label: genre,
+      match: ctx.taxonomy.match(entry.provider, genre),
+    }));
+
+    const tagMatches = entry.tags.map((tag) => ({
+      name: tag.name,
+      rank: tag.rank,
+      match: ctx.taxonomy.match(entry.provider, tag.name),
+    }));
+
+    const isAdult =
+      genreMatches.some((genre) => genre.match?.adult === true) ||
+      tagMatches.some((tag) => tag.match?.adult === true);
+
+    const internalId = await upsertMedia(trx, entry, isAdult);
 
     await trx
       .insertInto("media_ids")
@@ -132,9 +150,7 @@ export async function ingestEntry(
       .where("internal_id", "=", internalId)
       .execute();
 
-    for (const genre of entry.genres) {
-      const match = ctx.taxonomy.match(entry.provider, genre);
-
+    for (const { label, match } of genreMatches) {
       if (match !== null) {
         await trx
           .insertInto("media_genres")
@@ -142,20 +158,18 @@ export async function ingestEntry(
             internal_id: internalId,
             canonical_id: match.id,
             provider: entry.provider,
-            raw: genre,
+            raw: label,
           })
           .onConflict((oc) => oc.doNothing())
           .execute();
       }
     }
 
-    for (const tag of entry.tags) {
-      const match = ctx.taxonomy.match(entry.provider, tag.name);
-
+    for (const { name, rank, match } of tagMatches) {
       if (match === null) {
         ctx.stats.unmappedTags.set(
-          tag.name,
-          (ctx.stats.unmappedTags.get(tag.name) ?? 0) + 1,
+          name,
+          (ctx.stats.unmappedTags.get(name) ?? 0) + 1,
         );
       }
 
@@ -165,8 +179,8 @@ export async function ingestEntry(
           internal_id: internalId,
           canonical_id: match?.id ?? null,
           provider: entry.provider,
-          raw: tag.name,
-          rank: tag.rank,
+          raw: name,
+          rank: rank,
         })
         .onConflict((oc) => oc.doNothing())
         .execute();
