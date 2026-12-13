@@ -30,6 +30,8 @@ describe("server queries", () => {
           external_id: "1",
           type: "anime",
           title_romaji: "Popular Show",
+          title_english: "Popular Show EN",
+          cover_url: "https://s4.anilist.co/1.jpg",
           popularity: 900,
           score: 85,
           updated_at: now,
@@ -124,6 +126,8 @@ describe("server queries", () => {
       "Popular Show",
       "Quiet Manga",
     ]);
+    expect(result.rows[0]?.cover_url).toBe("https://s4.anilist.co/1.jpg");
+    expect(result.rows[1]?.cover_url).toBeNull();
   });
 
   it("offsets browse pages", async () => {

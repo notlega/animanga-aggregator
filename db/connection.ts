@@ -29,6 +29,7 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .addColumn("season_year", "integer")
     .addColumn("start_year", "integer")
     .addColumn("country_of_origin", "text")
+    .addColumn("cover_url", "text")
     .addColumn("score", "real")
     .addColumn("score_raw", "text")
     .addColumn("popularity", "integer")

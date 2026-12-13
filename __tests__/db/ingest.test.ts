@@ -54,6 +54,7 @@ const entry = (
   type: "anime",
   titles: { romaji: `t${externalId}`, english: null, native: null },
   country: null,
+  coverUrl: null,
   genres: ["Sci-Fi", "UnknownGenre"],
   tags: [
     { name: "Space", rank: 90 },
@@ -105,6 +106,25 @@ describe("ingestEntry", () => {
 
     expect(tags.find((t) => t.raw === "Space")?.canonical_id).toBe("space");
     expect(tags.find((t) => t.raw === "Mystery")?.canonical_id).toBeNull();
+  });
+
+  it("stores the cover url and updates it on conflict", async () => {
+    await ingestEntry(
+      { ...entry(1), coverUrl: "https://s4.anilist.co/old.jpg" },
+      ctx,
+    );
+    await ingestEntry(
+      { ...entry(1), coverUrl: "https://s4.anilist.co/new.jpg" },
+      ctx,
+    );
+
+    const media = await db
+      .selectFrom("media")
+      .select(["cover_url"])
+      .where("external_id", "=", "1")
+      .executeTakeFirstOrThrow();
+
+    expect(media.cover_url).toBe("https://s4.anilist.co/new.jpg");
   });
 
   it("links refs into media_ids", async () => {

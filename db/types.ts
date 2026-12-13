@@ -29,6 +29,9 @@ export interface MediaTable {
   /** iso country code of origin, JP manga, KR manhwa, CN/TW manhua */
   country_of_origin: string | null;
 
+  /** remote cover image url, hotlinked at render time */
+  cover_url: string | null;
+
   /** provider aggregate mapped to 0-100, display only */
   score: number | null;
 

@@ -72,6 +72,7 @@ const work = (
     type: "anime",
     titles: { romaji: title, english: null, native: null },
     country: null,
+    coverUrl: null,
     genres: [],
     tags: [],
     studios: [],

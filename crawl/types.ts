@@ -64,6 +64,9 @@ export interface NormalisedEntry {
 
   /** iso country code of origin, JP manga, KR manhwa, CN/TW manhua */
   country: string | null;
+
+  /** remote cover image url, hotlinked at render time, never downloaded */
+  coverUrl: string | null;
   genres: string[];
   tags: { name: string; rank: number | null }[];
   studios: string[];

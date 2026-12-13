@@ -17,6 +17,10 @@ export interface AniListMedia {
   seasonYear: number | null;
   startDate: { year: number | null } | null;
   countryOfOrigin: string | null;
+  coverImage: {
+    extraLarge: string | null;
+    large: string | null;
+  } | null;
   description: string | null;
   chapters?: number | null;
   volumes?: number | null;

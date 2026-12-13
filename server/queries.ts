@@ -9,6 +9,7 @@ export interface BrowseRow {
   provider: string;
   type: string;
   title: string;
+  cover_url: string | null;
   score: number | null;
   popularity: number | null;
 }
@@ -27,6 +28,7 @@ export interface LibraryRow {
   needs_review: number;
   user_modified_at: string | null;
   title: string | null;
+  cover_url: string | null;
   type: string | null;
   sources: {
     source: string;
@@ -62,6 +64,7 @@ export interface MediaDetail {
     season_year: number | null;
     start_year: number | null;
     country_of_origin: string | null;
+    cover_url: string | null;
     score: number | null;
     popularity: number | null;
   };
@@ -110,6 +113,7 @@ export async function browsePage(
         "title_romaji",
         "title_english",
         "title_native",
+        "cover_url",
         "score",
         "popularity",
       ])
@@ -157,6 +161,7 @@ export async function mediaDetail(
       "season_year",
       "start_year",
       "country_of_origin",
+      "cover_url",
       "score",
       "popularity",
     ])
@@ -205,7 +210,7 @@ export async function mediaDetail(
  * merged library view with per-source facts
  *
  * @param db - open catalog database
- * @returns every library row with titles and sources
+ * @returns library rows with titles and sources
  */
 export async function libraryList(db: Kysely<Database>): Promise<LibraryRow[]> {
   const rows = await db
@@ -221,6 +226,7 @@ export async function libraryList(db: Kysely<Database>): Promise<LibraryRow[]> {
       "m.title_romaji",
       "m.title_english",
       "m.title_native",
+      "m.cover_url",
       "m.type",
     ])
     .orderBy("needs_review", "desc")
@@ -232,6 +238,7 @@ export async function libraryList(db: Kysely<Database>): Promise<LibraryRow[]> {
 
   for (const source of sources) {
     const list = byId.get(source.internal_id) ?? [];
+
     list.push({
       source: source.source,
       source_ref: source.source_ref,
@@ -250,6 +257,7 @@ export async function libraryList(db: Kysely<Database>): Promise<LibraryRow[]> {
     needs_review: row.needs_review,
     user_modified_at: row.user_modified_at,
     title: pickTitle(row),
+    cover_url: row.cover_url,
     type: row.type,
     sources: byId.get(row.internal_id) ?? [],
   }));

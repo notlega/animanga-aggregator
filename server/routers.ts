@@ -36,6 +36,7 @@ const searchQuery = base
         "title_romaji",
         "title_english",
         "title_native",
+        "cover_url",
         "score",
         "popularity",
       ])
