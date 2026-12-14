@@ -1,5 +1,5 @@
 import type { Taxonomy } from "@libs/taxonomy";
-import type { Insertable, Kysely, Transaction } from "kysely";
+import { type Insertable, type Kysely, sql } from "kysely";
 
 import type { NormalisedEntry } from "../crawl/types";
 import type { Database, MediaTable } from "./types";
@@ -26,12 +26,12 @@ export interface IngestContext {
 /**
  * upserts the media row and returns its row id
  *
- * @param trx - the ingest transaction
+ * @param db - the transaction or connection to write on
  * @param entry - the normalised entry to persist
  * @returns the internal row id
  */
 async function upsertMedia(
-  trx: Transaction<Database>,
+  db: Kysely<Database>,
   entry: NormalisedEntry,
   isAdult: boolean,
 ): Promise<number> {
@@ -57,7 +57,7 @@ async function upsertMedia(
     updated_at: new Date().toISOString(),
   };
 
-  const inserted = await trx
+  const inserted = await db
     .insertInto("media")
     .values(row)
     .onConflict((oc) =>
@@ -91,8 +91,16 @@ async function upsertMedia(
  * ingests one normalised entry
  *
  * upserts the media row on (provider, external_id), links refs into media_ids
- * (the crosswalk), rebuilds feature rows, maps genres and tags through the
+ * (the crosswalk), writes feature rows, maps genres and tags through the
  * taxonomy. unmapped tags are counted for the curation report
+ *
+ * the build truncates the feature tables before ingesting, so entries only
+ * insert here and no per-entry deletes happen
+ *
+ * statements run inside a savepoint: standalone on an autocommit handle
+ * sqlite treats release as commit, so the entry stays atomic; inside a
+ * caller transaction like ingestChunk the savepoint joins it and costs no
+ * extra fsync
  *
  * @param entry - a normalised entry from any provider
  * @param ctx - database handle, taxonomy and running stats
@@ -101,7 +109,9 @@ export async function ingestEntry(
   entry: NormalisedEntry,
   ctx: IngestContext,
 ): Promise<void> {
-  await ctx.db.transaction().execute(async (trx) => {
+  await sql`savepoint ingest_entry`.execute(ctx.db);
+
+  try {
     const genreMatches = entry.genres.map((genre) => ({
       label: genre,
       match: ctx.taxonomy.match(entry.provider, genre),
@@ -120,93 +130,98 @@ export async function ingestEntry(
     const isAdult =
       entry.isAdult === true || (entry.isAdult === undefined && taxonomyAdult);
 
-    const internalId = await upsertMedia(trx, entry, isAdult);
+    const internalId = await upsertMedia(ctx.db, entry, isAdult);
 
-    await trx
-      .insertInto("media_ids")
-      .values({
+    const claimRows = [
+      {
         internal_id: internalId,
         provider: entry.provider,
         external_id: entry.externalId,
-      })
+      },
+      ...Object.entries(entry.refs).map(([provider, externalId]) => ({
+        internal_id: internalId,
+        provider,
+        external_id: externalId,
+      })),
+    ];
+
+    await ctx.db
+      .insertInto("media_ids")
+      .values(claimRows)
       .onConflict((oc) => oc.doNothing())
       .execute();
 
-    for (const [provider, externalId] of Object.entries(entry.refs)) {
-      await trx
-        .insertInto("media_ids")
-        .values({ internal_id: internalId, provider, external_id: externalId })
+    const genreRows = genreMatches.flatMap((genre) =>
+      genre.match === null
+        ? []
+        : [
+            {
+              internal_id: internalId,
+              canonical_id: genre.match.id,
+              provider: entry.provider,
+              raw: genre.label,
+            },
+          ],
+    );
+
+    if (genreRows.length > 0) {
+      await ctx.db
+        .insertInto("media_genres")
+        .values(genreRows)
         .onConflict((oc) => oc.doNothing())
         .execute();
     }
 
-    await trx
-      .deleteFrom("media_genres")
-      .where("internal_id", "=", internalId)
-      .execute();
-    await trx
-      .deleteFrom("media_tags")
-      .where("internal_id", "=", internalId)
-      .execute();
-    await trx
-      .deleteFrom("media_people")
-      .where("internal_id", "=", internalId)
-      .execute();
-
-    for (const { label, match } of genreMatches) {
-      if (match !== null) {
-        await trx
-          .insertInto("media_genres")
-          .values({
-            internal_id: internalId,
-            canonical_id: match.id,
-            provider: entry.provider,
-            raw: label,
-          })
-          .onConflict((oc) => oc.doNothing())
-          .execute();
-      }
-    }
-
-    for (const { name, rank, match } of tagMatches) {
+    for (const { name, match } of tagMatches) {
       if (match === null) {
         ctx.stats.unmappedTags.set(
           name,
           (ctx.stats.unmappedTags.get(name) ?? 0) + 1,
         );
       }
+    }
 
-      await trx
+    const tagRows = tagMatches.map((tag) => ({
+      internal_id: internalId,
+      canonical_id: tag.match?.id ?? null,
+      provider: entry.provider,
+      raw: tag.name,
+      rank: tag.rank,
+    }));
+
+    if (tagRows.length > 0) {
+      await ctx.db
         .insertInto("media_tags")
-        .values({
-          internal_id: internalId,
-          canonical_id: match?.id ?? null,
-          provider: entry.provider,
-          raw: name,
-          rank: rank,
-        })
+        .values(tagRows)
         .onConflict((oc) => oc.doNothing())
         .execute();
     }
 
-    for (const person of entry.staff) {
-      await trx
+    const peopleRows = [
+      ...entry.staff.map((person) => ({
+        internal_id: internalId,
+        person: person.name,
+        role: person.role,
+      })),
+      ...entry.studios.map((studio) => ({
+        internal_id: internalId,
+        person: studio,
+        role: "studio",
+      })),
+    ];
+
+    if (peopleRows.length > 0) {
+      await ctx.db
         .insertInto("media_people")
-        .values({
-          internal_id: internalId,
-          person: person.name,
-          role: person.role,
-        })
+        .values(peopleRows)
         .onConflict((oc) => oc.doNothing())
         .execute();
     }
 
-    for (const studio of entry.studios) {
-      await trx
-        .insertInto("media_people")
-        .values({ internal_id: internalId, person: studio, role: "studio" })
-        .onConflict((oc) => oc.doNothing())
-        .execute();
-    }
-  });
+    await sql`release savepoint ingest_entry`.execute(ctx.db);
+  } catch (error) {
+    await sql`rollback to savepoint ingest_entry`.execute(ctx.db);
+
+    throw error;
+  }
 }

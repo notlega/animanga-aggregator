@@ -22,6 +22,9 @@ EXAMPLES:
   build:db --allow-partial
 `;
 
+/** entries per ingest transaction, one commit and one fsync each */
+const CHUNK = 5000;
+
 /**
  * pairs every line of a jsonl file with its 0-based line number
  *
@@ -35,6 +38,27 @@ async function* indexedLines(path: string): AsyncGenerator<[number, string]> {
     yield [index, line];
     index += 1;
   }
+}
+
+/**
+ * ingests one chunk of entries in a single transaction
+ *
+ * ingestEntry wraps its statements in a savepoint that joins this outer
+ * transaction, so the chunk costs one commit and one fsync
+ *
+ * @param chunk - the entries to ingest
+ * @param ctx - the shared ingest context, its db handle replaced per chunk
+ */
+async function ingestChunk(
+  chunk: NormalisedEntry[],
+  ctx: IngestContext,
+): Promise<void> {
+  await ctx.db.transaction().execute(async (trx) => {
+    for (const entry of chunk) {
+      await ingestEntry(entry, { ...ctx, db: trx });
+      ctx.stats.entries += 1;
+    }
+  });
 }
 
 /**
@@ -60,6 +84,19 @@ async function main(): Promise<number> {
   let partial = false;
   const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
   const ctx: IngestContext = { db, taxonomy, stats };
+
+  // features and claims are pure derivatives of the jsonl, rebuilt wholesale
+  // so stale features never survive a provider being dropped from data/raw
+  const featureTables = [
+    "media_genres",
+    "media_tags",
+    "media_people",
+    "media_ids",
+  ] as const;
+
+  for (const table of featureTables) {
+    await db.deleteFrom(table).execute();
+  }
 
   for (const [provider, type] of [
     ["anilist", "anime"],
@@ -88,6 +125,8 @@ async function main(): Promise<number> {
 
     let count = 0;
 
+    let chunk: NormalisedEntry[] = [];
+
     for await (const [index, line] of indexedLines(rawPath)) {
       if (line.trim().length === 0) {
         continue;
@@ -103,13 +142,23 @@ async function main(): Promise<number> {
         );
       }
 
-      await ingestEntry(entry, ctx);
-      count += 1;
-      stats.entries += 1;
+      chunk.push(entry);
 
-      if (count % 5000 === 0) {
+      if (chunk.length === CHUNK) {
+        await ingestChunk(chunk, ctx);
+
+        count += chunk.length;
+        chunk = [];
+
         console.info(`ingested ${provider}-${type}: ${count}`);
       }
+    }
+
+    if (chunk.length > 0) {
+      await ingestChunk(chunk, ctx);
+
+      count += chunk.length;
+      chunk = [];
     }
 
     console.info(`ingested ${provider}-${type}: ${count} entries`);

@@ -243,6 +243,7 @@ export async function openDb(path: string): Promise<Kysely<Db>> {
 
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
+  sqlite.pragma("synchronous = normal");
 
   const db = new Kysely<Db>({
     dialect: new SqliteDialect({ database: sqlite }),
