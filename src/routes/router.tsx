@@ -1,4 +1,8 @@
-import { RouteSkeleton } from "@components/loading";
+import {
+  DetailSkeleton,
+  GridSkeleton,
+  TableSkeleton,
+} from "@components/loading";
 import { SiteNav } from "@components/site-nav";
 import { catalogSearchSchema, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
@@ -120,6 +124,7 @@ const mediaRoute = createRoute({
         input: { internalId: Number(params.id) },
       }),
     ),
+  pendingComponent: DetailSkeleton,
   component: lazyRouteComponent(() => import("@routes/media-page")),
 });
 
@@ -149,6 +154,7 @@ const libraryIndexRoute = createRoute({
       }),
     );
   },
+  pendingComponent: TableSkeleton,
   component: lazyRouteComponent(() => import("@routes/library-page")),
 });
 
@@ -169,7 +175,7 @@ export const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPendingMs: 100,
-  defaultPendingComponent: RouteSkeleton,
+  defaultPendingComponent: GridSkeleton,
 });
 
 declare module "@tanstack/react-router" {
