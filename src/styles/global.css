@@ -61,3 +61,13 @@ body {
     transform: none;
   }
 }
+
+/* anilist spoiler spans blur until the reader looks */
+.spoiler {
+  filter: blur(4px);
+  transition: filter 200ms ease-out;
+}
+
+.spoiler:hover {
+  filter: none;
+}

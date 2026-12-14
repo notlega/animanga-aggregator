@@ -75,3 +75,49 @@ export function countLabel(popularity: number | null): string {
 
   return String(popularity);
 }
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: "\u00a0",
+  hellip: "…",
+  mdash: "—",
+  ndash: "–",
+};
+
+/**
+ * splits an anilist synopsis into plain text segments
+ *
+ * provider descriptions carry html tags, entities and ~!...!~ spoiler
+ * markers, none of which render as text; tags strip, known entities
+ * decode, unknown entities drop, spoiler markers split their content out
+ *
+ * @param raw - the provider synopsis
+ * @returns the text segments with their spoiler flag
+ */
+export function synopsisSegments(
+  raw: string,
+): { text: string; spoiler: boolean }[] {
+  const parts = raw.split(/(~!.*?!~)/s);
+
+  return parts
+    .map((part) => {
+      const spoiler = part.startsWith("~!") && part.endsWith("!~");
+      const text = (spoiler ? part.slice(2, -2) : part)
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&(#\d+|[a-z]+);/gi, (_entity, body: string) => {
+          if (body.startsWith("#")) {
+            return String.fromCodePoint(Number(body.slice(1)));
+          }
+
+          return ENTITIES[body.toLowerCase()] ?? "";
+        });
+
+      return { text, spoiler };
+    })
+    .filter((segment) => segment.text.trim().length > 0);
+}

@@ -2,7 +2,12 @@ import { FiltersPanel } from "@components/filters-panel";
 import { RecBreakdown } from "@components/rec-breakdown";
 import { Badge } from "@components/ui/badge";
 import { recsFilters } from "@lib/filters";
-import { countLabel, countryLabel, scoreLabel } from "@lib/format";
+import {
+  countLabel,
+  countryLabel,
+  scoreLabel,
+  synopsisSegments,
+} from "@lib/format";
 import { queryUtils } from "@lib/orpc";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -79,7 +84,17 @@ export default function MediaPage() {
       </div>
 
       {media.synopsis !== null && (
-        <p className="max-w-3xl text-sm text-muted">{media.synopsis}</p>
+        <p className="max-w-3xl text-sm whitespace-pre-line text-muted">
+          {synopsisSegments(media.synopsis).map((segment) =>
+            segment.spoiler ? (
+              <span key={segment.text} className="spoiler">
+                {segment.text}
+              </span>
+            ) : (
+              <span key={segment.text}>{segment.text}</span>
+            ),
+          )}
+        </p>
       )}
 
       <div className="grid gap-6 md:grid-cols-2">
