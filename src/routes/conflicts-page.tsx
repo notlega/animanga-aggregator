@@ -144,7 +144,7 @@ export default function ConflictsPage() {
                           {scoreLabel(candidate.score)}
                         </p>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
                           className="mt-1"
                           onClick={() =>
