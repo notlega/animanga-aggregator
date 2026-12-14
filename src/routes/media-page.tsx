@@ -1,18 +1,30 @@
+import { FiltersPanel } from "@components/filters-panel";
 import { RecBreakdown } from "@components/rec-breakdown";
 import { Badge } from "@components/ui/badge";
-import { Switch } from "@components/ui/switch";
+import { recsFilters } from "@lib/filters";
 import { countLabel, countryLabel, scoreLabel } from "@lib/format";
 import { queryUtils } from "@lib/orpc";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearch,
+} from "@tanstack/react-router";
 
 export default function MediaPage() {
   const { id } = useParams({ from: "/media/$id" });
   const internalId = Number(id);
-  const [nsfw, setNsfw] = useState(false);
+  const search = useSearch({ from: "/media/$id" });
+  const navigate = useNavigate({ from: "/media/$id" });
+  const nsfw = search.nsfw === "true";
+  const facetsQuery = useQuery(
+    queryUtils.facets.queryOptions({ input: undefined }),
+  );
   const { data } = useQuery(
-    queryUtils.media.queryOptions({ input: { internalId, nsfw } }),
+    queryUtils.media.queryOptions({
+      input: { internalId, nsfw, filters: recsFilters(search) },
+    }),
   );
 
   if (data === null) {
@@ -118,17 +130,20 @@ export default function MediaPage() {
       </div>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <h2 className="text-sm font-semibold">similar</h2>
+        <h2 className="text-sm font-semibold">similar</h2>
 
-          <label
-            htmlFor="nsfw-recs"
-            className="flex items-center gap-1.5 text-xs text-muted"
-          >
-            show nsfw
-            <Switch id="nsfw-recs" checked={nsfw} onCheckedChange={setNsfw} />
-          </label>
-        </div>
+        <FiltersPanel
+          params={search}
+          sort={undefined}
+          sorts={[]}
+          genreOptions={facetsQuery.data?.map((row) => row.canonical_id)}
+          formatType={media.type === "manga" ? "manga" : "anime"}
+          hiddenKeys={["type"]}
+          onChange={(key, value) =>
+            navigate({ search: (previous) => ({ ...previous, [key]: value }) })
+          }
+          onReset={() => navigate({ search: {} })}
+        />
         <div className="grid gap-3 md:grid-cols-2">
           {similar.map((rec) => (
             <Link

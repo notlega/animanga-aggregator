@@ -166,6 +166,27 @@ export function toFilters(params: CatalogSearchParams) {
 }
 
 /**
+ * extracts the rec facet values the media procedure expects
+ *
+ * the prefetch and the component must build the identical input object, so
+ * both call this instead of assembling their own
+ *
+ * @param params - the parsed url search params
+ * @returns the facet values with undefined left in place
+ */
+export function recsFilters(params: CatalogSearchParams) {
+  return {
+    format: params.format,
+    status: params.status,
+    country: params.country?.toUpperCase(),
+    genre: params.genre,
+    yearFrom: params.yearFrom,
+    yearTo: params.yearTo,
+    minScore: params.minScore,
+  };
+}
+
+/**
  * builds removable chip descriptors for the active facets
  *
  * @param params - the parsed url search params

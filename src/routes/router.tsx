@@ -4,7 +4,7 @@ import {
   TableSkeleton,
 } from "@components/loading";
 import { SiteNav } from "@components/site-nav";
-import { catalogSearchSchema, toFilters } from "@lib/filters";
+import { catalogSearchSchema, recsFilters, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
 import { queryClient } from "@lib/query";
 import { LIBRARY_SORTS } from "@libs/consts";
@@ -125,10 +125,15 @@ const browseRoute = createRoute({
 const mediaRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/media/$id",
-  beforeLoad: ({ params }) =>
+  validateSearch: catalogSearchSchema,
+  beforeLoad: ({ params, search }) =>
     queryClient.ensureQueryData(
       queryUtils.media.queryOptions({
-        input: { internalId: Number(params.id) },
+        input: {
+          internalId: Number(params.id),
+          nsfw: search.nsfw === "true",
+          filters: recsFilters(search),
+        },
       }),
     ),
   pendingComponent: DetailSkeleton,

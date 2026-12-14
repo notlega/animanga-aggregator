@@ -145,6 +145,8 @@ export function FiltersPanel({
   sort,
   sorts,
   genreOptions,
+  formatType,
+  hiddenKeys = [],
   onChange,
   onSort,
   onReset,
@@ -153,11 +155,15 @@ export function FiltersPanel({
   sort: string | undefined;
   sorts: FacetOption[];
   genreOptions: string[] | undefined;
+  /** the type whose format list applies, defaults to the type facet */
+  formatType?: "anime" | "manga";
+  /** facet keys the surface renders elsewhere or cannot use */
+  hiddenKeys?: FilterKey[];
   onChange: (
     key: FilterKey,
     value: string | number | boolean | undefined,
   ) => void;
-  onSort: (value: string) => void;
+  onSort?: (value: string) => void;
   onReset: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -185,23 +191,28 @@ export function FiltersPanel({
   }, [open]);
 
   const formatOptions =
-    filters.type === "manga" ? MANGA_FORMATS : ANIME_FORMATS;
+    (formatType ?? filters.type) === "manga" ? MANGA_FORMATS : ANIME_FORMATS;
+  const visibleSelects = FACET_SELECTS.filter(
+    (facet) => !hiddenKeys.includes(facet.key),
+  );
 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <select
-          aria-label="sort"
-          value={sort ?? ""}
-          onChange={(event) => onSort(event.target.value)}
-          className="h-8 rounded border border-border bg-page px-2 text-sm text-text focus:border-accent focus:outline-none"
-        >
-          {sorts.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        {sorts.length > 0 && (
+          <select
+            aria-label="sort"
+            value={sort ?? ""}
+            onChange={(event) => onSort?.(event.target.value)}
+            className="h-8 rounded border border-border bg-page px-2 text-sm text-text focus:border-accent focus:outline-none"
+          >
+            {sorts.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
 
         <button
           ref={toggleRef}
@@ -246,7 +257,7 @@ export function FiltersPanel({
       {open && (
         <div className="space-y-3 rounded border border-border bg-surface p-3">
           <div className="flex flex-wrap gap-3">
-            {FACET_SELECTS.map((facet) => (
+            {visibleSelects.map((facet) => (
               <FacetSelect
                 key={facet.key}
                 fieldKey={facet.key}
