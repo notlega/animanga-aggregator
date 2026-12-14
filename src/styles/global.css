@@ -44,11 +44,11 @@ body {
 }
 
 /* pointer affordance on every pressable, tailwind preflight does not set it */
-:where(button, [role="button"], summary):not(:disabled) {
+:where(button, [role="button"], summary, select):not(:disabled) {
   cursor: pointer;
 }
 
-:where(button, [role="button"], summary):disabled {
+:where(button, [role="button"], summary, select):disabled {
   cursor: not-allowed;
 }
 
