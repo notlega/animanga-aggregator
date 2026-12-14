@@ -1,4 +1,4 @@
-import type { Kysely, Transaction } from "kysely";
+import { type Kysely, sql, type Transaction } from "kysely";
 
 import type { Database } from "./types";
 
@@ -442,6 +442,11 @@ export async function unify(
   }
 
   return db.transaction().execute(async (trx) => {
+    // library_sources rows reference the member library row being folded or
+    // remapped, so fk checks must wait until every pointer reaches its final
+    // state at commit
+    await sql`pragma defer_foreign_keys = on`.execute(trx);
+
     const remap = new Map<number, number>();
 
     for (const component of components) {
