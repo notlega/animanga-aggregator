@@ -1,8 +1,10 @@
 import { type Kysely, sql } from "kysely";
 
 import type { Database } from "../db/types";
+import type { PoolFilters } from "./features";
 import {
   dropPool,
+  filterPool,
   loadFeatureMaps,
   removeAdult,
   scorePool,
@@ -41,6 +43,9 @@ export interface RecOptions {
 
   /** include adult-flagged candidates, false by default */
   nsfw?: boolean;
+
+  /** facet filters applied to the pool before ranking */
+  filters?: PoolFilters;
 
   /** min weighted total, 0-1 scale */
   minScore?: number;
@@ -209,6 +214,10 @@ export async function similar(
 
     if (options.nsfw !== true) {
       await removeAdult(db, pool);
+    }
+
+    if (options.filters !== undefined) {
+      await filterPool(db, pool, options.filters);
     }
 
     const aggregates = await scorePool(db, pool, source.blocks);

@@ -87,6 +87,21 @@ const media = base
     z.object({
       internalId: z.number().int().min(1),
       nsfw: z.boolean().default(false),
+      filters: z
+        .object({
+          format: z.string().max(30).optional(),
+          status: z.string().max(30).optional(),
+          country: z
+            .string()
+            .length(2)
+            .transform((country) => country.toUpperCase())
+            .optional(),
+          genre: z.string().min(1).max(60).optional(),
+          yearFrom: z.number().int().min(1917).max(2100).optional(),
+          yearTo: z.number().int().min(1917).max(2100).optional(),
+          minScore: z.number().int().min(0).max(100).optional(),
+        })
+        .prefault({}),
     }),
   )
   .handler(async ({ input, context }) => {
@@ -101,6 +116,7 @@ const media = base
       input.internalId,
       input.nsfw,
       context.weights,
+      input.filters,
     ]);
     const cached = getRecs(context.recsCache, recsKey);
     const recs =
@@ -109,6 +125,7 @@ const media = base
         weights: context.weights,
         limit: 20,
         nsfw: input.nsfw,
+        filters: input.filters,
       }));
 
     if (cached === undefined) {

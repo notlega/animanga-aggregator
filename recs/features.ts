@@ -1,4 +1,4 @@
-import { type Kysely, sql } from "kysely";
+import { type Kysely, type RawBuilder, sql } from "kysely";
 
 import type { Database } from "../db/types";
 import type { BlockCounts, FeatureBlocks } from "./score";
@@ -234,6 +234,92 @@ export async function removeAdult(
   await sql`delete from ${sql.raw(pool)} where id in (select internal_id from media where is_adult = 1)`.execute(
     db,
   );
+}
+
+/** facet filters the pool must satisfy before scoring */
+export interface PoolFilters {
+  /** media format, exact provider casing */
+  format?: string;
+
+  /** release status, exact provider casing */
+  status?: string;
+
+  /** anilist country code */
+  country?: string;
+
+  /** canonical genre id */
+  genre?: string;
+
+  /** earliest release year, inclusive */
+  yearFrom?: number;
+
+  /** latest release year, inclusive */
+  yearTo?: number;
+
+  /** minimum aggregate score, 0-100 */
+  minScore?: number;
+}
+
+/**
+ * drops pool candidates the facet filters exclude
+ *
+ * media-column facets delete in one pass with or-joined fail predicates;
+ * genre filters against media_genres because it lives in the feature table.
+ * null values never match a filter, mirroring the catalog query semantics
+ *
+ * @param db - open catalog database
+ * @param pool - the pool temp table name
+ * @param filters - the facet values, all optional
+ */
+export async function filterPool(
+  db: Kysely<Database>,
+  pool: string,
+  filters: PoolFilters,
+): Promise<void> {
+  const fail: RawBuilder<unknown>[] = [];
+  const year = sql`coalesce(m.season_year, m.start_year)`;
+
+  if (filters.format !== undefined) {
+    fail.push(sql`m.format is null or m.format <> ${filters.format}`);
+  }
+
+  if (filters.status !== undefined) {
+    fail.push(sql`m.status is null or m.status <> ${filters.status}`);
+  }
+
+  if (filters.country !== undefined) {
+    fail.push(
+      sql`m.country_of_origin is null or m.country_of_origin <> ${filters.country}`,
+    );
+  }
+
+  if (filters.yearFrom !== undefined) {
+    fail.push(sql`${year} is null or ${year} < ${filters.yearFrom}`);
+  }
+
+  if (filters.yearTo !== undefined) {
+    fail.push(sql`${year} is null or ${year} > ${filters.yearTo}`);
+  }
+
+  if (filters.minScore !== undefined) {
+    fail.push(sql`m.score is null or m.score < ${filters.minScore}`);
+  }
+
+  if (fail.length > 0) {
+    const failAny = sql.join(fail, sql` or `);
+
+    await sql`delete from ${sql.raw(pool)} where id in (
+      select p.id from ${sql.raw(pool)} p
+      join media m on m.internal_id = p.id
+      where ${failAny}
+    )`.execute(db);
+  }
+
+  if (filters.genre !== undefined) {
+    await sql`delete from ${sql.raw(pool)} where id not in (
+      select internal_id from media_genres where canonical_id = ${filters.genre}
+    )`.execute(db);
+  }
 }
 
 /**

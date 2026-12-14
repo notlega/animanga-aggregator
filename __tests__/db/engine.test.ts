@@ -235,4 +235,47 @@ describe("similar", () => {
     expect(hit?.breakdown.studios).toBe(0);
     expect(hit?.breakdown.staff).toBe(0);
   });
+
+  it("filters the pool by facet before ranking", async () => {
+    await ingestEntry(
+      work("filter-source", {
+        genres: ["Sci-Fi"],
+        tags: [{ name: "Space", rank: 80 }],
+      }),
+      ctx,
+    );
+
+    await ingestEntry(
+      work("filter-keep", {
+        genres: ["Sci-Fi"],
+        format: "TV",
+        score: 85,
+      }),
+      ctx,
+    );
+
+    await ingestEntry(
+      work("filter-format", {
+        genres: ["Sci-Fi"],
+        format: "Movie",
+      }),
+      ctx,
+    );
+
+    await ingestEntry(
+      work("filter-low", {
+        genres: ["Sci-Fi"],
+        format: "TV",
+        score: 40,
+      }),
+      ctx,
+    );
+
+    const results = await similar(db, 5, {
+      weights,
+      filters: { format: "TV", minScore: 50 },
+    });
+
+    expect(results.map((result) => result.title)).toEqual(["filter-keep"]);
+  });
 });
