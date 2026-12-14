@@ -75,12 +75,20 @@ const facets = base.input(z.object({}).optional()).handler(({ context }) => {
   return context.db
     .selectFrom("media_genres")
     .select(sql<string>`distinct canonical_id`.as("canonical_id"))
+    .$if(context.adultIds.size > 0, (qb) =>
+      qb.where("canonical_id", "not in", [...context.adultIds]),
+    )
     .orderBy("canonical_id", "asc")
     .execute();
 });
 
 const media = base
-  .input(z.object({ internalId: z.number().int().min(1) }))
+  .input(
+    z.object({
+      internalId: z.number().int().min(1),
+      nsfw: z.boolean().default(false),
+    }),
+  )
   .handler(async ({ input, context }) => {
     const detail = await mediaDetail(context.db, input.internalId);
 
@@ -91,6 +99,7 @@ const media = base
     const recs = await similar(context.db, input.internalId, {
       weights: context.weights,
       limit: 20,
+      nsfw: input.nsfw,
     });
 
     return { detail, similar: recs, weights: context.weights };

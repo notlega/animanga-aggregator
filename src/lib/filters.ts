@@ -120,6 +120,7 @@ export const catalogSearchSchema = z.object({
     .optional()
     .catch(undefined),
   minScore: z.coerce.number().int().min(0).max(100).optional().catch(undefined),
+  nsfw: z.enum(["true"]).optional().catch(undefined),
   sort: z.enum(CATALOG_SORTS).optional().catch(undefined),
 });
 
@@ -135,6 +136,7 @@ export const FILTER_KEYS = [
   "yearFrom",
   "yearTo",
   "minScore",
+  "nsfw",
 ] as const;
 
 export type FilterKey = (typeof FILTER_KEYS)[number];
@@ -155,6 +157,7 @@ export function toFilters(params: CatalogSearchParams) {
     yearFrom: params.yearFrom,
     yearTo: params.yearTo,
     minScore: params.minScore,
+    nsfw: params.nsfw === "true",
   };
 }
 

@@ -1,3 +1,4 @@
+import { Switch } from "@components/ui/switch";
 import {
   ANIME_FORMATS,
   type CatalogSearchParams,
@@ -152,7 +153,10 @@ export function FiltersPanel({
   sort: string | undefined;
   sorts: FacetOption[];
   genreOptions: string[] | undefined;
-  onChange: (key: FilterKey, value: string | number | undefined) => void;
+  onChange: (
+    key: FilterKey,
+    value: string | number | boolean | undefined,
+  ) => void;
   onSort: (value: string) => void;
   onReset: () => void;
 }) {
@@ -223,6 +227,20 @@ export function FiltersPanel({
             reset
           </button>
         )}
+
+        <label
+          htmlFor="nsfw-filters"
+          className="ml-auto flex items-center gap-1.5 text-sm text-muted"
+        >
+          show nsfw
+          <Switch
+            id="nsfw-filters"
+            checked={params.nsfw === "true"}
+            onCheckedChange={(checked) =>
+              onChange("nsfw", checked ? "true" : undefined)
+            }
+          />
+        </label>
       </div>
 
       {open && (

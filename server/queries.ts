@@ -33,6 +33,7 @@ export const CatalogFiltersSchema = z
     yearFrom: z.number().int().min(1917).max(2100).optional(),
     yearTo: z.number().int().min(1917).max(2100).optional(),
     minScore: z.number().int().min(0).max(100).optional(),
+    nsfw: z.boolean().optional(),
   })
   .optional();
 
@@ -60,6 +61,7 @@ export interface BrowseRow {
   cover_url: string | null;
   score: number | null;
   popularity: number | null;
+  is_adult: number;
 }
 
 export interface BrowseResult {
@@ -78,6 +80,7 @@ export interface LibraryRow {
   title: string | null;
   cover_url: string | null;
   type: string | null;
+  is_adult: number;
   sources: {
     source: string;
     source_ref: string;
@@ -177,7 +180,13 @@ function withCatalogFilters<T extends Record<string, unknown>>(
   const { type, format, status, country, genre, yearFrom, yearTo, minScore } =
     filters;
 
+  const nsfw = filters.nsfw === true;
+
   let filtered = qb;
+
+  if (!nsfw) {
+    filtered = filtered.where("is_adult", "=", 0);
+  }
 
   if (type !== undefined) {
     filtered = filtered.where("type", "=", type);
@@ -283,6 +292,7 @@ export async function browsePage(
             "cover_url",
             "score",
             "popularity",
+            "is_adult",
           ]),
         filters ?? {},
       ),
@@ -331,6 +341,7 @@ export async function searchCatalog(
     cover_url: string | null;
     score: number | null;
     popularity: number | null;
+    is_adult: number;
   }[]
 > {
   let filtered = withCatalogFilters(
@@ -346,6 +357,7 @@ export async function searchCatalog(
         "cover_url",
         "score",
         "popularity",
+        "is_adult",
       ]),
     filters ?? {},
   ).where("internal_id", "in", ids);
@@ -481,6 +493,7 @@ const LIBRARY_SELECT = [
   "m.title_native",
   "m.cover_url",
   "m.type",
+  "m.is_adult",
 ] as const;
 
 /**
@@ -573,6 +586,7 @@ export async function libraryList(
     title: pickTitle(row),
     cover_url: row.cover_url,
     type: row.type,
+    is_adult: row.is_adult,
     sources: byId.get(row.internal_id) ?? [],
   });
 

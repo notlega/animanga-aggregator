@@ -19,6 +19,9 @@ export interface MediaGridRow {
 
   /** absolute popularity count or null */
   popularity: number | null;
+
+  /** derived adult flag, 1 means adult content */
+  is_adult: number;
 }
 
 export interface MediaGridProps {
@@ -44,7 +47,7 @@ export function MediaGrid({ rows }: MediaGridProps) {
           params={{ id: String(row.internal_id) }}
           className="group block"
         >
-          <div className="overflow-hidden rounded-md border border-border/60 bg-surface group-hover:border-accent-soft">
+          <div className="relative overflow-hidden rounded-md border border-border/60 bg-surface group-hover:border-accent-soft">
             {row.cover_url !== null ? (
               <img
                 src={row.cover_url}
@@ -57,6 +60,12 @@ export function MediaGrid({ rows }: MediaGridProps) {
               <div className="flex aspect-2/3 w-full items-center justify-center text-xs text-muted">
                 {row.type}
               </div>
+            )}
+
+            {row.is_adult === 1 && (
+              <span className="absolute left-1 top-1 rounded bg-page/80 px-1 py-0.5 text-xs text-danger">
+                nsfw
+              </span>
             )}
           </div>
 

@@ -36,6 +36,11 @@ export function ConflictCard({
         >
           {row.title ?? `#${row.internal_id}`}
         </Link>
+        {row.is_adult === 1 && (
+          <Badge variant="danger" className="ml-1.5">
+            nsfw
+          </Badge>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-2 text-xs">
         {row.sources.map((source) => (

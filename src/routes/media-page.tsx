@@ -1,15 +1,18 @@
 import { RecBreakdown } from "@components/rec-breakdown";
 import { Badge } from "@components/ui/badge";
+import { Switch } from "@components/ui/switch";
 import { countLabel, countryLabel, scoreLabel } from "@lib/format";
 import { queryUtils } from "@lib/orpc";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
+import { useState } from "react";
 
 export default function MediaPage() {
   const { id } = useParams({ from: "/media/$id" });
   const internalId = Number(id);
+  const [nsfw, setNsfw] = useState(false);
   const { data } = useQuery(
-    queryUtils.media.queryOptions({ input: { internalId } }),
+    queryUtils.media.queryOptions({ input: { internalId, nsfw } }),
   );
 
   if (data === null) {
@@ -115,7 +118,17 @@ export default function MediaPage() {
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold">similar</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-semibold">similar</h2>
+
+          <label
+            htmlFor="nsfw-recs"
+            className="flex items-center gap-1.5 text-xs text-muted"
+          >
+            show nsfw
+            <Switch id="nsfw-recs" checked={nsfw} onCheckedChange={setNsfw} />
+          </label>
+        </div>
         <div className="grid gap-3 md:grid-cols-2">
           {similar.map((rec) => (
             <Link

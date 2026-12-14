@@ -192,6 +192,24 @@ describe("server queries", () => {
     expect(classic.rows.map((row) => row.internal_id)).toEqual([1]);
   });
 
+  it("hides adult rows unless the nsfw filter is set", async () => {
+    await db
+      .updateTable("media")
+      .set({ is_adult: 1 })
+      .where("internal_id", "=", 3)
+      .execute();
+
+    const clean = await browsePage(db, 1);
+
+    expect(clean.rows.map((row) => row.internal_id)).toEqual([1, 2]);
+    expect(clean.total).toBe(2);
+
+    const withAdult = await browsePage(db, 1, { nsfw: true });
+
+    expect(withAdult.rows.map((row) => row.internal_id)).toEqual([1, 3, 2]);
+    expect(withAdult.total).toBe(3);
+  });
+
   it("sorts browse by score and year", async () => {
     const byScore = await browsePage(db, 1, null, "score");
 

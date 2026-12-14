@@ -1,5 +1,6 @@
 import { Breadcrumbs } from "@components/breadcrumbs";
 import { Pagination } from "@components/pagination";
+import { Badge } from "@components/ui/badge";
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import {
@@ -253,6 +254,11 @@ export default function LibraryPage() {
                 >
                   {row.title ?? `#${row.internal_id}`}
                 </Link>
+                {row.is_adult === 1 && (
+                  <Badge variant="danger" className="ml-1.5">
+                    nsfw
+                  </Badge>
+                )}
               </td>
               <td className="px-3 py-2 text-muted">{row.type}</td>
               <EditCells

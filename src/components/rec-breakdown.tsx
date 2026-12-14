@@ -1,3 +1,4 @@
+import { Badge } from "@components/ui/badge";
 import type { RecResult } from "@recs/engine";
 import type { Weights } from "@recs/score";
 
@@ -23,8 +24,19 @@ export function RecBreakdown({
 }) {
   return (
     <div className="space-y-1 text-xs text-muted">
-      <div className="flex items-baseline justify-between">
-        <span className="text-sm text-text">{rec.title ?? "untitled"}</span>
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-sm text-text">
+          {rec.coverUrl !== null && (
+            <img
+              src={rec.coverUrl}
+              alt=""
+              loading="lazy"
+              className="h-14 w-10 shrink-0 rounded object-cover"
+            />
+          )}
+          {rec.title ?? "untitled"}
+          {rec.isAdult && <Badge variant="danger">nsfw</Badge>}
+        </span>
         <span className="font-mono">{rec.breakdown.total.toFixed(3)}</span>
       </div>
       {BLOCK_LABELS.map(([block, label]) => (

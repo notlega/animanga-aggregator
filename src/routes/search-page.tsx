@@ -44,7 +44,7 @@ export default function SearchPage() {
 
   const setParam = (
     key: FilterKey | "sort",
-    value: string | number | undefined,
+    value: string | number | boolean | undefined,
   ) => {
     navigate({
       search: (previous) =>

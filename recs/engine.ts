@@ -11,6 +11,12 @@ export interface RecResult {
   provider: string;
   externalId: string;
   title: string | null;
+
+  /** remote cover image url, null means no cover */
+  coverUrl: string | null;
+
+  /** derived adult flag from ingest */
+  isAdult: boolean;
   breakdown: {
     genres: number;
     tags: number;
@@ -27,6 +33,9 @@ export interface RecOptions {
   /** hide entries sharing an id namespace entry with the source work */
   excludeFranchise?: boolean;
 
+  /** include adult-flagged candidates, false by default */
+  nsfw?: boolean;
+
   /** min weighted total, 0-1 scale */
   minScore?: number;
 
@@ -41,6 +50,8 @@ interface CandidateRow {
   title_romaji: string | null;
   title_english: string | null;
   title_native: string | null;
+  is_adult: number;
+  cover_url: string | null;
 }
 
 interface SourceWork {
@@ -215,6 +226,8 @@ async function loadRows(
         "title_romaji",
         "title_english",
         "title_native",
+        "is_adult",
+        "cover_url",
       ])
       .where("internal_id", "in", chunk)
       .execute();
@@ -261,6 +274,10 @@ export async function similar(
   const results: RecResult[] = [];
 
   for (const row of rows) {
+    if (options.nsfw !== true && row.is_adult === 1) {
+      continue;
+    }
+
     const blocks = featureMaps.get(row.internal_id);
 
     if (blocks === undefined) {
@@ -278,6 +295,8 @@ export async function similar(
       provider: row.provider,
       externalId: row.external_id,
       title: row.title_english ?? row.title_romaji ?? row.title_native,
+      coverUrl: row.cover_url,
+      isAdult: row.is_adult === 1,
       breakdown,
     });
   }
