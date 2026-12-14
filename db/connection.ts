@@ -75,6 +75,31 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .column("internal_id")
     .execute();
 
+  // media_ids shipped without a unique key, so repeated rebuilds appended
+  // duplicate claim rows; dedupe once before the claim index lands
+  const claimIndex = await sql<{ name: string }>`
+    select name from sqlite_master
+    where type = 'index' and name = 'idx_media_ids_claim'
+  `.execute(db);
+
+  if (claimIndex.rows.length === 0) {
+    await sql`
+      delete from media_ids
+      where rowid not in (
+        select min(rowid) from media_ids
+        group by provider, external_id, internal_id
+      )
+    `.execute(db);
+  }
+
+  await db.schema
+    .createIndex("idx_media_ids_claim")
+    .ifNotExists()
+    .on("media_ids")
+    .columns(["provider", "external_id", "internal_id"])
+    .unique()
+    .execute();
+
   let genres = db.schema.createTable("media_genres").ifNotExists();
 
   genres = genres

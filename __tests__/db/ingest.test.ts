@@ -211,8 +211,8 @@ describe("ingestEntry", () => {
 
     expect(media).toHaveLength(1);
 
-    // media_ids links both the own id and the fixture refs.mal id
-    expect(ids).toHaveLength(2);
+    // the own-id claim dedupes against the unique key on rerun
+    expect(ids).toHaveLength(1);
     expect(people).toHaveLength(2);
   });
 
@@ -223,9 +223,19 @@ describe("ingestEntry", () => {
     const ids = await db.selectFrom("media_ids").selectAll().execute();
     const tags = await db.selectFrom("media_tags").selectAll().execute();
 
-    // (anilist, 1), (mal, 42) and (mal, 100) from the fixture refs
-    expect(ids).toHaveLength(3);
+    // (anilist, 1) deduped across both passes plus (mal, 42)
+    expect(ids).toHaveLength(2);
     expect(tags).toHaveLength(2);
+  });
+
+  it("keeps media_ids claims unique across rebuilds", async () => {
+    await ingestEntry(entry(1, { mal: "42" }), ctx);
+    await ingestEntry(entry(1, { mal: "42" }), ctx);
+
+    const ids = await db.selectFrom("media_ids").selectAll().execute();
+
+    // (anilist, 1) and (mal, 42), the second pass conflicts and does nothing
+    expect(ids).toHaveLength(2);
   });
 
   it("writes library rows only after the catalog row exists", async () => {
