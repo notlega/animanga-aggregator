@@ -61,11 +61,15 @@ async function main(): Promise<number> {
   const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
   const ctx: IngestContext = { db, taxonomy, stats };
 
-  for (const type of ["anime", "manga"] as const) {
-    const rawPath = join(config.dataDir, "raw", `anilist-${type}.jsonl`);
+  for (const [provider, type] of [
+    ["anilist", "anime"],
+    ["anilist", "manga"],
+    ["mangabaka", "manga"],
+  ] as const) {
+    const rawPath = join(config.dataDir, "raw", `${provider}-${type}.jsonl`);
 
     if (!existsSync(rawPath)) {
-      console.info(`skipped ${type}: no jsonl in data/raw`);
+      console.info(`skipped ${provider}-${type}: no jsonl in data/raw`);
       partial = true;
 
       continue;
@@ -104,11 +108,11 @@ async function main(): Promise<number> {
       stats.entries += 1;
 
       if (count % 5000 === 0) {
-        console.info(`ingested ${type}: ${count}`);
+        console.info(`ingested ${provider}-${type}: ${count}`);
       }
     }
 
-    console.info(`ingested ${type}: ${count} entries`);
+    console.info(`ingested ${provider}-${type}: ${count} entries`);
   }
 
   if (stats.entries === 0) {

@@ -61,6 +61,13 @@ function RootComponent() {
       </header>
 
       <Outlet />
+
+      <footer className="mt-12 text-xs text-muted">
+        <p>
+          catalog data © mangabaka contributors and metadata providers, cc
+          by-nc-sa 4.0
+        </p>
+      </footer>
     </div>
   );
 }

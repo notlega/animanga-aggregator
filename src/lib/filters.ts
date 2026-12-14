@@ -38,11 +38,15 @@ export const ANIME_FORMATS: FacetOption[] = [
   { value: "Music", label: "music" },
 ];
 
-/** formats anilist stores for manga */
+/** formats anilist and mangabaka store for manga */
 export const MANGA_FORMATS: FacetOption[] = [
   { value: "Manga", label: "manga" },
   { value: "Novel", label: "novel" },
   { value: "One Shot", label: "one shot" },
+  { value: "Manhwa", label: "manhwa" },
+  { value: "Manhua", label: "manhua" },
+  { value: "Oel", label: "oel" },
+  { value: "Other", label: "other" },
 ];
 
 /** statuses titleCaseEnum canonicalises */

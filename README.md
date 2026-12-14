@@ -110,6 +110,13 @@ resume an interrupted crawl from its checkpoint:
 pnpm crawl anilist --type manga --resume data/raw/anilist-manga.jsonl
 ```
 
+fetch the latest mangabaka dump and convert it to the provider jsonl (an
+existing jsonl is gzipped first):
+
+```bash
+pnpm import:mangabaka
+```
+
 compile the raw jsonl into the database. incomplete crawls are refused unless
 you pass `--allow-partial`:
 
@@ -122,6 +129,14 @@ import a myanimelist export. unzip the archive first and pass the plain
 
 ```bash
 pnpm import:mal ~/Downloads/mangalist_0000000000_-_00000000.xml
+```
+
+merge the cross-provider duplicate works unify finds in the id crosswalk.
+dry-run by default, `--prune` also deletes the non-canonical rows. rerun
+after every `build:db`, a rebuild re-splits the unified works:
+
+```bash
+pnpm unify --apply
 ```
 
 score one entry against the catalog with your configured weights:
@@ -159,5 +174,5 @@ writer) is kept strictly separate.
 
 ## attribution
 
-mangabaka data (roadmap step 1) is licensed cc by-nc-sa. attribution will
-appear here and in the ui footer.
+mangabaka data is licensed cc by-nc-sa 4.0. attribution lives in the ui
+footer and in every dump download's legal table.
