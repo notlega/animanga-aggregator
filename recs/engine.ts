@@ -1,9 +1,15 @@
-import type { Kysely } from "kysely";
+import { type Kysely, sql } from "kysely";
 
 import type { Database } from "../db/types";
-import { CHUNK, loadFeatureMaps } from "./features";
+import {
+  dropPool,
+  loadFeatureMaps,
+  removeAdult,
+  scorePool,
+  stagePool,
+} from "./features";
 import type { FeatureBlocks, Weights } from "./score";
-import { scoreBreakdown } from "./score";
+import { aggregateBreakdown, scoreBreakdown } from "./score";
 
 export interface RecResult {
   /** candidate row id */
@@ -72,14 +78,7 @@ async function loadSource(
 ): Promise<SourceWork> {
   const row = await db
     .selectFrom("media")
-    .select([
-      "type",
-      "provider",
-      "external_id",
-      "title_english",
-      "title_romaji",
-      "title_native",
-    ])
+    .select(["type", "title_romaji", "title_native"])
     .where("internal_id", "=", internalId)
     .executeTakeFirstOrThrow();
 
@@ -92,84 +91,6 @@ async function loadSource(
   };
 
   return { type: row.type, blocks };
-}
-
-/**
- * unions the candidate id sets from the four feature blocks
- *
- * every query joins media to pin the candidate type to the source type
- *
- * @param db - open catalog database
- * @param source - the source feature blocks
- * @returns candidate internal ids
- */
-async function collectCandidates(
-  db: Kysely<Database>,
-  source: SourceWork,
-): Promise<Set<number>> {
-  const ids = new Set<number>();
-
-  if (source.blocks.tags.size > 0) {
-    const rows = await db
-      .selectFrom("media_tags")
-      .innerJoin("media", "media.internal_id", "media_tags.internal_id")
-      .select("media_tags.internal_id")
-      .where("media.type", "=", source.type)
-      .where("media_tags.canonical_id", "in", [...source.blocks.tags.keys()])
-      .execute();
-
-    for (const row of rows) {
-      ids.add(row.internal_id);
-    }
-  }
-
-  if (source.blocks.genres.size > 0) {
-    const rows = await db
-      .selectFrom("media_genres")
-      .innerJoin("media", "media.internal_id", "media_genres.internal_id")
-      .select("media_genres.internal_id")
-      .where("media.type", "=", source.type)
-      .where("media_genres.canonical_id", "in", [...source.blocks.genres])
-      .execute();
-
-    for (const row of rows) {
-      ids.add(row.internal_id);
-    }
-  }
-
-  if (source.blocks.studios.size > 0) {
-    const rows = await db
-      .selectFrom("media_people")
-      .innerJoin("media", "media.internal_id", "media_people.internal_id")
-      .select("media_people.internal_id")
-      .where("media.type", "=", source.type)
-      .where("media_people.person", "in", [...source.blocks.studios])
-      .where("media_people.role", "=", "studio")
-      .execute();
-
-    for (const row of rows) {
-      ids.add(row.internal_id);
-    }
-  }
-
-  if (source.blocks.staff.size > 0) {
-    const staffPersons = [...source.blocks.staff].map(
-      (pair) => pair.split(":")[0],
-    );
-    const rows = await db
-      .selectFrom("media_people")
-      .innerJoin("media", "media.internal_id", "media_people.internal_id")
-      .select("media_people.internal_id")
-      .where("media.type", "=", source.type)
-      .where("media_people.person", "in", staffPersons)
-      .execute();
-
-    for (const row of rows) {
-      ids.add(row.internal_id);
-    }
-  }
-
-  return ids;
 }
 
 /**
@@ -198,52 +119,70 @@ async function franchiseIds(
 }
 
 /**
- * hydrates the candidate media rows
+ * removes ids from the pool temp table
+ *
+ * franchise and self removals are small lists, no chunking needed
  *
  * @param db - open catalog database
- * @param ids - candidate row ids
+ * @param pool - the pool temp table name
+ * @param ids - internal ids to drop
+ */
+async function removeFromPool(
+  db: Kysely<Database>,
+  pool: string,
+  ids: number[],
+): Promise<void> {
+  if (ids.length === 0) {
+    return;
+  }
+
+  const list = sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+
+  await sql`delete from ${sql.raw(pool)} where id in (${list})`.execute(db);
+}
+
+/**
+ * hydrates the candidate media rows for the ranked top ids
+ *
+ * @param db - open catalog database
+ * @param ids - ranked internal ids
  * @returns the media rows
  */
 async function loadRows(
   db: Kysely<Database>,
-  ids: Set<number>,
+  ids: number[],
 ): Promise<CandidateRow[]> {
-  if (ids.size === 0) {
+  if (ids.length === 0) {
     return [];
   }
 
-  // sqlite has a bound-variable cap, huge candidate sets must chunk
-  const rows: CandidateRow[] = [];
-
-  for (let i = 0; i < ids.size; i += CHUNK) {
-    const chunk = [...ids].slice(i, i + CHUNK);
-    const batch = await db
-      .selectFrom("media")
-      .select([
-        "internal_id",
-        "provider",
-        "external_id",
-        "title_romaji",
-        "title_english",
-        "title_native",
-        "is_adult",
-        "cover_url",
-      ])
-      .where("internal_id", "in", chunk)
-      .execute();
-
-    rows.push(...batch);
-  }
-
-  return rows;
+  return db
+    .selectFrom("media")
+    .select([
+      "internal_id",
+      "provider",
+      "external_id",
+      "title_romaji",
+      "title_english",
+      "title_native",
+      "is_adult",
+      "cover_url",
+    ])
+    .where("internal_id", "in", ids)
+    .execute();
 }
 
 /**
  * runtime weighted recommendations for one work
  *
  * candidates = any media sharing a canonical tag, genre, studio or person,
- * unioned in js from four indexed queries, scored in js. runtime query on
- * purpose: hidden gems need arbitrary weights, not precomputed lists
+ * staged into a per-call temp table by four insert-selects, ranked from sql
+ * aggregate counts, then the top results hydrate full blocks for the exact
+ * breakdown. runtime query on purpose: hidden gems need arbitrary weights,
+ * not precomputed lists
  *
  * @param db - open catalog database
  * @param internalId - the source work
@@ -259,49 +198,65 @@ export async function similar(
   const minScore = options.minScore ?? 0;
 
   const source = await loadSource(db, internalId);
-  const candidateIds = await collectCandidates(db, source);
+  const pool = await stagePool(db, source.type, source.blocks);
 
-  if (options.excludeFranchise === true) {
-    for (const id of await franchiseIds(db, internalId)) {
-      candidateIds.delete(id);
+  try {
+    if (options.excludeFranchise === true) {
+      await removeFromPool(db, pool, await franchiseIds(db, internalId));
     }
+
+    await removeFromPool(db, pool, [internalId]);
+
+    if (options.nsfw !== true) {
+      await removeAdult(db, pool);
+    }
+
+    const aggregates = await scorePool(db, pool, source.blocks);
+    const ranked = [...aggregates.entries()]
+      .map(([candidateId, candidateCounts]) => ({
+        internalId: candidateId,
+        total: aggregateBreakdown(
+          source.blocks,
+          candidateCounts,
+          options.weights,
+        ).total,
+      }))
+      .filter((entry) => entry.total >= minScore)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, limit);
+
+    const ids = ranked.map((entry) => entry.internalId);
+
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const featureMaps = await loadFeatureMaps(db, ids);
+    const rows = await loadRows(db, ids);
+    const results: RecResult[] = [];
+
+    for (const row of rows) {
+      const blocks = featureMaps.get(row.internal_id);
+
+      if (blocks === undefined) {
+        continue;
+      }
+
+      results.push({
+        internalId: row.internal_id,
+        provider: row.provider,
+        externalId: row.external_id,
+        title: row.title_english ?? row.title_romaji ?? row.title_native,
+        coverUrl: row.cover_url,
+        isAdult: row.is_adult === 1,
+        breakdown: scoreBreakdown(source.blocks, blocks, options.weights),
+      });
+    }
+
+    results.sort((a, b) => b.breakdown.total - a.breakdown.total);
+
+    return results;
+  } finally {
+    await dropPool(db, pool);
   }
-
-  candidateIds.delete(internalId);
-
-  const featureMaps = await loadFeatureMaps(db, [...candidateIds]);
-  const rows = await loadRows(db, candidateIds);
-  const results: RecResult[] = [];
-
-  for (const row of rows) {
-    if (options.nsfw !== true && row.is_adult === 1) {
-      continue;
-    }
-
-    const blocks = featureMaps.get(row.internal_id);
-
-    if (blocks === undefined) {
-      continue;
-    }
-
-    const breakdown = scoreBreakdown(source.blocks, blocks, options.weights);
-
-    if (breakdown.total < minScore) {
-      continue;
-    }
-
-    results.push({
-      internalId: row.internal_id,
-      provider: row.provider,
-      externalId: row.external_id,
-      title: row.title_english ?? row.title_romaji ?? row.title_native,
-      coverUrl: row.cover_url,
-      isAdult: row.is_adult === 1,
-      breakdown,
-    });
-  }
-
-  results.sort((a, b) => b.breakdown.total - a.breakdown.total);
-
-  return results.slice(0, limit);
 }

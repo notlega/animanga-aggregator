@@ -244,6 +244,8 @@ export async function openDb(path: string): Promise<Kysely<Db>> {
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("synchronous = normal");
+  sqlite.pragma("cache_size = -65536");
+  sqlite.pragma("mmap_size = 1073741824");
 
   const db = new Kysely<Db>({
     dialect: new SqliteDialect({ database: sqlite }),

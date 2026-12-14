@@ -54,6 +54,20 @@ const taxonomyFile: TaxonomyFile = {
         comick: [],
       },
     },
+    {
+      id: "adventure",
+      name: "Adventure",
+      kind: "genre",
+      adult: false,
+      note: "",
+      aliases: {
+        anilist: ["Adventure"],
+        mal: [],
+        mangabaka: [],
+        anidb: [],
+        comick: [],
+      },
+    },
   ],
 };
 
@@ -182,5 +196,43 @@ describe("similar", () => {
 
     expect(results.length).toBeGreaterThan(0);
     expect(Date.now() - startedAt).toBeLessThan(500);
+  });
+
+  it("scores from sql aggregates matching the set fns", async () => {
+    // source: genre Sci-Fi shared, tags Space 80 and School 40
+    // candidate: adds genre Adventure, tag ranks Space 60 and School null
+    // expected: genres jaccard 1 / (1 + 2 - 1) = 0.5
+    // expected: tags (0.8 * 0.6 + 0.4 * 0.5) / 2 = 0.34
+    await ingestEntry(
+      work("aggregate-source", {
+        genres: ["Sci-Fi"],
+        tags: [
+          { name: "Space", rank: 80 },
+          { name: "School", rank: 40 },
+        ],
+      }),
+      ctx,
+    );
+
+    await ingestEntry(
+      work("aggregate-candidate", {
+        genres: ["Sci-Fi", "Adventure"],
+        tags: [
+          { name: "Space", rank: 60 },
+          { name: "School", rank: null },
+        ],
+      }),
+      ctx,
+    );
+
+    const results = await similar(db, 5, { weights });
+
+    const hit = results.find((result) => result.internalId === 6);
+
+    expect(hit).toBeDefined();
+    expect(hit?.breakdown.genres).toBeCloseTo(0.5);
+    expect(hit?.breakdown.tags).toBeCloseTo(0.34);
+    expect(hit?.breakdown.studios).toBe(0);
+    expect(hit?.breakdown.staff).toBe(0);
   });
 });

@@ -30,21 +30,35 @@ export interface BlockScore {
   staff: number;
 }
 
-/** |A inter B| / |A union B|, 0 when both empty */
-export function jaccard(a: Set<string>, b: Set<string>): number {
-  if (a.size === 0 && b.size === 0) {
+export interface BlockCounts {
+  /** shared over pool-wide distinct canonical ids */
+  genres: { shared: number; total: number };
+
+  /** summed rank products over shared tags */
+  tags: { wsum: number; shared: number };
+
+  /** shared studios over pool-wide studio count */
+  studios: { shared: number; total: number };
+
+  /** shared person and role pairs over pool-wide staff count */
+  staff: { shared: number; total: number };
+}
+
+/** shared over union of the two sets, 0 when both empty */
+export function jaccard(source: Set<string>, candidate: Set<string>): number {
+  if (source.size === 0 && candidate.size === 0) {
     return 0;
   }
 
   let shared = 0;
 
-  for (const item of a) {
-    if (b.has(item)) {
+  for (const item of source) {
+    if (candidate.has(item)) {
       shared += 1;
     }
   }
 
-  const union = a.size + b.size - shared;
+  const union = source.size + candidate.size - shared;
 
   return union === 0 ? 0 : shared / union;
 }
@@ -55,28 +69,25 @@ export function jaccard(a: Set<string>, b: Set<string>): number {
  * anilist tag rank 0-100 acts as confidence, null ranks count as 50. normalised
  * per shared tag so tag-rich entries do not dominate
  *
- * @param a - source feature tags with ranks
- * @param b - candidate feature tags with ranks
+ * @param source - source feature tags with ranks
+ * @param candidate - candidate feature tags with ranks
  * @returns overlap score
  */
 export function tagOverlap(
-  a: Map<string, number | null>,
-  b: Map<string, number | null>,
+  source: Map<string, number | null>,
+  candidate: Map<string, number | null>,
 ): number {
   let score = 0;
   let shared = 0;
 
-  for (const [name, rankA] of a) {
-    const rankB = b.get(name);
+  for (const [name, sourceRank] of source) {
+    const candidateRank = candidate.get(name);
 
-    if (rankB === undefined) {
+    if (candidateRank === undefined) {
       continue;
     }
 
-    const ra = (rankA ?? 50) / 100;
-    const rb = (rankB ?? 50) / 100;
-
-    score += ra * rb;
+    score += ((sourceRank ?? 50) / 100) * ((candidateRank ?? 50) / 100);
     shared += 1;
   }
 
@@ -84,20 +95,23 @@ export function tagOverlap(
 }
 
 /** shared count over the smaller set, 0 when either side is empty */
-export function setOverlap(a: Set<string>, b: Set<string>): number {
-  if (a.size === 0 || b.size === 0) {
+export function setOverlap(
+  source: Set<string>,
+  candidate: Set<string>,
+): number {
+  if (source.size === 0 || candidate.size === 0) {
     return 0;
   }
 
   let shared = 0;
 
-  for (const item of a) {
-    if (b.has(item)) {
+  for (const item of source) {
+    if (candidate.has(item)) {
       shared += 1;
     }
   }
 
-  return shared / Math.min(a.size, b.size);
+  return shared / Math.min(source.size, candidate.size);
 }
 
 /**
@@ -106,29 +120,74 @@ export function setOverlap(a: Set<string>, b: Set<string>): number {
  * staff uses jaccard so thin-staff matches cannot rocket to 1.0, studios keep
  * the min-side ratio because studio lists are tiny on both sides
  *
- * @param a - source feature blocks
- * @param b - candidate feature blocks
- * @param w - weights from config
+ * @param source - source feature blocks
+ * @param candidate - candidate feature blocks
+ * @param weights - weights from config
  * @returns per-block scores plus the weighted total
  */
 export function scoreBreakdown(
-  a: FeatureBlocks,
-  b: FeatureBlocks,
-  w: Weights,
+  source: FeatureBlocks,
+  candidate: FeatureBlocks,
+  weights: Weights,
 ): BlockScore & { total: number } {
   const blocks: BlockScore = {
-    genres: jaccard(a.genres, b.genres),
-    tags: tagOverlap(a.tags, b.tags),
-    studios: setOverlap(a.studios, b.studios),
-    staff: jaccard(a.staff, b.staff),
+    genres: jaccard(source.genres, candidate.genres),
+    tags: tagOverlap(source.tags, candidate.tags),
+    studios: setOverlap(source.studios, candidate.studios),
+    staff: jaccard(source.staff, candidate.staff),
   };
 
   return {
     ...blocks,
     total:
-      w.genres * blocks.genres +
-      w.tags * blocks.tags +
-      w.studios * blocks.studios +
-      w.staff * blocks.staff,
+      weights.genres * blocks.genres +
+      weights.tags * blocks.tags +
+      weights.studios * blocks.studios +
+      weights.staff * blocks.staff,
+  };
+}
+
+/**
+ * scores one candidate from pre-aggregated counts
+ *
+ * mirrors the set fns above from count form so scoring can run in sql for
+ * every pool candidate and only the returned top results hydrate blocks
+ *
+ * @param source - source feature blocks
+ * @param candidate - the candidate block counts
+ * @param weights - weights from config
+ * @returns per-block scores plus the weighted total
+ */
+export function aggregateBreakdown(
+  source: FeatureBlocks,
+  candidate: BlockCounts,
+  weights: Weights,
+): BlockScore & { total: number } {
+  const genreUnion =
+    source.genres.size + candidate.genres.total - candidate.genres.shared;
+  const staffUnion =
+    source.staff.size + candidate.staff.total - candidate.staff.shared;
+
+  const blocks: BlockScore = {
+    genres: genreUnion === 0 ? 0 : candidate.genres.shared / genreUnion,
+    tags:
+      candidate.tags.shared === 0
+        ? 0
+        : candidate.tags.wsum / candidate.tags.shared,
+    studios:
+      source.studios.size === 0 || candidate.studios.total === 0
+        ? 0
+        : candidate.studios.shared /
+          Math.min(source.studios.size, candidate.studios.total),
+    staff: staffUnion === 0 ? 0 : candidate.staff.shared / staffUnion,
+  };
+
+  return {
+    ...blocks,
+    total:
+      weights.genres * blocks.genres +
+      weights.tags * blocks.tags +
+      weights.studios * blocks.studios +
+      weights.staff * blocks.staff,
   };
 }
