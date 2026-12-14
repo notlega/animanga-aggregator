@@ -76,6 +76,34 @@ export function countLabel(popularity: number | null): string {
   return String(popularity);
 }
 
+/**
+ * builds the external link for a provider claim
+ *
+ * @param provider - provider namespace
+ * @param externalId - the provider's id
+ * @param type - media type, anilist and mal urls need it
+ * @returns absolute url, null for providers without a public scheme
+ */
+export function refUrl(
+  provider: string,
+  externalId: string,
+  type: string,
+): string | null {
+  if (provider === "anilist") {
+    return `https://anilist.co/${type}/${externalId}`;
+  }
+
+  if (provider === "mal") {
+    return `https://myanimelist.net/${type}/${externalId}`;
+  }
+
+  if (provider === "mangabaka") {
+    return `https://mangabaka.org/${externalId}`;
+  }
+
+  return null;
+}
+
 const ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",

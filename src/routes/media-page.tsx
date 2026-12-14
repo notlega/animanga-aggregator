@@ -1,10 +1,12 @@
 import { FiltersPanel } from "@components/filters-panel";
+import { DetailSkeleton } from "@components/loading";
 import { RecBreakdown } from "@components/rec-breakdown";
 import { Badge } from "@components/ui/badge";
 import { recsFilters } from "@lib/filters";
 import {
   countLabel,
   countryLabel,
+  refUrl,
   scoreLabel,
   synopsisSegments,
 } from "@lib/format";
@@ -37,7 +39,7 @@ export default function MediaPage() {
   }
 
   if (data === undefined) {
-    return null;
+    return <DetailSkeleton />;
   }
 
   const { detail, similar, weights } = data;
@@ -50,11 +52,11 @@ export default function MediaPage() {
           <img
             src={media.cover_url}
             alt=""
-            className="h-44 w-30 rounded object-cover"
+            className="h-52 w-36 rounded-lg object-cover shadow-lg shadow-black/40"
           />
         )}
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {media.title_romaji ??
               media.title_english ??
               media.title_native ??
@@ -70,9 +72,10 @@ export default function MediaPage() {
               {countryLabel(media.country_of_origin)}
             </Badge>
             <Badge>{media.type}</Badge>
-            {media.format !== null && (
-              <Badge>{media.format.toLowerCase()}</Badge>
-            )}
+            {media.format !== null &&
+              media.format.toLowerCase() !== media.type && (
+                <Badge>{media.format.toLowerCase()}</Badge>
+              )}
             {media.status !== null && (
               <Badge>{media.status.toLowerCase()}</Badge>
             )}
@@ -134,12 +137,29 @@ export default function MediaPage() {
         </section>
         <section>
           <h2 className="mb-2 text-sm font-semibold">ids</h2>
-          <ul className="space-y-0.5 font-mono text-xs text-muted">
-            {detail.refs.map((ref) => (
-              <li key={`${ref.provider}-${ref.external_id}`}>
-                {ref.provider}:{ref.external_id}
-              </li>
-            ))}
+          <ul className="space-y-0.5 font-mono text-xs">
+            {detail.refs.map((ref) => {
+              const url = refUrl(ref.provider, ref.external_id, media.type);
+
+              return (
+                <li key={`${ref.provider}-${ref.external_id}`}>
+                  {url !== null ? (
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-accent hover:underline"
+                    >
+                      {ref.provider}:{ref.external_id}
+                    </a>
+                  ) : (
+                    <span className="text-muted">
+                      {ref.provider}:{ref.external_id}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>
@@ -160,6 +180,11 @@ export default function MediaPage() {
           onReset={() => navigate({ search: {} })}
         />
         <div className="grid gap-3 md:grid-cols-2">
+          {similar.length === 0 && (
+            <p className="text-sm text-muted">
+              no recommendations match the filters
+            </p>
+          )}
           {similar.map((rec) => (
             <Link
               key={rec.internalId}

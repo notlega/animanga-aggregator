@@ -48,8 +48,11 @@ export function RecBreakdown({
               style={{ width: `${Math.min(rec.breakdown[block] * 100, 100)}%` }}
             />
           </div>
-          <span className="w-20 shrink-0 font-mono">
-            {rec.breakdown[block].toFixed(2)} ×{weights[block].toFixed(1)}
+          <span
+            className="w-20 shrink-0 font-mono"
+            title={`weight ×${weights[block].toFixed(1)}`}
+          >
+            {rec.breakdown[block].toFixed(2)}
           </span>
         </div>
       ))}
