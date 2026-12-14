@@ -2,6 +2,9 @@ import { type Kysely, sql, type Transaction } from "kysely";
 
 import type { Database } from "./types";
 
+/** how many rows between progress ticks */
+const PROGRESS_TICK = 10000;
+
 interface Component {
   /** the surviving internal id, anilist member or lowest id */
   canonical: number;
@@ -437,6 +440,8 @@ export async function unify(
 ): Promise<UnifyPlan> {
   const { components } = await findComponents(db);
 
+  console.info(`found ${components.length} components`);
+
   if (!options.apply) {
     return planRemaps(db, components);
   }
@@ -457,8 +462,16 @@ export async function unify(
 
     const counts = await remapUserData(trx, remap);
 
+    let merged = 0;
+
     for (const component of components) {
       await mergeFeatures(trx, component.canonical, component.members);
+
+      merged += 1;
+
+      if (merged % PROGRESS_TICK === 0) {
+        console.info(`merged ${merged} components`);
+      }
     }
 
     let pruned = 0;
@@ -507,6 +520,10 @@ export async function unify(
             .execute();
 
           pruned += 1;
+
+          if (pruned % PROGRESS_TICK === 0) {
+            console.info(`pruned ${pruned} rows`);
+          }
         }
       }
     }
