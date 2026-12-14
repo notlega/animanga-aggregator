@@ -5,10 +5,13 @@ import { readLines } from "@crawl/libs/jsonl";
 import { CliError, fail } from "@libs/cli";
 import { loadConfig } from "@libs/config";
 import { loadTaxonomy } from "@libs/taxonomy";
+import type { Kysely } from "kysely";
+import { sql } from "kysely";
 
 import type { NormalisedEntry } from "../crawl/types";
 import { openDb } from "./connection";
 import { type IngestContext, type IngestStats, ingestEntry } from "./ingest";
+import type { Database as Db } from "./types";
 
 const helpMessage = `
 USAGE: build:db [--allow-partial] [--help]
@@ -24,6 +27,31 @@ EXAMPLES:
 
 /** entries per ingest transaction, one commit and one fsync each */
 const CHUNK = 5000;
+
+/**
+ * derives the competition rank by score within provider and type
+ *
+ * rank() gives ties equal rank with gaps after, matching the
+ * count-of-better-scores-plus-one convention; partitions keep providers
+ * with different score scales from ranking against each other
+ *
+ * @param db - open catalog database
+ */
+export async function deriveScoreRanks(db: Kysely<Db>): Promise<void> {
+  await sql`
+    with ranked as (
+      select internal_id, rank() over (
+        partition by provider, type order by score desc
+      ) as score_rank
+      from media
+      where score is not null
+    )
+    update media set score_rank = (
+      select r.score_rank from ranked r where r.internal_id = media.internal_id
+    )
+    where score is not null
+  `.execute(db);
+}
 
 /**
  * pairs every line of a jsonl file with its 0-based line number
@@ -170,6 +198,8 @@ async function main(): Promise<number> {
     return 1;
   }
 
+  await deriveScoreRanks(db);
+
   await db
     .insertInto("meta")
     .values([
@@ -195,20 +225,24 @@ async function main(): Promise<number> {
   return 0;
 }
 
-try {
-  process.exit(await main());
-} catch (error) {
-  if (error instanceof CliError) {
-    console.error(error.message);
+// the cli entry must not run on import: tests and tooling import
+// deriveScoreRanks from this module
+if (process.argv[1]?.endsWith("build-db.ts")) {
+  try {
+    process.exit(await main());
+  } catch (error) {
+    if (error instanceof CliError) {
+      console.error(error.message);
 
-    process.exit(1);
+      process.exit(1);
+    }
+
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      console.error("raw jsonl not found, run pnpm crawl first");
+
+      process.exit(1);
+    }
+
+    throw error;
   }
-
-  if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-    console.error("raw jsonl not found, run pnpm crawl first");
-
-    process.exit(1);
-  }
-
-  throw error;
 }

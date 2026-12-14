@@ -34,6 +34,7 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .addColumn("score_raw", "text")
     .addColumn("popularity", "integer")
     .addColumn("popularity_rank", "integer")
+    .addColumn("score_rank", "integer")
     .addColumn("is_adult", "integer", (col) => col.notNull().defaultTo(0))
     .addColumn("created_at", "text", (col) =>
       col.notNull().defaultTo(sql`(datetime('now'))`),
@@ -99,6 +100,16 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .columns(["provider", "external_id", "internal_id"])
     .unique()
     .execute();
+
+  // score_rank shipped after the first schema, so databases created before
+  // it need the column added once
+  const mediaColumns = await sql<{ name: string }>`
+    select name from pragma_table_info('media')
+  `.execute(db);
+
+  if (mediaColumns.rows.every((row) => row.name !== "score_rank")) {
+    await sql`alter table media add column score_rank integer`.execute(db);
+  }
 
   let genres = db.schema.createTable("media_genres").ifNotExists();
 

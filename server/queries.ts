@@ -140,6 +140,11 @@ export interface MediaDetail {
     cover_url: string | null;
     score: number | null;
     popularity: number | null;
+    popularity_rank: number | null;
+    score_rank: number | null;
+    score_scale: number | null;
+    score_votes: number | null;
+    is_adult: number;
   };
   genres: string[];
   tags: { raw: string; rank: number | null }[];
@@ -161,6 +166,36 @@ export function pickTitle(row: {
   return (
     row.title_romaji ?? row.title_english ?? row.title_native ?? "untitled"
   );
+}
+
+/**
+ * reads the display scale and vote count out of the stored score raw json
+ *
+ * providers disagree on scale (0-100 weighted, 0-10 plain, harsh anidb
+ * 1-10), so the header shows the scale beside the score; malformed json
+ * degrades to nulls
+ *
+ * @param raw - the score_raw json string
+ * @returns the scale and vote count, nulls when absent
+ */
+function parseScoreMeta(raw: string | null): {
+  scale: number | null;
+  votes: number | null;
+} {
+  if (raw === null) {
+    return { scale: null, votes: null };
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as { scale?: unknown; votes?: unknown };
+
+    return {
+      scale: typeof parsed.scale === "number" ? parsed.scale : null,
+      votes: typeof parsed.votes === "number" ? parsed.votes : null,
+    };
+  } catch {
+    return { scale: null, votes: null };
+  }
 }
 
 /**
@@ -406,6 +441,10 @@ export async function mediaDetail(
       "cover_url",
       "score",
       "popularity",
+      "popularity_rank",
+      "score_rank",
+      "score_raw",
+      "is_adult",
     ])
     .where("internal_id", "=", internalId)
     .executeTakeFirst();
@@ -439,8 +478,15 @@ export async function mediaDetail(
       .execute(),
   ]);
 
+  const { score_raw, ...mediaRow } = media;
+  const scoreMeta = parseScoreMeta(score_raw);
+
   return {
-    media,
+    media: {
+      ...mediaRow,
+      score_scale: scoreMeta.scale,
+      score_votes: scoreMeta.votes,
+    },
     genres: genres.map((row) => row.raw),
     tags,
     people,

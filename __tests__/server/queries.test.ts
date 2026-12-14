@@ -1,3 +1,4 @@
+import { deriveScoreRanks } from "@db/build-db";
 import { openDb } from "@db/connection";
 import type { Database } from "@db/types";
 import { applyLibraryEdit, resolveReviewEntry } from "@library/edit";
@@ -234,6 +235,84 @@ describe("server queries", () => {
     const detail = await mediaDetail(db, 999);
 
     expect(detail).toBeNull();
+  });
+
+  it("derives score rank and parses score scale for detail", async () => {
+    await db
+      .updateTable("media")
+      .set({
+        score_raw: JSON.stringify({
+          value: 85,
+          scale: 100,
+          votes: 5000,
+          kind: "weighted",
+        }),
+      })
+      .where("internal_id", "=", 1)
+      .execute();
+    await deriveScoreRanks(db);
+
+    const top = await mediaDetail(db, 1);
+
+    expect(top?.media.score_rank).toBe(1);
+    expect(top?.media.score_scale).toBe(100);
+    expect(top?.media.score_votes).toBe(5000);
+
+    const mid = await mediaDetail(db, 3);
+
+    expect(mid?.media.score_rank).toBe(2);
+
+    // manga rows rank inside their own partition, never against anime
+    const manga = await mediaDetail(db, 2);
+
+    expect(manga?.media.score_rank).toBe(1);
+  });
+
+  it("ranks score ties equal and leaves unscored rows out", async () => {
+    const now = new Date().toISOString();
+
+    await db
+      .insertInto("media")
+      .values([
+        {
+          internal_id: 4,
+          provider: "anilist",
+          external_id: "4",
+          type: "anime",
+          title_romaji: "Twin A",
+          score: 85,
+          updated_at: now,
+        },
+        {
+          internal_id: 5,
+          provider: "anilist",
+          external_id: "5",
+          type: "anime",
+          title_romaji: "Twin B",
+          score: 85,
+          updated_at: now,
+        },
+        {
+          internal_id: 6,
+          provider: "anilist",
+          external_id: "6",
+          type: "anime",
+          title_romaji: "Unscored",
+          updated_at: now,
+        },
+      ])
+      .execute();
+    await deriveScoreRanks(db);
+
+    const rows = await db
+      .selectFrom("media")
+      .select(["internal_id", "score_rank"])
+      .orderBy("internal_id", "asc")
+      .execute();
+
+    // the three 85s tie at rank 1, the 60 lands after them, the unscored
+    // row stays null and the manga row ranks inside its own partition
+    expect(rows.map((row) => row.score_rank)).toEqual([1, 1, 4, 1, 1, null]);
   });
 
   it("attaches per-source facts and keeps conflicts out of the clean rows", async () => {

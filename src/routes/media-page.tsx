@@ -7,7 +7,6 @@ import {
   countLabel,
   countryLabel,
   refUrl,
-  scoreLabel,
   synopsisSegments,
 } from "@lib/format";
 import { queryUtils } from "@lib/orpc";
@@ -47,7 +46,7 @@ export default function MediaPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-4">
         {media.cover_url !== null && (
           <img
             src={media.cover_url}
@@ -80,9 +79,51 @@ export default function MediaPage() {
               <Badge>{media.status.toLowerCase()}</Badge>
             )}
             {media.start_year !== null && <Badge>{media.start_year}</Badge>}
-            <Badge variant="success">{scoreLabel(media.score)}</Badge>
-            <Badge>{countLabel(media.popularity)} users</Badge>
+            {media.is_adult === 1 && <Badge variant="danger">nsfw</Badge>}
           </div>
+        </div>
+        <div className="ml-auto flex flex-wrap items-start gap-8">
+          {media.score !== null && (
+            <div className="text-right">
+              <p className="text-3xl font-semibold tabular-nums">
+                {media.score.toFixed(1)}
+                {media.score_scale !== null && (
+                  <span className="ml-1 text-sm font-normal text-muted">
+                    / {media.score_scale}
+                  </span>
+                )}
+              </p>
+              <p className="text-xs text-muted">
+                score
+                {media.score_votes !== null &&
+                  ` · ${countLabel(media.score_votes)} votes`}
+              </p>
+            </div>
+          )}
+          {media.score_rank !== null && (
+            <div className="text-right">
+              <p className="text-xl font-semibold tabular-nums">
+                #{media.score_rank.toLocaleString("en-GB")}
+              </p>
+              <p className="text-xs text-muted">score rank</p>
+            </div>
+          )}
+          {media.popularity_rank !== null && (
+            <div className="text-right">
+              <p className="text-xl font-semibold tabular-nums">
+                #{media.popularity_rank.toLocaleString("en-GB")}
+              </p>
+              <p className="text-xs text-muted">popularity rank</p>
+            </div>
+          )}
+          {media.popularity !== null && (
+            <div className="text-right">
+              <p className="text-xl font-semibold tabular-nums">
+                {countLabel(media.popularity)}
+              </p>
+              <p className="text-xs text-muted">users</p>
+            </div>
+          )}
         </div>
       </div>
 
