@@ -5,9 +5,11 @@ export default defineConfig({
   outDir: "dist/server",
   format: "esm",
   platform: "node",
-  // native module cannot be bundled
-  external: ["better-sqlite3"],
   sourcemap: true,
+  // native module cannot be bundled
+  deps: {
+    neverBundle: ["better-sqlite3"],
+  },
   alias: {
     "@crawl": "./crawl",
     "@db": "./db",
