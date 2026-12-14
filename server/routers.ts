@@ -3,7 +3,7 @@ import { applyLibraryEdit, resolveReviewEntry } from "@library/edit";
 import { LIBRARY_SORTS, PAGE_SIZE } from "@libs/consts";
 import { os } from "@orpc/server";
 import { similar } from "@recs/engine";
-import type { ServerContext } from "@server/context";
+import { getRecs, type ServerContext, setRecs } from "@server/context";
 import {
   BrowseSortSchema,
   browsePage,
@@ -96,11 +96,24 @@ const media = base
       return null;
     }
 
-    const recs = await similar(context.db, input.internalId, {
-      weights: context.weights,
-      limit: 20,
-      nsfw: input.nsfw,
-    });
+    const recsKey = JSON.stringify([
+      "recs",
+      input.internalId,
+      input.nsfw,
+      context.weights,
+    ]);
+    const cached = getRecs(context.recsCache, recsKey);
+    const recs =
+      cached ??
+      (await similar(context.db, input.internalId, {
+        weights: context.weights,
+        limit: 20,
+        nsfw: input.nsfw,
+      }));
+
+    if (cached === undefined) {
+      setRecs(context.recsCache, recsKey, recs);
+    }
 
     return { detail, similar: recs, weights: context.weights };
   });
