@@ -72,6 +72,7 @@ export function normaliseMedia(
       native: raw.title?.native ?? null,
     },
     country: raw.countryOfOrigin,
+    isAdult: raw.isAdult === true,
     coverUrl: raw.coverImage?.extraLarge ?? raw.coverImage?.large ?? null,
     genres: raw.genres ?? [],
     tags: (raw.tags ?? [])

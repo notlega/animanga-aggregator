@@ -122,6 +122,7 @@ const bebopRaw = {
   seasonYear: 1998,
   startDate: { year: 1998 },
   countryOfOrigin: "JP",
+  isAdult: false,
   coverImage: {
     extraLarge:
       "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1.jpg",
@@ -187,6 +188,14 @@ describe("normaliseMedia", () => {
       name: "Toshihiro Kawamoto",
       role: "Chief Animation Direction",
     });
+  });
+
+  it("maps the provider adult flag", () => {
+    expect(normaliseMedia(bebopRaw, "anime").isAdult).toBe(false);
+
+    expect(
+      normaliseMedia({ ...bebopRaw, isAdult: true }, "anime").isAdult,
+    ).toBe(true);
   });
 
   it("prefers the extraLarge cover and falls back to large", () => {

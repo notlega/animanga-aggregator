@@ -113,9 +113,12 @@ export async function ingestEntry(
       match: ctx.taxonomy.match(entry.provider, tag.name),
     }));
 
-    const isAdult =
+    const taxonomyAdult =
       genreMatches.some((genre) => genre.match?.adult === true) ||
       tagMatches.some((tag) => tag.match?.adult === true);
+
+    const isAdult =
+      entry.isAdult === true || (entry.isAdult === undefined && taxonomyAdult);
 
     const internalId = await upsertMedia(trx, entry, isAdult);
 

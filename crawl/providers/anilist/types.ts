@@ -17,6 +17,7 @@ export interface AniListMedia {
   seasonYear: number | null;
   startDate: { year: number | null } | null;
   countryOfOrigin: string | null;
+  isAdult: boolean | null;
   coverImage: {
     extraLarge: string | null;
     large: string | null;

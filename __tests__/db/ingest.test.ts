@@ -153,6 +153,36 @@ describe("ingestEntry", () => {
     expect(media.is_adult).toBe(1);
   });
 
+  it("lets the provider adult flag override the taxonomy", async () => {
+    await ingestEntry(
+      { ...entry(21), genres: ["Ecchi"], tags: [], isAdult: false },
+      ctx,
+    );
+
+    const media = await db
+      .selectFrom("media")
+      .select("is_adult")
+      .where("external_id", "=", "21")
+      .executeTakeFirstOrThrow();
+
+    expect(media.is_adult).toBe(0);
+  });
+
+  it("stores the provider adult flag without taxonomy matches", async () => {
+    await ingestEntry(
+      { ...entry(22), genres: ["Action"], tags: [], isAdult: true },
+      ctx,
+    );
+
+    const media = await db
+      .selectFrom("media")
+      .select("is_adult")
+      .where("external_id", "=", "22")
+      .executeTakeFirstOrThrow();
+
+    expect(media.is_adult).toBe(1);
+  });
+
   it("links refs into media_ids", async () => {
     await ingestEntry(entry(1, { mal: "42" }), ctx);
 

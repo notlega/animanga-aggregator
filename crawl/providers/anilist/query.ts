@@ -9,7 +9,7 @@ const MEDIA_FIELDS = `
     studios(isMain: true) { nodes { name } }
     staff(perPage: 8, sort: FAVOURITES_DESC) { edges { role node { name { full } } } }
     averageScore popularity format status seasonYear startDate { year } countryOfOrigin
-    coverImage { extraLarge large }`;
+    isAdult coverImage { extraLarge large }`;
 
 const MANGA_ONLY_FIELDS = `
     chapters volumes`;
