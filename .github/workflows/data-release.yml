@@ -6,12 +6,11 @@ on:
     - cron: "0 4 * * 1"
   workflow_dispatch: {}
 
-# workflow-level timeout applies to each job individually
-timeout-minutes: 330
-
 jobs:
   crawl-anilist-manga:
     runs-on: ubuntu-latest
+    # mondays crawl walks the full manga catalog, leave room for retries
+    timeout-minutes: 330
     steps:
       - uses: ./.github/actions/setup-project
 
@@ -29,6 +28,7 @@ jobs:
 
   crawl-anilist-anime:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - uses: ./.github/actions/setup-project
 
@@ -46,6 +46,7 @@ jobs:
 
   import-mangabaka:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - uses: ./.github/actions/setup-project
 
@@ -62,6 +63,7 @@ jobs:
   release:
     needs: [crawl-anilist-manga, crawl-anilist-anime, import-mangabaka]
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - uses: ./.github/actions/setup-project
 
@@ -100,6 +102,7 @@ jobs:
     needs: release
     if: success()
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - name: clear artifacts
         env:
