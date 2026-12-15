@@ -1,0 +1,18 @@
+name: write the crawl config
+description: writes the config.json the crawl jobs run against in ci
+runs:
+  using: composite
+  steps:
+    - name: write crawl config
+      shell: bash
+      run: |
+        cat > config.json <<'EOF'
+        {
+          "$schema": "./config.schema.json",
+          "providers": {
+            "mal": { "clientId": "ci-unused" }
+          },
+          "anime": { "enabled": true, "providers": ["anilist"] },
+          "manga": { "enabled": true, "providers": ["anilist"] }
+        }
+        EOF

@@ -1,0 +1,114 @@
+name: weekly data release
+
+on:
+  schedule:
+    # mondays 04:00 utc, after mangabaka's nightly dump
+    - cron: "0 4 * * 1"
+  workflow_dispatch: {}
+
+# workflow-level timeout applies to each job individually
+timeout-minutes: 330
+
+jobs:
+  crawl-anilist-manga:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup-project
+
+      - uses: ./.github/actions/write-crawl-config
+
+      - name: crawl anilist manga
+        run: pnpm crawl anilist --type manga
+
+      - name: upload manga jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: anilist-manga
+          path: data/raw/anilist-manga.jsonl
+          retention-days: 1
+
+  crawl-anilist-anime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup-project
+
+      - uses: ./.github/actions/write-crawl-config
+
+      - name: crawl anilist anime
+        run: pnpm crawl anilist --type anime
+
+      - name: upload anime jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: anilist-anime
+          path: data/raw/anilist-anime.jsonl
+          retention-days: 1
+
+  import-mangabaka:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup-project
+
+      - name: import mangabaka dump
+        run: pnpm import:mangabaka
+
+      - name: upload mangabaka jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangabaka-manga
+          path: data/raw/mangabaka-manga.jsonl
+          retention-days: 1
+
+  release:
+    needs: [crawl-anilist-manga, crawl-anilist-anime, import-mangabaka]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup-project
+
+      - name: collect jsonl artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "{anilist-manga,anilist-anime,mangabaka-manga}"
+          path: data/raw
+          merge-multiple: true
+
+      - name: build database
+        run: pnpm build:db
+
+      - name: unify and prune duplicate works
+        run: pnpm unify --apply --prune
+
+      - name: vacuum database
+        run: sqlite3 data/animanga.db "vacuum;"
+
+      - name: compress database
+        run: gzip -9 -k data/animanga.db
+
+      - name: create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "data-$(date +%Y-%m-%d)" \
+            --title "data $(date +%Y-%m-%d)" \
+            --notes "weekly snapshot: anilist manga + anime, mangabaka manga, unified and pruned." \
+            data/raw/anilist-manga.jsonl \
+            data/raw/anilist-anime.jsonl \
+            data/raw/mangabaka-manga.jsonl \
+            data/animanga.db.gz
+
+  clear-artifacts:
+    needs: release
+    if: success()
+    runs-on: ubuntu-latest
+    steps:
+      - name: clear artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for name in anilist-manga anilist-anime mangabaka-manga; do
+            ids=$(gh api "repos/$REPO/actions/artifacts?name=$name" --jq '.artifacts[].id')
+            for id in $ids; do
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            done
+          done
