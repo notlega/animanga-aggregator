@@ -12,6 +12,8 @@ jobs:
     # mondays crawl walks the full manga catalog, leave room for retries
     timeout-minutes: 330
     steps:
+      - uses: actions/checkout@v4
+
       - uses: ./.github/actions/setup-project
 
       - uses: ./.github/actions/write-crawl-config
@@ -30,6 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
+      - uses: actions/checkout@v4
+
       - uses: ./.github/actions/setup-project
 
       - uses: ./.github/actions/write-crawl-config
@@ -48,6 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
+      - uses: actions/checkout@v4
+
       - uses: ./.github/actions/setup-project
 
       - name: import mangabaka dump
@@ -65,6 +71,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
+      - uses: actions/checkout@v4
+
       - uses: ./.github/actions/setup-project
 
       - name: collect jsonl artifacts
