@@ -1,5 +1,5 @@
 import { mkdir, rename, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { archiveOutput } from "@crawl/libs/archive";
 import { appendEntries } from "@crawl/libs/jsonl";
 import { ensureDump } from "@crawl/providers/mangabaka/dump";
@@ -55,6 +55,8 @@ async function main(argv: string[]): Promise<number> {
   const dumpDir = join(config.dataDir, "dumps", "mangabaka");
 
   await mkdir(dumpDir, { recursive: true });
+
+  await mkdir(dirname(outPath), { recursive: true });
 
   const dump = await ensureDump(dumpDir);
 
