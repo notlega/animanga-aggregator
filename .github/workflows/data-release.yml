@@ -107,7 +107,7 @@ jobs:
         run: |
           gh release create "data-$(date +%Y-%m-%d)" \
             --title "data $(date +%Y-%m-%d)" \
-            --notes "weekly snapshot: anilist manga + anime, mangabaka manga, unified and pruned." \
+            --notes "weekly snapshot, coverage: anilist (manga + anime) and mangabaka (manga) only. no mal, anidb or other providers yet. unified and pruned." \
             data/raw/anilist-manga.jsonl \
             data/raw/anilist-anime.jsonl \
             data/raw/mangabaka-manga.jsonl \
