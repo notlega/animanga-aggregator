@@ -24,12 +24,15 @@ jobs:
       - name: crawl anilist manga
         run: pnpm crawl anilist --type manga
 
+      - name: pack the manga jsonl
+        run: tar --zstd -cf data/raw/anilist-manga.tar.zst -C data/raw anilist-manga.jsonl
+
       - name: upload manga jsonl
         uses: actions/upload-artifact@v4
         with:
           name: anilist-manga
-          path: data/raw/anilist-manga.jsonl
-          retention-days: 1
+          path: data/raw/anilist-manga.tar.zst
+          retention-days: 3
 
   crawl-anilist-anime:
     runs-on: ubuntu-latest
@@ -44,12 +47,15 @@ jobs:
       - name: crawl anilist anime
         run: pnpm crawl anilist --type anime
 
+      - name: pack the anime jsonl
+        run: tar --zstd -cf data/raw/anilist-anime.tar.zst -C data/raw anilist-anime.jsonl
+
       - name: upload anime jsonl
         uses: actions/upload-artifact@v4
         with:
           name: anilist-anime
-          path: data/raw/anilist-anime.jsonl
-          retention-days: 1
+          path: data/raw/anilist-anime.tar.zst
+          retention-days: 3
 
   import-mangabaka:
     runs-on: ubuntu-latest
@@ -64,14 +70,17 @@ jobs:
       - name: import mangabaka dump
         run: pnpm import:mangabaka
 
+      - name: pack the mangabaka jsonl
+        run: tar --zstd -cf data/raw/mangabaka-manga.tar.zst -C data/raw mangabaka-manga.jsonl
+
       - name: upload mangabaka jsonl
         uses: actions/upload-artifact@v4
         with:
           name: mangabaka-manga
-          path: data/raw/mangabaka-manga.jsonl
-          retention-days: 1
+          path: data/raw/mangabaka-manga.tar.zst
+          retention-days: 3
 
-  release:
+  stage:
     needs: [crawl-anilist-manga, crawl-anilist-anime, import-mangabaka]
     runs-on: ubuntu-latest
     timeout-minutes: 330
@@ -89,6 +98,10 @@ jobs:
           path: data/raw
           merge-multiple: true
 
+      - name: extract the jsonls
+        run: |
+          for f in data/raw/*.tar.zst; do tar --zstd -xf "$f" -C data/raw; done
+
       - name: build database
         run: pnpm build:db
 
@@ -98,35 +111,12 @@ jobs:
       - name: vacuum database
         run: sqlite3 data/animanga.db "vacuum;"
 
-      - name: compress database
-        run: gzip -9 -k data/animanga.db
+      - name: pack the unenriched db
+        run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
 
-      - name: create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "data-$(date +%Y-%m-%d)" \
-            --title "data $(date +%Y-%m-%d)" \
-            --notes "weekly snapshot, coverage: anilist (manga + anime) and mangabaka (manga) only. no mal, anidb or other providers yet. unified and pruned." \
-            data/raw/anilist-manga.jsonl \
-            data/raw/anilist-anime.jsonl \
-            data/raw/mangabaka-manga.jsonl \
-            data/animanga.db.gz
-
-  clear-artifacts:
-    needs: release
-    if: success()
-    runs-on: ubuntu-latest
-    timeout-minutes: 330
-    steps:
-      - name: clear artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          for name in anilist-manga anilist-anime mangabaka-manga; do
-            ids=$(gh api "repos/$REPO/actions/artifacts?name=$name" --jq '.artifacts[].id')
-            for id in $ids; do
-              gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
-            done
-          done
+      - name: upload the unenriched db
+        uses: actions/upload-artifact@v4
+        with:
+          name: unenriched-animanga-db
+          path: data/animanga-db.tar.zst
+          retention-days: 3

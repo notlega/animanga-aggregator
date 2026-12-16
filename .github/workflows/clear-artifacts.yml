@@ -1,0 +1,36 @@
+name: clear artifacts
+
+on:
+  schedule:
+    # mondays 00:00 utc, before the 04:00 stage
+    - cron: "0 0 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: clear artifacts when the stage is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          stage_at=$(gh run list --workflow data-release.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')
+          released_at=$(gh api "repos/$REPO/releases" --jq '.[0].created_at // empty')
+
+          if [ -z "$stage_at" ] || [ -z "$released_at" ]; then
+            echo "nothing released yet, keeping artifacts" && exit 0
+          fi
+
+          if [ "$released_at" ">" "$stage_at" ]; then
+            for id in $(gh api "repos/$REPO/actions/artifacts" --jq '.artifacts[] | select(.name != "mal-enrichment") | .id'); do
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            done
+          else
+            echo "stage not released yet, keeping artifacts"
+          fi
