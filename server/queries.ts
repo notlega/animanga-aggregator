@@ -150,6 +150,14 @@ export interface MediaDetail {
   tags: { raw: string; rank: number | null }[];
   people: { person: string; role: string }[];
   refs: { provider: string; external_id: string }[];
+  mal_stats: {
+    score: number | null;
+    scored_by: number | null;
+    rank: number | null;
+    popularity: number | null;
+    members: number | null;
+    title_japanese: string | null;
+  } | null;
 }
 
 /**
@@ -453,7 +461,7 @@ export async function mediaDetail(
     return null;
   }
 
-  const [genres, tags, people, refs] = await Promise.all([
+  const [genres, tags, people, refs, malStats] = await Promise.all([
     db
       .selectFrom("media_genres")
       .select(["raw"])
@@ -476,6 +484,29 @@ export async function mediaDetail(
       .select(["provider", "external_id"])
       .where("internal_id", "=", internalId)
       .execute(),
+    db
+      .selectFrom("media_mal_stats")
+      .select([
+        "media_mal_stats.score",
+        "media_mal_stats.scored_by",
+        "media_mal_stats.rank",
+        "media_mal_stats.popularity",
+        "media_mal_stats.members",
+        "media_mal_stats.title_japanese",
+      ])
+      .where("media_mal_stats.error", "is", null)
+      .where(
+        "media_mal_stats.mal_id",
+        "in",
+        db
+          .selectFrom("media_ids")
+          .select("external_id")
+          .where("internal_id", "=", internalId)
+          .where("provider", "=", "mal"),
+      )
+      .orderBy("media_mal_stats.score", "desc")
+      .limit(1)
+      .executeTakeFirst(),
   ]);
 
   const { score_raw, ...mediaRow } = media;
@@ -491,6 +522,7 @@ export async function mediaDetail(
     tags,
     people,
     refs,
+    mal_stats: malStats ?? null,
   };
 }
 

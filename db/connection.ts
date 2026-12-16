@@ -175,6 +175,23 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .column("person")
     .execute();
 
+  // mal stats are keyed by mal id, not by work: a claim on a work row can
+  // appear and disappear across rebuilds, the sidecar stays the truth
+  let malStats = db.schema.createTable("media_mal_stats").ifNotExists();
+
+  malStats = malStats
+    .addColumn("mal_id", "text", (col) => col.primaryKey())
+    .addColumn("score", "real")
+    .addColumn("scored_by", "integer")
+    .addColumn("rank", "integer")
+    .addColumn("popularity", "integer")
+    .addColumn("members", "integer")
+    .addColumn("title_japanese", "text")
+    .addColumn("source", "text", (col) => col.notNull())
+    .addColumn("error", "text");
+
+  await malStats.execute();
+
   let library = db.schema.createTable("library").ifNotExists();
 
   library = library

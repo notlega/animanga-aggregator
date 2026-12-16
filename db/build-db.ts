@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { hasCheckpoint } from "@crawl/libs/checkpoint";
 import { readLines } from "@crawl/libs/jsonl";
+import type { EnrichmentRecord } from "@crawl/providers/mal-enrich/types";
 import { CliError, fail } from "@libs/cli";
 import { loadConfig } from "@libs/config";
 import { loadTaxonomy } from "@libs/taxonomy";
@@ -51,6 +52,111 @@ export async function deriveScoreRanks(db: Kysely<Db>): Promise<void> {
     )
     where score is not null
   `.execute(db);
+}
+
+/** one sidecar line shaped for the mal_stats upsert */
+type MalStatsRow = {
+  mal_id: string;
+  score: number | null;
+  scored_by: number | null;
+  rank: number | null;
+  popularity: number | null;
+  members: number | null;
+  title_japanese: string | null;
+  source: string;
+  error: string | null;
+};
+
+/**
+ * ingests the mal enrichment sidecar
+ *
+ * upserts by mal id, last line wins, so reruns and resume duplicates stay
+ * idempotent. the table survives rebuilds, media.score and score_rank are
+ * never touched by these rows
+ *
+ * @param db - open database handle
+ * @param path - the sidecar jsonl path
+ * @returns the number of rows ingested
+ */
+export async function ingestMalStats(
+  db: Kysely<Db>,
+  path: string,
+): Promise<number> {
+  if (!existsSync(path)) {
+    console.info("mal enrichment: no sidecar in data/raw");
+
+    return 0;
+  }
+
+  let count = 0;
+  let rows: MalStatsRow[] = [];
+
+  for await (const [index, line] of indexedLines(path)) {
+    if (line.trim().length === 0) {
+      continue;
+    }
+
+    let record: EnrichmentRecord;
+
+    try {
+      record = JSON.parse(line) as EnrichmentRecord;
+    } catch (error) {
+      throw new Error(
+        `${path} line ${index + 1}: ${error instanceof Error ? error.message : "unparseable json"}`,
+      );
+    }
+
+    rows.push({
+      mal_id: String(record.malId),
+      score: record.score,
+      scored_by: record.scoredBy,
+      rank: record.rank,
+      popularity: record.popularity,
+      members: record.members,
+      title_japanese: record.titleJapanese,
+      source: record.source,
+      error: record.error,
+    });
+
+    if (rows.length === CHUNK) {
+      await upsertMalStats(db, rows);
+
+      count += rows.length;
+      rows = [];
+    }
+  }
+
+  if (rows.length > 0) {
+    await upsertMalStats(db, rows);
+
+    count += rows.length;
+  }
+
+  console.info(`mal enrichment: ${count} rows`);
+
+  return count;
+}
+
+async function upsertMalStats(
+  db: Kysely<Db>,
+  rows: MalStatsRow[],
+): Promise<void> {
+  await db
+    .insertInto("media_mal_stats")
+    .values(rows)
+    .onConflict((oc) =>
+      oc.column("mal_id").doUpdateSet((eb) => ({
+        score: eb.ref("excluded.score"),
+        scored_by: eb.ref("excluded.scored_by"),
+        rank: eb.ref("excluded.rank"),
+        popularity: eb.ref("excluded.popularity"),
+        members: eb.ref("excluded.members"),
+        title_japanese: eb.ref("excluded.title_japanese"),
+        source: eb.ref("excluded.source"),
+        error: eb.ref("excluded.error"),
+      })),
+    )
+    .execute();
 }
 
 /**
@@ -197,6 +303,8 @@ async function main(): Promise<number> {
 
     return 1;
   }
+
+  await ingestMalStats(db, join(config.dataDir, "raw", "mal-enrichment.jsonl"));
 
   await deriveScoreRanks(db);
 

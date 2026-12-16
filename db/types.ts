@@ -208,12 +208,42 @@ export interface MetaTable {
   value: string;
 }
 
+export interface MalStatsTable {
+  /** mal id the stats belong to */
+  mal_id: string;
+
+  /** provider mean on the mal 0-10 scale, null on permanent failure */
+  score: number | null;
+
+  /** user count behind the score */
+  scored_by: number | null;
+
+  /** mal rank by score */
+  rank: number | null;
+
+  /** mal popularity rank */
+  popularity: number | null;
+
+  /** member count */
+  members: number | null;
+
+  /** native title */
+  title_japanese: string | null;
+
+  /** lane that produced the row */
+  source: string;
+
+  /** permanent-failure marker, "not_found" where the mal id is dead */
+  error: string | null;
+}
+
 export interface Database {
   media: MediaTable;
   media_ids: MediaIdsTable;
   media_genres: MediaGenresTable;
   media_tags: MediaTagsTable;
   media_people: MediaPeopleTable;
+  media_mal_stats: MalStatsTable;
   library: LibraryTable;
   library_sources: LibrarySourcesTable;
   review_queue: ReviewQueueTable;
