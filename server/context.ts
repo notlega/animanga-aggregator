@@ -1,6 +1,7 @@
 import { openDb } from "@db/connection";
 import type { Database } from "@db/types";
 import { loadConfig } from "@libs/config";
+import { MEDIA_TYPES } from "@libs/consts";
 import { loadTaxonomy } from "@libs/taxonomy";
 import type { RecResult } from "@recs/engine";
 import type { Weights } from "@recs/score";
@@ -11,6 +12,9 @@ export interface ServerContext {
   db: Kysely<Database>;
   search: SearchIndex;
   weights: Weights;
+
+  /** media types switched on in config.json, drives catalog scoping */
+  enabledTypes: ReadonlySet<string>;
 
   /** canonical ids of adult-flagged taxonomy entries */
   adultIds: ReadonlySet<string>;
@@ -91,6 +95,7 @@ async function boot(): Promise<ServerContext> {
     db,
     search,
     weights: config.weights,
+    enabledTypes: new Set(MEDIA_TYPES.filter((type) => config[type])),
     adultIds: new Set(
       taxonomy.entries.filter((entry) => entry.adult).map((entry) => entry.id),
     ),

@@ -147,6 +147,7 @@ export function FiltersPanel({
   genreOptions,
   formatType,
   hiddenKeys = [],
+  enabledTypes,
   onChange,
   onSort,
   onReset,
@@ -155,6 +156,8 @@ export function FiltersPanel({
   sort: string | undefined;
   sorts: FacetOption[];
   genreOptions: string[] | undefined;
+  /** media types the site scope allows, all types when omitted */
+  enabledTypes?: string[];
   /** the type whose format list applies, defaults to the type facet */
   formatType?: "anime" | "manga";
   /** facet keys the surface renders elsewhere or cannot use */
@@ -194,6 +197,15 @@ export function FiltersPanel({
     (formatType ?? filters.type) === "manga" ? MANGA_FORMATS : ANIME_FORMATS;
   const visibleSelects = FACET_SELECTS.filter(
     (facet) => !hiddenKeys.includes(facet.key),
+  ).map((facet) =>
+    facet.key === "type" && enabledTypes !== undefined
+      ? {
+          ...facet,
+          options: facet.options.filter((option) =>
+            enabledTypes.includes(option.value),
+          ),
+        }
+      : facet,
   );
 
   return (

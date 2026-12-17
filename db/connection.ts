@@ -51,6 +51,20 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .unique()
     .execute();
 
+  await db.schema
+    .createIndex("idx_media_type_popularity")
+    .ifNotExists()
+    .on("media")
+    .columns(["type", "popularity"])
+    .execute();
+
+  await db.schema
+    .createIndex("idx_media_type_score")
+    .ifNotExists()
+    .on("media")
+    .columns(["type", "score"])
+    .execute();
+
   let ids = db.schema.createTable("media_ids").ifNotExists();
 
   ids = ids

@@ -10,6 +10,7 @@ import {
   CATALOG_SORTS,
   type CatalogSort,
   type LibrarySort,
+  MEDIA_TYPES,
   PAGE_SIZE,
 } from "@libs/consts";
 import type { Kysely, SelectQueryBuilder } from "kysely";
@@ -214,11 +215,13 @@ function parseScoreMeta(raw: string | null): {
  *
  * @param qb - the media select being built
  * @param filters - the facet values to constrain by
+ * @param enabledTypes - the media types the site scope allows
  * @returns the constrained select
  */
 function withCatalogFilters<T extends Record<string, unknown>>(
   qb: SelectQueryBuilder<Database, "media", T>,
   filters: CatalogFilters,
+  enabledTypes: readonly string[],
 ): SelectQueryBuilder<Database, "media", T> {
   const { type, format, status, country, genre, yearFrom, yearTo, minScore } =
     filters;
@@ -230,6 +233,8 @@ function withCatalogFilters<T extends Record<string, unknown>>(
   if (!nsfw) {
     filtered = filtered.where("is_adult", "=", 0);
   }
+
+  filtered = filtered.where("type", "in", [...enabledTypes]);
 
   if (type !== undefined) {
     filtered = filtered.where("type", "=", type);
@@ -317,6 +322,7 @@ export async function browsePage(
   page: number,
   filters: CatalogFilters | null = null,
   sort: BrowseSort = "popularity",
+  enabledTypes: readonly string[] = MEDIA_TYPES,
 ): Promise<BrowseResult> {
   const offset = (page - 1) * PAGE_SIZE;
 
@@ -338,13 +344,14 @@ export async function browsePage(
             "is_adult",
           ]),
         filters ?? {},
+        enabledTypes,
       ),
       sort,
     )
       .offset(offset)
       .limit(PAGE_SIZE)
       .execute(),
-    withCatalogFilters(db.selectFrom("media"), filters ?? {})
+    withCatalogFilters(db.selectFrom("media"), filters ?? {}, enabledTypes)
       .select((eb) => eb.fn.countAll<number>().as("total"))
       .executeTakeFirstOrThrow(),
   ]);
@@ -372,6 +379,7 @@ export async function searchCatalog(
   ids: number[],
   filters: CatalogFilters | null = null,
   sort: CatalogSort = "relevance",
+  enabledTypes: readonly string[] = MEDIA_TYPES,
 ): Promise<
   {
     internal_id: number;
@@ -403,6 +411,7 @@ export async function searchCatalog(
         "is_adult",
       ]),
     filters ?? {},
+    enabledTypes,
   ).where("internal_id", "in", ids);
 
   if (sort === "relevance") {

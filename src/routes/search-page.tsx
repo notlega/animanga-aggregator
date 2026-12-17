@@ -38,6 +38,10 @@ export default function SearchPage() {
     placeholderData: keepPreviousData,
   });
 
+  const scopeQuery = useQuery(
+    queryUtils.scope.queryOptions({ input: undefined }),
+  );
+
   const facetsQuery = useQuery(
     queryUtils.facets.queryOptions({ input: undefined }),
   );
@@ -79,6 +83,7 @@ export default function SearchPage() {
         sort={params.sort}
         sorts={SEARCH_SORTS}
         genreOptions={facetsQuery.data?.map((row) => row.canonical_id)}
+        enabledTypes={scopeQuery.data?.types}
         onChange={setParam}
         onSort={(value) => setParam("sort", value)}
         onReset={() => navigate({ search: {} })}

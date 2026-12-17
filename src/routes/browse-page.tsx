@@ -20,6 +20,10 @@ export default function BrowsePage() {
     }),
   );
 
+  const scopeQuery = useQuery(
+    queryUtils.scope.queryOptions({ input: undefined }),
+  );
+
   const facetsQuery = useQuery(
     queryUtils.facets.queryOptions({ input: undefined }),
   );
@@ -53,6 +57,7 @@ export default function BrowsePage() {
         sort={params.sort}
         sorts={BROWSE_SORT_OPTIONS}
         genreOptions={facetsQuery.data?.map((row) => row.canonical_id)}
+        enabledTypes={scopeQuery.data?.types}
         onChange={setParam}
         onSort={(value) => setParam("sort", value)}
         onReset={() => navigate({ search: { page: 1 } })}

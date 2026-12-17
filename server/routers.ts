@@ -42,6 +42,7 @@ const searchQuery = base
       ids,
       input.filters ?? null,
       input.sort,
+      [...context.enabledTypes],
     );
 
     const offset = (input.page - 1) * PAGE_SIZE;
@@ -68,13 +69,16 @@ const browse = base
       input.page,
       input.filters ?? null,
       input.sort,
+      [...context.enabledTypes],
     );
   });
 
 const facets = base.input(z.object({}).optional()).handler(({ context }) => {
   return context.db
     .selectFrom("media_genres")
+    .innerJoin("media", "media.internal_id", "media_genres.internal_id")
     .select(sql<string>`distinct canonical_id`.as("canonical_id"))
+    .where("media.type", "in", [...context.enabledTypes])
     .$if(context.adultIds.size > 0, (qb) =>
       qb.where("canonical_id", "not in", [...context.adultIds]),
     )
@@ -121,12 +125,14 @@ const media = base
     const cached = getRecs(context.recsCache, recsKey);
     const recs =
       cached ??
-      (await similar(context.db, input.internalId, {
-        weights: context.weights,
-        limit: 20,
-        nsfw: input.nsfw,
-        filters: input.filters,
-      }));
+      (context.enabledTypes.has(detail.media.type)
+        ? await similar(context.db, input.internalId, {
+            weights: context.weights,
+            limit: 20,
+            nsfw: input.nsfw,
+            filters: input.filters,
+          })
+        : []);
 
     if (cached === undefined) {
       setRecs(context.recsCache, recsKey, recs);
@@ -192,11 +198,16 @@ const resolveQueue = base
     return { ok: true };
   });
 
+const scope = base.input(z.object({}).optional()).handler(({ context }) => {
+  return { types: [...context.enabledTypes] };
+});
+
 export const appRouter = {
   search: searchQuery,
   browse,
   facets,
   media,
+  scope,
   library: {
     list: listLibrary,
     queue: listReviewQueue,
