@@ -255,6 +255,76 @@ const POOL_BATCH = 500;
 /** pool temp table sequence for the forYou ranking */
 let poolSeq = 0;
 
+/** the forYou payload, rows plus the member count behind them */
+export interface ForYouPayload {
+  /** ranked recs, best first */
+  rows: RecResult[];
+
+  /** library rows that carried weight, 0 means no usable taste */
+  members: number;
+}
+
+/** payload cache keyed by type, weights and library fingerprint */
+const payloadCache = new Map<string, ForYouPayload>();
+
+/**
+ * serves the forYou payload for one type, cached until the library
+ * fingerprint or the weights change
+ *
+ * @param db - open catalog database
+ * @param type - anime or manga
+ * @param weights - weights from config
+ * @param fingerprint - the library fingerprint from libraryFingerprint
+ * @returns the payload
+ */
+export async function forYou(
+  db: Kysely<Database>,
+  type: string,
+  weights: Weights,
+  fingerprint: string,
+): Promise<ForYouPayload> {
+  const key = JSON.stringify([type, weights, fingerprint]);
+  const cached = payloadCache.get(key);
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const taste = await loadTasteVector(db, type);
+
+  if (taste === null) {
+    // no dense vector: either the library has nothing weighted for this type
+    // or no member carries an embedding, the count tells the two apart so the
+    // ui can say the right thing
+    const countRow = await db
+      .selectFrom("library")
+      .innerJoin("media", "media.internal_id", "library.internal_id")
+      .select((eb) => eb.fn.countAll<number>().as("count"))
+      .where("media.type", "=", type)
+      .where("library.status", "!=", "dropped")
+      .executeTakeFirstOrThrow();
+
+    const payload: ForYouPayload = {
+      rows: [],
+      members: countRow.count,
+    };
+
+    payloadCache.set(key, payload);
+
+    return payload;
+  }
+
+  const rows = await rankForYou(db, taste, { weights, limit: 50 });
+  const payload: ForYouPayload = {
+    rows,
+    members: taste.members,
+  };
+
+  payloadCache.set(key, payload);
+
+  return payload;
+}
+
 export interface ForYouOptions {
   /** weights from config */
   weights: Weights;

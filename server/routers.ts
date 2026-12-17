@@ -3,6 +3,7 @@ import { applyLibraryEdit, resolveReviewEntry } from "@library/edit";
 import { LIBRARY_SORTS, PAGE_SIZE } from "@libs/consts";
 import { os } from "@orpc/server";
 import { similar } from "@recs/engine";
+import { forYou as forYouQuery, libraryFingerprint } from "@recs/foryou";
 import { getRecs, type ServerContext, setRecs } from "@server/context";
 import {
   BrowseSortSchema,
@@ -204,11 +205,44 @@ const scope = base.input(z.object({}).optional()).handler(({ context }) => {
   return { types: [...context.enabledTypes] };
 });
 
+const forYou = base
+  .input(
+    z.object({
+      type: z.enum(["anime", "manga"]),
+    }),
+  )
+  .handler(async ({ input, context }) => {
+    if (!context.enabledTypes.has(input.type)) {
+      return {
+        rows: [],
+        members: 0,
+        needsEmbeddings: false,
+        weights: context.weights,
+      };
+    }
+
+    const fingerprint = await libraryFingerprint(context.db);
+    const payload = await forYouQuery(
+      context.db,
+      input.type,
+      context.weights,
+      fingerprint,
+    );
+
+    return {
+      rows: payload.rows,
+      members: payload.members,
+      needsEmbeddings: payload.members > 0 && payload.rows.length === 0,
+      weights: context.weights,
+    };
+  });
+
 export const appRouter = {
   search: searchQuery,
   browse,
   facets,
   media,
+  foryou: forYou,
   scope,
   library: {
     list: listLibrary,

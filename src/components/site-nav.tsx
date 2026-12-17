@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 const NAV_ITEMS: { label: string; to: string }[] = [
   { label: "search", to: "/" },
   { label: "browse", to: "/browse" },
+  { label: "for you", to: "/for-you" },
   { label: "library", to: "/library" },
 ];
 

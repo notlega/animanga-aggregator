@@ -25,6 +25,7 @@ const TITLE_PATTERNS: [RegExp, string][] = [
   [/^\/media\/.+$/, "media"],
   [/^\/library\/conflicts$/, "conflicts"],
   [/^\/library$/, "library"],
+  [/^\/for-you$/, "for you"],
   [/^\/browse$/, "browse"],
   [/^\/$/, "search"],
 ];
@@ -113,6 +114,12 @@ const browseRoute = createRoute({
   component: lazyRouteComponent(() => import("@routes/browse-page")),
 });
 
+const forYouRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/for-you",
+  component: lazyRouteComponent(() => import("@routes/for-you-page")),
+});
+
 const mediaRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/media/$id",
@@ -175,6 +182,7 @@ const libraryConflictsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   browseRoute,
+  forYouRoute,
   mediaRoute,
   libraryRoute.addChildren([libraryIndexRoute, libraryConflictsRoute]),
 ]);
