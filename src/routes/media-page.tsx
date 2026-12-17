@@ -10,7 +10,7 @@ import {
   synopsisSegments,
 } from "@lib/format";
 import { queryUtils } from "@lib/orpc";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Link,
   useNavigate,
@@ -30,6 +30,7 @@ export default function MediaPage() {
   const { data } = useQuery(
     queryUtils.media.queryOptions({
       input: { internalId, nsfw, filters: recsFilters(search) },
+      placeholderData: keepPreviousData,
     }),
   );
 
@@ -216,9 +217,15 @@ export default function MediaPage() {
           formatType={media.type === "manga" ? "manga" : "anime"}
           hiddenKeys={["type"]}
           onChange={(key, value) =>
-            navigate({ search: (previous) => ({ ...previous, [key]: value }) })
+            navigate({
+              search: (previous) => ({ ...previous, [key]: value }),
+              replace: true,
+              resetScroll: false,
+            })
           }
-          onReset={() => navigate({ search: {} })}
+          onReset={() =>
+            navigate({ search: {}, replace: true, resetScroll: false })
+          }
         />
         <div className="grid gap-3 md:grid-cols-2">
           {similar.length === 0 && (

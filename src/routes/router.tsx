@@ -117,8 +117,12 @@ const mediaRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/media/$id",
   validateSearch: catalogSearchSchema,
-  beforeLoad: ({ params, search }) =>
-    queryClient.ensureQueryData(
+  beforeLoad: ({ params, search, cause }) => {
+    if (cause === "stay") {
+      return;
+    }
+
+    return queryClient.ensureQueryData(
       queryUtils.media.queryOptions({
         input: {
           internalId: Number(params.id),
@@ -126,7 +130,8 @@ const mediaRoute = createRoute({
           filters: recsFilters(search),
         },
       }),
-    ),
+    );
+  },
   pendingComponent: DetailSkeleton,
   component: lazyRouteComponent(() => import("@routes/media-page")),
 });
