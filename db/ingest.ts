@@ -12,10 +12,8 @@ export interface IngestStats {
   unmappedTags: Map<string, number>;
 }
 
-export interface IngestContext {
-  /** database handle */
-  db: Kysely<Database>;
-
+/** taxonomy and stats, everything planning needs without a db handle */
+export interface PlanContext {
   /** loaded taxonomy for label mapping */
   taxonomy: Taxonomy;
 
@@ -23,43 +21,54 @@ export interface IngestContext {
   stats: IngestStats;
 }
 
+export interface IngestContext extends PlanContext {
+  /** database handle */
+  db: Kysely<Database>;
+}
+
+/** feature rows per bulk insert statement, inside the bound-variable cap */
+const WRITE_CHUNK = 4000;
+
+/** one entry's planned writes, internal ids unresolved until the media upsert */
+export interface PlannedEntry {
+  /** media row to upsert on (provider, external_id) */
+  mediaRow: Insertable<MediaTable>;
+
+  /** self claim plus every refs claim as provider and external id pairs */
+  claimPairs: [string, string][];
+
+  /** mapped genre rows */
+  genreRows: { canonical_id: string; provider: string; raw: string }[];
+
+  /** tag rows, canonical_id null where the taxonomy has no match */
+  tagRows: {
+    canonical_id: string | null;
+    provider: string;
+    raw: string;
+    rank: number | null;
+  }[];
+
+  /** staff and studio rows */
+  peopleRows: { person: string; role: string }[];
+}
+
 /**
  * upserts the media row and returns its row id
  *
+ * exported for the batched builder, which upserts per entry to resolve ids
+ * then writes the chunk's feature rows in bulk
+ *
  * @param db - the transaction or connection to write on
- * @param entry - the normalised entry to persist
+ * @param mediaRow - the row from a planned entry
  * @returns the internal row id
  */
-async function upsertMedia(
+export async function upsertMedia(
   db: Kysely<Database>,
-  entry: NormalisedEntry,
-  isAdult: boolean,
+  mediaRow: Insertable<MediaTable>,
 ): Promise<number> {
-  const row: Insertable<MediaTable> = {
-    type: entry.type,
-    provider: entry.provider,
-    external_id: entry.externalId,
-    title_romaji: entry.titles.romaji === "" ? null : entry.titles.romaji,
-    title_english: entry.titles.english,
-    title_native: entry.titles.native,
-    synopsis: entry.synopsis,
-    format: entry.format,
-    status: entry.status,
-    season_year: entry.seasonYear,
-    start_year: entry.startYear,
-    country_of_origin: entry.country,
-    cover_url: entry.coverUrl,
-    score: entry.score,
-    score_raw: entry.scoreRaw === null ? null : JSON.stringify(entry.scoreRaw),
-    popularity: entry.popularity,
-    popularity_rank: entry.popularityRank,
-    is_adult: isAdult ? 1 : 0,
-    updated_at: new Date().toISOString(),
-  };
-
   const inserted = await db
     .insertInto("media")
-    .values(row)
+    .values(mediaRow)
     .onConflict((oc) =>
       oc.columns(["provider", "external_id"]).doUpdateSet({
         type: (eb) => eb.ref("excluded.type"),
@@ -88,19 +97,165 @@ async function upsertMedia(
 }
 
 /**
+ * plans one entry's writes without touching the database
+ *
+ * taxonomy mapping, adult derivation and unmapped-tag counting all happen
+ * here so a batched builder can plan a whole chunk first and issue four
+ * bulk inserts per chunk instead of five statements per entry
+ *
+ * @param entry - a normalised entry from any provider
+ * @param ctx - taxonomy and running stats, no db handle needed
+ * @returns the planned rows, internal ids unresolved
+ */
+export function planEntry(
+  entry: NormalisedEntry,
+  ctx: PlanContext,
+): PlannedEntry {
+  const genreMatches = entry.genres.map((genre) => ({
+    label: genre,
+    match: ctx.taxonomy.match(entry.provider, genre),
+  }));
+
+  const tagMatches = entry.tags.map((tag) => ({
+    name: tag.name,
+    rank: tag.rank,
+    match: ctx.taxonomy.match(entry.provider, tag.name),
+  }));
+
+  const taxonomyAdult =
+    genreMatches.some((genre) => genre.match?.adult === true) ||
+    tagMatches.some((tag) => tag.match?.adult === true);
+
+  const isAdult =
+    entry.isAdult === true || (entry.isAdult === undefined && taxonomyAdult);
+
+  for (const { name, match } of tagMatches) {
+    if (match === null) {
+      ctx.stats.unmappedTags.set(
+        name,
+        (ctx.stats.unmappedTags.get(name) ?? 0) + 1,
+      );
+    }
+  }
+
+  return {
+    mediaRow: {
+      type: entry.type,
+      provider: entry.provider,
+      external_id: entry.externalId,
+      title_romaji: entry.titles.romaji === "" ? null : entry.titles.romaji,
+      title_english: entry.titles.english,
+      title_native: entry.titles.native,
+      synopsis: entry.synopsis,
+      format: entry.format,
+      status: entry.status,
+      season_year: entry.seasonYear,
+      start_year: entry.startYear,
+      country_of_origin: entry.country,
+      cover_url: entry.coverUrl,
+      score: entry.score,
+      score_raw:
+        entry.scoreRaw === null ? null : JSON.stringify(entry.scoreRaw),
+      popularity: entry.popularity,
+      popularity_rank: entry.popularityRank,
+      is_adult: isAdult ? 1 : 0,
+      updated_at: new Date().toISOString(),
+    },
+    claimPairs: [
+      [entry.provider, entry.externalId],
+      ...Object.entries(entry.refs),
+    ],
+    genreRows: genreMatches.flatMap((genre) =>
+      genre.match === null
+        ? []
+        : [
+            {
+              canonical_id: genre.match.id,
+              provider: entry.provider,
+              raw: genre.label,
+            },
+          ],
+    ),
+    tagRows: tagMatches.map((tag) => ({
+      canonical_id: tag.match?.id ?? null,
+      provider: entry.provider,
+      raw: tag.name,
+      rank: tag.rank,
+    })),
+    peopleRows: [
+      ...entry.staff.map((person) => ({
+        person: person.name,
+        role: person.role,
+      })),
+      ...entry.studios.map((studio) => ({
+        person: studio,
+        role: "studio",
+      })),
+    ],
+  };
+}
+
+/**
+ * writes every planned feature row in bulk statements
+ *
+ * or-ignore keeps the rebuild-truncation insert-only contract: duplicate
+ * rows across the chunk drop exactly like the per-entry path. statements
+ * sub-chunk at WRITE_CHUNK rows so tag-heavy entries never cross the
+ * sqlite bound-variable cap
+ *
+ * @param db - the transaction or connection to write on
+ * @param planned - plans paired with the internal ids from their media upserts
+ */
+export async function writeFeatureRows(
+  db: Kysely<Database>,
+  planned: { plan: PlannedEntry; internalId: number }[],
+): Promise<void> {
+  const claims = planned.flatMap(({ plan, internalId }) =>
+    plan.claimPairs.map(([provider, externalId]) => ({
+      internal_id: internalId,
+      provider,
+      external_id: externalId,
+    })),
+  );
+
+  const genres = planned.flatMap(({ plan, internalId }) =>
+    plan.genreRows.map((row) => ({ ...row, internal_id: internalId })),
+  );
+
+  const tags = planned.flatMap(({ plan, internalId }) =>
+    plan.tagRows.map((row) => ({ ...row, internal_id: internalId })),
+  );
+
+  const people = planned.flatMap(({ plan, internalId }) =>
+    plan.peopleRows.map((row) => ({ ...row, internal_id: internalId })),
+  );
+
+  for (const [table, rows] of [
+    ["media_ids", claims],
+    ["media_genres", genres],
+    ["media_tags", tags],
+    ["media_people", people],
+  ] as const) {
+    for (let start = 0; start < rows.length; start += WRITE_CHUNK) {
+      await db
+        .insertInto(table)
+        .values(rows.slice(start, start + WRITE_CHUNK))
+        .onConflict((oc) => oc.doNothing())
+        .execute();
+    }
+  }
+}
+
+/**
  * ingests one normalised entry
  *
- * upserts the media row on (provider, external_id), links refs into media_ids
- * (the crosswalk), writes feature rows, maps genres and tags through the
- * taxonomy. unmapped tags are counted for the curation report
- *
- * the build truncates the feature tables before ingesting, so entries only
- * insert here and no per-entry deletes happen
+ * plans the entry, upserts the media row on (provider, external_id) and
+ * writes its claims and feature rows. build-db uses the batched path
+ * instead, planning a chunk and writing features in four bulk statements
  *
  * statements run inside a savepoint: standalone on an autocommit handle
  * sqlite treats release as commit, so the entry stays atomic; inside a
- * caller transaction like ingestChunk the savepoint joins it and costs no
- * extra fsync
+ * caller transaction the savepoint joins it and costs no extra fsync
  *
  * @param entry - a normalised entry from any provider
  * @param ctx - database handle, taxonomy and running stats
@@ -112,112 +267,10 @@ export async function ingestEntry(
   await sql`savepoint ingest_entry`.execute(ctx.db);
 
   try {
-    const genreMatches = entry.genres.map((genre) => ({
-      label: genre,
-      match: ctx.taxonomy.match(entry.provider, genre),
-    }));
+    const plan = planEntry(entry, ctx);
+    const internalId = await upsertMedia(ctx.db, plan.mediaRow);
 
-    const tagMatches = entry.tags.map((tag) => ({
-      name: tag.name,
-      rank: tag.rank,
-      match: ctx.taxonomy.match(entry.provider, tag.name),
-    }));
-
-    const taxonomyAdult =
-      genreMatches.some((genre) => genre.match?.adult === true) ||
-      tagMatches.some((tag) => tag.match?.adult === true);
-
-    const isAdult =
-      entry.isAdult === true || (entry.isAdult === undefined && taxonomyAdult);
-
-    const internalId = await upsertMedia(ctx.db, entry, isAdult);
-
-    const claimRows = [
-      {
-        internal_id: internalId,
-        provider: entry.provider,
-        external_id: entry.externalId,
-      },
-      ...Object.entries(entry.refs).map(([provider, externalId]) => ({
-        internal_id: internalId,
-        provider,
-        external_id: externalId,
-      })),
-    ];
-
-    await ctx.db
-      .insertInto("media_ids")
-      .values(claimRows)
-      .onConflict((oc) => oc.doNothing())
-      .execute();
-
-    const genreRows = genreMatches.flatMap((genre) =>
-      genre.match === null
-        ? []
-        : [
-            {
-              internal_id: internalId,
-              canonical_id: genre.match.id,
-              provider: entry.provider,
-              raw: genre.label,
-            },
-          ],
-    );
-
-    if (genreRows.length > 0) {
-      await ctx.db
-        .insertInto("media_genres")
-        .values(genreRows)
-        .onConflict((oc) => oc.doNothing())
-        .execute();
-    }
-
-    for (const { name, match } of tagMatches) {
-      if (match === null) {
-        ctx.stats.unmappedTags.set(
-          name,
-          (ctx.stats.unmappedTags.get(name) ?? 0) + 1,
-        );
-      }
-    }
-
-    const tagRows = tagMatches.map((tag) => ({
-      internal_id: internalId,
-      canonical_id: tag.match?.id ?? null,
-      provider: entry.provider,
-      raw: tag.name,
-      rank: tag.rank,
-    }));
-
-    if (tagRows.length > 0) {
-      await ctx.db
-        .insertInto("media_tags")
-        .values(tagRows)
-        .onConflict((oc) => oc.doNothing())
-        .execute();
-    }
-
-    const peopleRows = [
-      ...entry.staff.map((person) => ({
-        internal_id: internalId,
-        person: person.name,
-        role: person.role,
-      })),
-      ...entry.studios.map((studio) => ({
-        internal_id: internalId,
-        person: studio,
-        role: "studio",
-      })),
-    ];
-
-    if (peopleRows.length > 0) {
-      await ctx.db
-        .insertInto("media_people")
-        .values(peopleRows)
-        .onConflict((oc) => oc.doNothing())
-        .execute();
-    }
-
+    await writeFeatureRows(ctx.db, [{ plan, internalId }]);
     await sql`release savepoint ingest_entry`.execute(ctx.db);
   } catch (error) {
     await sql`rollback to savepoint ingest_entry`.execute(ctx.db);

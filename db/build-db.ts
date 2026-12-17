@@ -11,7 +11,14 @@ import { sql } from "kysely";
 
 import type { NormalisedEntry } from "../crawl/types";
 import { openDb } from "./connection";
-import { type IngestContext, type IngestStats, ingestEntry } from "./ingest";
+import {
+  type IngestContext,
+  type IngestStats,
+  type PlannedEntry,
+  planEntry,
+  upsertMedia,
+  writeFeatureRows,
+} from "./ingest";
 import type { Database as Db } from "./types";
 
 const helpMessage = `
@@ -175,10 +182,11 @@ async function* indexedLines(path: string): AsyncGenerator<[number, string]> {
 }
 
 /**
- * ingests one chunk of entries in a single transaction
+ * rebuilds one chunk of entries in a single transaction
  *
- * ingestEntry wraps its statements in a savepoint that joins this outer
- * transaction, so the chunk costs one commit and one fsync
+ * each entry's media upsert returns its internal id, then the whole chunk's
+ * claims and features land in four bulk statements, one commit and one
+ * fsync each
  *
  * @param chunk - the entries to ingest
  * @param ctx - the shared ingest context, its db handle replaced per chunk
@@ -188,10 +196,17 @@ async function ingestChunk(
   ctx: IngestContext,
 ): Promise<void> {
   await ctx.db.transaction().execute(async (trx) => {
+    const planned: { plan: PlannedEntry; internalId: number }[] = [];
+
     for (const entry of chunk) {
-      await ingestEntry(entry, { ...ctx, db: trx });
+      const plan = planEntry(entry, ctx);
+      const internalId = await upsertMedia(trx, plan.mediaRow);
+
+      planned.push({ plan, internalId });
       ctx.stats.entries += 1;
     }
+
+    await writeFeatureRows(trx, planned);
   });
 }
 

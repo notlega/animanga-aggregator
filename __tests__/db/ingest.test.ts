@@ -1,6 +1,12 @@
 import type { NormalisedEntry } from "@crawl/types";
 import { openDb } from "@db/connection";
-import { type IngestContext, type IngestStats, ingestEntry } from "@db/ingest";
+import {
+  type IngestContext,
+  type IngestStats,
+  ingestEntry,
+  planEntry,
+  writeFeatureRows,
+} from "@db/ingest";
 import type { Database } from "@db/types";
 import {
   buildTaxonomy,
@@ -258,5 +264,47 @@ describe("ingestEntry", () => {
 
     expect(library).toHaveLength(1);
     expect(library[0].score).toBe(8);
+  });
+
+  it("lands identical rows through the batched path", async () => {
+    await ingestEntry(entry(1, { mal: "42" }), ctx);
+
+    const plan = planEntry(entry(2, { mal: "43" }), ctx);
+
+    const inserted = await db
+      .insertInto("media")
+      .values(plan.mediaRow)
+      .returning("internal_id")
+      .executeTakeFirstOrThrow();
+
+    await writeFeatureRows(db, [{ plan, internalId: inserted.internal_id }]);
+
+    const ids = await db.selectFrom("media_ids").selectAll().execute();
+    const genres = await db
+      .selectFrom("media_genres")
+      .selectAll()
+      .where("internal_id", "=", inserted.internal_id)
+      .execute();
+    const tags = await db
+      .selectFrom("media_tags")
+      .selectAll()
+      .where("internal_id", "=", inserted.internal_id)
+      .execute();
+    const people = await db
+      .selectFrom("media_people")
+      .selectAll()
+      .where("internal_id", "=", inserted.internal_id)
+      .execute();
+
+    expect(
+      ids
+        .filter((i) => i.internal_id === inserted.internal_id)
+        .map((i) => i.external_id)
+        .sort(),
+    ).toEqual(["2", "43"]);
+    expect(genres).toHaveLength(1);
+    expect(genres[0].canonical_id).toBe("sci-fi");
+    expect(tags.find((t) => t.raw === "Mystery")?.canonical_id).toBeNull();
+    expect(people).toHaveLength(2);
   });
 });
