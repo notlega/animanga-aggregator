@@ -206,6 +206,16 @@ async function migrate(db: Kysely<Db>): Promise<void> {
 
   await malStats.execute();
 
+  // embeddings are keyed by work row so a rebuild orphans them by design,
+  // the ci embed slot re-embeds the full catalog each monday
+  let mediaEmbeddings = db.schema.createTable("media_embeddings").ifNotExists();
+
+  mediaEmbeddings = mediaEmbeddings
+    .addColumn("internal_id", "integer", (col) => col.primaryKey())
+    .addColumn("vector", "blob", (col) => col.notNull());
+
+  await mediaEmbeddings.execute();
+
   let library = db.schema.createTable("library").ifNotExists();
 
   library = library

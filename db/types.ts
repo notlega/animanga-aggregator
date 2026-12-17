@@ -237,6 +237,14 @@ export interface MalStatsTable {
   error: string | null;
 }
 
+export interface MediaEmbeddingsTable {
+  /** owning work row */
+  internal_id: Generated<number>;
+
+  /** int8 quantised unit vector, 4 byte little endian scale then 384 one byte dims */
+  vector: Buffer;
+}
+
 export interface Database {
   media: MediaTable;
   media_ids: MediaIdsTable;
@@ -244,6 +252,7 @@ export interface Database {
   media_tags: MediaTagsTable;
   media_people: MediaPeopleTable;
   media_mal_stats: MalStatsTable;
+  media_embeddings: MediaEmbeddingsTable;
   library: LibraryTable;
   library_sources: LibrarySourcesTable;
   review_queue: ReviewQueueTable;
