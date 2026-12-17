@@ -1,0 +1,57 @@
+name: embed
+
+on:
+  schedule:
+    # monday 08:00 utc, after the 04:00 stage and before the 16:00 enrich slot
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+# a second live run would race the artifact overwrite
+concurrency:
+  group: embed
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: download the staged database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$stage_run_id" ]; then
+            echo "no successful data-release run found" && exit 1
+          fi
+
+          gh run download "$stage_run_id" -n unenriched-animanga-db -D data
+          tar --zstd -xf data/animanga-db.tar.zst -C data
+
+      - name: embed the catalog
+        run: pnpm embed:db
+
+      - name: repack the database
+        run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
+
+      - name: upload the embedded database
+        uses: actions/upload-artifact@v4
+        with:
+          name: unenriched-animanga-db
+          path: data/animanga-db.tar.zst
+          retention-days: 14
+          overwrite: true

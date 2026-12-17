@@ -2,10 +2,11 @@ name: mal enrichment
 
 on:
   schedule:
-    # monday morning through tuesday midnight, after the 04:00 utc stage
-    - cron: "0 8 * * 1"
+    # monday 16:00 through tuesday 08:00 utc, the monday 08:00 slot belongs
+    # to the embed workflow now
     - cron: "0 16 * * 1"
     - cron: "0 0 * * 2"
+    - cron: "0 8 * * 2"
   workflow_dispatch: {}
 
 # two runs must never race the sidecar artifact, a second run queues instead
@@ -81,22 +82,10 @@ jobs:
           retention-days: 14
           overwrite: true
 
-      - name: download the crawl jsonls
-        if: ${{ success() && hashFiles('data/raw/.enrichment-complete') != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for name in anilist-manga anilist-anime mangabaka-manga; do
-            gh run download "$stage_run_id" -n "$name" -D data/raw
-          done
-
-          for f in data/raw/*.tar.zst; do tar --zstd -xf "$f" -C data/raw; done
-
-      - name: build the release database
+      - name: assemble the release database
         if: ${{ success() && hashFiles('data/raw/.enrichment-complete') != '' }}
         run: |
-          pnpm build:db
-          pnpm unify --apply --prune
+          pnpm ingest:sidecar
           sqlite3 data/animanga.db "vacuum;"
           zip -9 -j data/animanga.db.zip data/animanga.db
           zip -9 -j data/raw/anilist-manga.jsonl.zip data/raw/anilist-manga.jsonl

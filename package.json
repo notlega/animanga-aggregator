@@ -22,6 +22,7 @@
     "generate-config-schema": "tsx scripts/generate-config-schema.ts",
     "import:mal": "tsx scripts/import-mal.ts",
     "import:mangabaka": "tsx scripts/import-mangabaka.ts",
+    "ingest:sidecar": "tsx scripts/ingest-sidecar.ts",
     "rec": "tsx scripts/rec.ts",
     "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
     "unify": "tsx scripts/unify.ts",
