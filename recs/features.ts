@@ -79,33 +79,35 @@ export async function dropPool(
 }
 
 /**
- * loads feature blocks for every work in the pool in one pass per table
+ * loads feature blocks for the given works in one pass per table
  *
  * canonical taxonomy ids are the vocabulary, provider raw names never mix
  * studios live in media_people with role = "studio". every staff role counts:
  * jaccard in the scoring fns keeps author-heavy matches bounded
  *
  * @param db - open catalog database
- * @param pool - the pool temp table name
+ * @param ids - internal ids to load
  * @returns feature blocks keyed by internal id
  */
 export async function loadFeatureMaps(
   db: Kysely<Database>,
-  pool: string | number[],
+  ids: number[],
 ): Promise<Map<number, FeatureBlocks>> {
   const maps = new Map<number, FeatureBlocks>();
-  const inPool =
-    typeof pool === "string"
-      ? sql`(select id from ${sql.raw(pool)})`
-      : sql`(${sql.join(
-          pool.map((id) => sql`${id}`),
-          sql`, `,
-        )})`;
+
+  if (ids.length === 0) {
+    return maps;
+  }
+
+  const inList = sql`(${sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  )})`;
 
   const genres = await sql<{
     internal_id: number;
     canonical_id: string;
-  }>`select internal_id, canonical_id from media_genres where internal_id in ${inPool}`.execute(
+  }>`select internal_id, canonical_id from media_genres where internal_id in ${inList}`.execute(
     db,
   );
 
@@ -117,7 +119,7 @@ export async function loadFeatureMaps(
     internal_id: number;
     canonical_id: string | null;
     rank: number | null;
-  }>`select internal_id, canonical_id, rank from media_tags where internal_id in ${inPool}`.execute(
+  }>`select internal_id, canonical_id, rank from media_tags where internal_id in ${inList}`.execute(
     db,
   );
 
@@ -131,7 +133,7 @@ export async function loadFeatureMaps(
     internal_id: number;
     person: string;
     role: string;
-  }>`select internal_id, person, role from media_people where internal_id in ${inPool}`.execute(
+  }>`select internal_id, person, role from media_people where internal_id in ${inList}`.execute(
     db,
   );
 
