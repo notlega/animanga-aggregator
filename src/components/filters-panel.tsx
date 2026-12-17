@@ -268,13 +268,15 @@ export function FiltersPanel({
               />
             ))}
 
-            <FacetSelect
-              fieldKey="format"
-              label="format"
-              options={formatOptions}
-              value={filters.format}
-              onChange={onChange}
-            />
+            {(filters.type !== undefined || formatType !== undefined) && (
+              <FacetSelect
+                fieldKey="format"
+                label="format"
+                options={formatOptions}
+                value={filters.format}
+                onChange={onChange}
+              />
+            )}
 
             {genreOptions !== undefined && (
               <FacetSelect
