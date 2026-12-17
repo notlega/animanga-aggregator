@@ -157,4 +157,37 @@ describe("createMatcher", () => {
     expect(result.internalId).toBeNull();
     expect(result.candidates).toHaveLength(1);
   });
+
+  it("keeps a threshold match findable when punctuation shifts lengths", async () => {
+    const internalId = await seedMedia({
+      type: "anime",
+      externalId: "3",
+      titleRomaji: "Mushoku Tensei Isekai Ittara Honki Dasu",
+    });
+    const matcher = createMatcher(db, "mal");
+    const result = await matcher.resolve(
+      entry({
+        sourceRef: "101",
+        title: "Mushoku Tensei!! Isekai Ittara Honki Dasu",
+      }),
+    );
+
+    expect(result.kind).toBe("fuzzy");
+    expect(result.internalId).toBe(internalId);
+  });
+
+  it("skips a length-impossible candidate without breaking the scan", async () => {
+    await seedMedia({
+      type: "anime",
+      externalId: "4",
+      titleRomaji:
+        "Meiou-sama ga Michi wo Yuku Sou Desu yo ne Kakkokari no Chou Nagai Titlename",
+    });
+    const matcher = createMatcher(db, "mal");
+    const result = await matcher.resolve(
+      entry({ sourceRef: "102", title: "Naruto" }),
+    );
+
+    expect(result.kind).toBe("unmatched");
+  });
 });

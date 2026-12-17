@@ -7,6 +7,15 @@ import type { Kysely } from "kysely";
 /** minimum dice similarity for a fuzzy match */
 const FUZZY_THRESHOLD = 0.85;
 
+/**
+ * length-gate floor under the dice threshold
+ *
+ * dice cannot exceed 2min(a,b)/(a+b) over the two gram-set sizes, so a
+ * candidate outside this ratio can never reach the threshold. string
+ * lengths proxy the set sizes, the margin absorbs bigram dedup drift
+ */
+const LENGTH_GATE = FUZZY_THRESHOLD - 0.05;
+
 /** maximum candidate ids stored on a review queue row */
 const MAX_CANDIDATES = 5;
 
@@ -50,6 +59,32 @@ function bigrams(value: string): Set<string> {
 }
 
 /**
+ * dice coefficient over the bigram sets of two normalised titles
+ *
+ * @param left - first normalised title
+ * @param right - second normalised title
+ * @returns similarity 0-1
+ */
+function diceNormalised(left: string, right: string): number {
+  const a = bigrams(left);
+  const b = bigrams(right);
+
+  if (a.size === 0 || b.size === 0) {
+    return 0;
+  }
+
+  let shared = 0;
+
+  for (const gram of a) {
+    if (b.has(gram)) {
+      shared += 1;
+    }
+  }
+
+  return (2 * shared) / (a.size + b.size);
+}
+
+/**
  * dice coefficient over character bigrams of two titles
  *
  * @param a - first title
@@ -57,34 +92,24 @@ function bigrams(value: string): Set<string> {
  * @returns similarity 0-1
  */
 export function diceSimilarity(a: string, b: string): number {
-  const left = bigrams(normaliseText(a));
-  const right = bigrams(normaliseText(b));
-
-  if (left.size === 0 || right.size === 0) {
-    return 0;
-  }
-
-  let shared = 0;
-
-  for (const gram of left) {
-    if (right.has(gram)) {
-      shared += 1;
-    }
-  }
-
-  return (2 * shared) / (left.size + right.size);
+  return diceNormalised(normaliseText(a), normaliseText(b));
 }
 
 /**
- * one catalog row with every non-empty title variant
+ * one catalog row with its normalised title variants
  */
 interface TitleCandidate {
   internalId: number;
+
+  /** normalised title variants, empty strings removed */
   titles: string[];
 }
 
 /**
- * loads all catalog rows of one type with their title variants
+ * loads all catalog rows of one type with normalised title variants
+ *
+ * normalisation runs once per title here instead of once per comparison in
+ * the fuzzy scan
  *
  * @param db - the kysely handle
  * @param mediaType - anime or manga
@@ -102,24 +127,42 @@ async function loadTitleCandidates(
 
   return rows.map((row) => ({
     internalId: row.internal_id,
-    titles: [row.title_romaji, row.title_english, row.title_native].filter(
-      (title): title is string => title !== null && title.trim().length > 0,
-    ),
+    titles: [row.title_romaji, row.title_english, row.title_native]
+      .filter(
+        (title): title is string => title !== null && title.trim().length > 0,
+      )
+      .map((title) => normaliseText(title))
+      .filter((title) => title.length > 0),
   }));
 }
 
 /**
- * scores a candidate's titles against an entry title
+ * scores a candidate's titles against a normalised entry title
+ *
+ * candidates outside the length gate skip bigram work entirely
  *
  * @param candidate - the catalog row
- * @param title - the entry title
+ * @param title - the already normalised entry title
  * @returns the best similarity across the candidate's titles
  */
 function bestSimilarity(candidate: TitleCandidate, title: string): number {
-  return candidate.titles.reduce(
-    (best, variant) => Math.max(best, diceSimilarity(variant, title)),
-    0,
-  );
+  let best = 0;
+
+  for (const variant of candidate.titles) {
+    if (
+      variant.length === 0 ||
+      title.length === 0 ||
+      (2 * Math.min(variant.length, title.length)) /
+        (variant.length + title.length) <
+        LENGTH_GATE
+    ) {
+      continue;
+    }
+
+    best = Math.max(best, diceNormalised(variant, title));
+  }
+
+  return best;
 }
 
 /**
@@ -204,10 +247,11 @@ export function createMatcher(db: Kysely<Database>, providerId: string) {
     }
 
     const candidates = await titlePool();
+    const title = normaliseText(entry.title);
     const ranked = (candidates.get(entry.mediaType) ?? [])
       .map((candidate) => ({
         internalId: candidate.internalId,
-        similarity: bestSimilarity(candidate, entry.title),
+        similarity: bestSimilarity(candidate, title),
       }))
       .sort((a, b) => b.similarity - a.similarity)
       .slice(0, MAX_CANDIDATES);
