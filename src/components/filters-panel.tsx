@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** facet select fields with fixed option lists */
 const FACET_SELECTS: {
-  key: FilterKey;
+  key: "type" | "status" | "country";
   label: string;
   options: FacetOption[];
 }[] = [
@@ -103,7 +103,10 @@ function FacetSelect({
   label: string;
   options: FacetOption[];
   value: string | undefined;
-  onChange: (key: FilterKey, value: string | undefined) => void;
+  onChange: (
+    key: FilterKey,
+    value: string | number | boolean | undefined,
+  ) => void;
 }) {
   return (
     <div className="flex flex-col gap-1 text-xs text-muted">
@@ -127,6 +130,185 @@ function FacetSelect({
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+type GenreState = "none" | "include" | "exclude";
+
+/**
+ * drops one id from a pick list and joins the rest for the url param
+ *
+ * @param ids - the current picks
+ * @param id - the id leaving the list
+ * @returns the joined remainder, undefined when nothing remains
+ */
+function joinRemainder(ids: string[], id: string) {
+  const remaining = ids.filter((candidate) => candidate !== id);
+
+  return remaining.length === 0 ? undefined : remaining.join(",");
+}
+
+/**
+ * tri-state genre picker: one click includes, a second excludes, a third
+ * resets
+ *
+ * the include list matches any or all of the picked ids per the mode
+ * toggle, the exclude list always drops anything carrying one of its ids
+ *
+ * @param props - the option list, the current picks, the include match mode
+ *   and the facet change handler
+ * @returns the genre picker
+ */
+function GenreSelect({
+  options,
+  include,
+  exclude,
+  mode,
+  onChange,
+}: {
+  options: FacetOption[];
+  include: string[];
+  exclude: string[];
+  mode: "any" | "all";
+  onChange: (
+    key: FilterKey,
+    value: string | number | boolean | undefined,
+  ) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
+
+  const state = (id: string): GenreState =>
+    include.includes(id)
+      ? "include"
+      : exclude.includes(id)
+        ? "exclude"
+        : "none";
+
+  const cycle = (id: string) => {
+    const current = state(id);
+
+    if (current === "none") {
+      onChange("genre", [...include, id].join(","));
+
+      return;
+    }
+
+    if (current === "include") {
+      onChange("genre", joinRemainder(include, id));
+      onChange("genreNot", [...exclude, id].join(","));
+
+      return;
+    }
+
+    onChange("genreNot", joinRemainder(exclude, id));
+  };
+
+  return (
+    <div className="relative flex flex-col gap-1 text-xs text-muted">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-label="genre"
+        onClick={() => setOpen((previous) => !previous)}
+        className="flex h-8 items-center gap-1.5 rounded border border-border bg-page px-2 text-sm text-text hover:bg-hover focus:border-accent focus:outline-none"
+      >
+        genre
+        {include.length > 0 && (
+          <span className="rounded bg-accent px-1.5 text-xs text-page">
+            +{include.length}
+          </span>
+        )}
+        {exclude.length > 0 && (
+          <span className="rounded border border-danger px-1.5 text-xs text-danger">
+            ×{exclude.length}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-9 z-10 w-60 rounded border border-border bg-surface p-2 shadow-lg">
+          <div className="mb-2 flex items-center gap-2">
+            <span>match</span>
+
+            {(["any", "all"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() =>
+                  onChange("genreMode", value === "any" ? undefined : value)
+                }
+                className={
+                  mode === value
+                    ? "rounded bg-accent px-1.5 py-0.5 text-page"
+                    : "rounded px-1.5 py-0.5 hover:bg-hover"
+                }
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+
+          <div className="max-h-56 overflow-y-auto">
+            {options.map((option) => {
+              const picked = state(option.value);
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => cycle(option.value)}
+                  className={`flex w-full items-center gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover ${
+                    picked === "exclude" ? "text-muted" : "text-text"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border ${
+                      picked === "include"
+                        ? "border-accent bg-accent"
+                        : "border-border bg-page"
+                    }`}
+                  >
+                    {picked === "exclude" && (
+                      <span className="text-[10px] leading-none text-danger">
+                        ×
+                      </span>
+                    )}
+                  </span>
+                  {option.label}
+                  <span className="sr-only">
+                    {picked === "include"
+                      ? "included"
+                      : picked === "exclude"
+                        ? "excluded"
+                        : ""}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -291,11 +473,11 @@ export function FiltersPanel({
             )}
 
             {genreOptions !== undefined && (
-              <FacetSelect
-                fieldKey="genre"
-                label="genre"
+              <GenreSelect
                 options={genreOptions.map((value) => ({ value, label: value }))}
-                value={filters.genre}
+                include={filters.genres}
+                exclude={filters.genresNot}
+                mode={filters.genreMode}
                 onChange={onChange}
               />
             )}
@@ -333,9 +515,9 @@ export function FiltersPanel({
         <div className="flex flex-wrap gap-1.5">
           {chips.map((chip) => (
             <button
-              key={chip.key}
+              key={`${chip.key}-${chip.value}`}
               type="button"
-              onClick={() => onChange(chip.key, undefined)}
+              onClick={() => onChange(chip.key, chip.remove)}
               className="flex items-center gap-1 rounded border border-border bg-surface px-2 py-0.5 text-xs text-text hover:bg-hover"
             >
               {chip.label}: {chip.value}

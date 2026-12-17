@@ -167,7 +167,7 @@ describe("server queries", () => {
 
     expect(japanese.rows.map((row) => row.internal_id)).toEqual([1]);
 
-    const sciFi = await browsePage(db, 1, { genre: "sci-fi" });
+    const sciFi = await browsePage(db, 1, { genres: ["sci-fi"] });
 
     expect(sciFi.rows.map((row) => row.internal_id)).toEqual([1, 3]);
 

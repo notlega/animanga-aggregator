@@ -100,6 +100,30 @@ export const SCORE_FLOORS: FacetOption[] = [
 ];
 
 /**
+ * splits one comma-joined genre param into its ids
+ *
+ * genre picks ride the url as `genre=Action,Fantasy` because canonical ids
+ * never contain commas and single-string params survive every tanstack
+ * serializer; an old deep link with one bare id still parses
+ *
+ * @param raw - the joined param value, undefined means no picks
+ * @returns the ids, empty when unset
+ */
+function splitGenre(raw: string | undefined) {
+  return raw === undefined || raw === "" ? [] : raw.split(",");
+}
+
+/**
+ * joins one genre id list back into a param value
+ *
+ * @param ids - the picked ids
+ * @returns the joined value, undefined when nothing remains
+ */
+function joinGenre(ids: string[]) {
+  return ids.length === 0 ? undefined : ids.join(",");
+}
+
+/**
  * url search params shared by the search and browse routes, every facet
  * falls back to undefined so a bad url degrades instead of erroring
  */
@@ -108,7 +132,9 @@ export const catalogSearchSchema = z.object({
   format: z.string().max(30).optional().catch(undefined),
   status: z.string().max(30).optional().catch(undefined),
   country: z.string().length(2).optional().catch(undefined),
-  genre: z.string().max(60).optional().catch(undefined),
+  genre: z.string().max(600).optional().catch(undefined),
+  genreNot: z.string().max(600).optional().catch(undefined),
+  genreMode: z.enum(["any", "all"]).optional().catch(undefined),
   yearFrom: z.coerce
     .number()
     .int()
@@ -130,13 +156,20 @@ export const catalogSearchSchema = z.object({
 
 export type CatalogSearchParams = z.infer<typeof catalogSearchSchema>;
 
-/** facet keys in chip display order */
+/**
+ * facet keys in chip display order
+ *
+ * genreMode rides the list so change handlers can type it, but the chip
+ * builder skips it because the mode stays visible inside the genre picker
+ */
 export const FILTER_KEYS = [
   "type",
   "format",
   "status",
   "country",
   "genre",
+  "genreNot",
+  "genreMode",
   "yearFrom",
   "yearTo",
   "minScore",
@@ -149,7 +182,7 @@ export type FilterKey = (typeof FILTER_KEYS)[number];
  * extracts the filter facet values from url search params
  *
  * @param params - the parsed url search params
- * @returns the facet values with undefined dropped
+ * @returns the facet values, genre picks as id arrays
  */
 export function toFilters(params: CatalogSearchParams) {
   return {
@@ -157,7 +190,9 @@ export function toFilters(params: CatalogSearchParams) {
     format: params.format,
     status: params.status,
     country: params.country?.toUpperCase(),
-    genre: params.genre,
+    genres: splitGenre(params.genre),
+    genresNot: splitGenre(params.genreNot),
+    genreMode: params.genreMode ?? "any",
     yearFrom: params.yearFrom,
     yearTo: params.yearTo,
     minScore: params.minScore,
@@ -172,14 +207,17 @@ export function toFilters(params: CatalogSearchParams) {
  * both call this instead of assembling their own
  *
  * @param params - the parsed url search params
- * @returns the facet values with undefined left in place
+ * @returns the facet values, genre arrays left undefined when empty
  */
 export function recsFilters(params: CatalogSearchParams) {
   return {
     format: params.format,
     status: params.status,
     country: params.country?.toUpperCase(),
-    genre: params.genre,
+    genres: params.genre === undefined ? undefined : splitGenre(params.genre),
+    genresNot:
+      params.genreNot === undefined ? undefined : splitGenre(params.genreNot),
+    genreMode: params.genreMode,
     yearFrom: params.yearFrom,
     yearTo: params.yearTo,
     minScore: params.minScore,
@@ -189,15 +227,24 @@ export function recsFilters(params: CatalogSearchParams) {
 /**
  * builds removable chip descriptors for the active facets
  *
+ * genre facets carry one chip per picked id and the remove field holds the
+ * remaining joined value, so dismissing one chip keeps its siblings
+ *
  * @param params - the parsed url search params
- * @returns one chip per set facet in display order
+ * @returns one chip per set facet value in display order
  */
 export function filterChips(params: CatalogSearchParams): {
   key: FilterKey;
   label: string;
   value: string;
+  remove: string | undefined;
 }[] {
-  const chips: { key: FilterKey; label: string; value: string }[] = [];
+  const chips: {
+    key: FilterKey;
+    label: string;
+    value: string;
+    remove: string | undefined;
+  }[] = [];
 
   for (const key of FILTER_KEYS) {
     const raw = params[key];
@@ -206,10 +253,28 @@ export function filterChips(params: CatalogSearchParams): {
       continue;
     }
 
+    if (key === "genreMode") {
+      continue;
+    }
+
+    if (key === "genre" || key === "genreNot") {
+      const ids = splitGenre(key === "genre" ? params.genre : params.genreNot);
+      const label = key.replace(/[A-Z]/g, (char) => ` ${char.toLowerCase()}`);
+
+      for (const [index, id] of ids.entries()) {
+        const remaining = ids.filter((_, at) => at !== index);
+
+        chips.push({ key, label, value: id, remove: joinGenre(remaining) });
+      }
+
+      continue;
+    }
+
     chips.push({
       key,
       label: key.replace(/[A-Z]/g, (char) => ` ${char.toLowerCase()}`),
       value: String(raw),
+      remove: undefined,
     });
   }
 

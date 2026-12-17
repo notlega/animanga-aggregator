@@ -249,8 +249,14 @@ export interface PoolFilters {
   /** anilist country code */
   country?: string;
 
-  /** canonical genre id */
-  genre?: string;
+  /** canonical genre ids the candidates must carry */
+  genres?: string[];
+
+  /** how the include list matches: any id suffices or every id required */
+  genreMode?: "any" | "all";
+
+  /** canonical genre ids that disqualify a candidate */
+  genresNot?: string[];
 
   /** earliest release year, inclusive */
   yearFrom?: number;
@@ -317,9 +323,31 @@ export async function filterPool(
     )`.execute(db);
   }
 
-  if (filters.genre !== undefined) {
-    await sql`delete from ${sql.raw(pool)} where id not in (
-      select internal_id from media_genres where canonical_id = ${filters.genre}
+  if (filters.genres !== undefined && filters.genres.length > 0) {
+    const list = sql.join(
+      filters.genres.map((id) => sql`${id}`),
+      sql`, `,
+    );
+    const having =
+      filters.genreMode === "all"
+        ? sql` having count(distinct canonical_id) = ${filters.genres.length}`
+        : sql``;
+
+    await sql`delete from ${sql.raw(pool)} where id in (
+      select internal_id from media_genres
+      where canonical_id in (${list})
+      group by internal_id${having}
+    )`.execute(db);
+  }
+
+  if (filters.genresNot !== undefined && filters.genresNot.length > 0) {
+    const list = sql.join(
+      filters.genresNot.map((id) => sql`${id}`),
+      sql`, `,
+    );
+
+    await sql`delete from ${sql.raw(pool)} where id in (
+      select internal_id from media_genres where canonical_id in (${list})
     )`.execute(db);
   }
 }

@@ -100,7 +100,9 @@ const media = base
             .length(2)
             .transform((country) => country.toUpperCase())
             .optional(),
-          genre: z.string().min(1).max(60).optional(),
+          genres: z.array(z.string().min(1).max(60)).max(20).optional(),
+          genreMode: z.enum(["any", "all"]).optional(),
+          genresNot: z.array(z.string().min(1).max(60)).max(20).optional(),
           yearFrom: z.number().int().min(1917).max(2100).optional(),
           yearTo: z.number().int().min(1917).max(2100).optional(),
           minScore: z.number().int().min(0).max(100).optional(),

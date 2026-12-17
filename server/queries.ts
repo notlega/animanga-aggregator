@@ -30,7 +30,9 @@ export const CatalogFiltersSchema = z
       .length(2)
       .transform((value) => value.toUpperCase())
       .optional(),
-    genre: z.string().min(1).max(60).optional(),
+    genres: z.array(z.string().min(1).max(60)).max(20).optional(),
+    genreMode: z.enum(["any", "all"]).optional(),
+    genresNot: z.array(z.string().min(1).max(60)).max(20).optional(),
     yearFrom: z.number().int().min(1917).max(2100).optional(),
     yearTo: z.number().int().min(1917).max(2100).optional(),
     minScore: z.number().int().min(0).max(100).optional(),
@@ -223,8 +225,18 @@ function withCatalogFilters<T extends Record<string, unknown>>(
   filters: CatalogFilters,
   enabledTypes: readonly string[],
 ): SelectQueryBuilder<Database, "media", T> {
-  const { type, format, status, country, genre, yearFrom, yearTo, minScore } =
-    filters;
+  const {
+    type,
+    format,
+    status,
+    country,
+    genres,
+    genreMode,
+    genresNot,
+    yearFrom,
+    yearTo,
+    minScore,
+  } = filters;
 
   const nsfw = filters.nsfw === true;
 
@@ -252,12 +264,31 @@ function withCatalogFilters<T extends Record<string, unknown>>(
     filtered = filtered.where("country_of_origin", "=", country);
   }
 
-  if (genre !== undefined) {
-    filtered = filtered.where("internal_id", "in", (eb) =>
+  if (genres !== undefined && genres.length > 0) {
+    filtered =
+      genreMode === "all"
+        ? filtered.where("internal_id", "in", (eb) =>
+            eb
+              .selectFrom("media_genres")
+              .select("internal_id")
+              .where("canonical_id", "in", genres)
+              .groupBy("internal_id")
+              .having((eb) => eb.fn.count("canonical_id"), "=", genres.length),
+          )
+        : filtered.where("internal_id", "in", (eb) =>
+            eb
+              .selectFrom("media_genres")
+              .select("internal_id")
+              .where("canonical_id", "in", genres),
+          );
+  }
+
+  if (genresNot !== undefined && genresNot.length > 0) {
+    filtered = filtered.where("internal_id", "not in", (eb) =>
       eb
         .selectFrom("media_genres")
         .select("internal_id")
-        .where("canonical_id", "=", genre),
+        .where("canonical_id", "in", genresNot),
     );
   }
 
