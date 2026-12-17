@@ -12,6 +12,7 @@
     "build:web": "vite build",
     "check": "pnpm typecheck && biome check",
     "clean": "tsx scripts/clean.ts",
+    "curate:taxonomy": "tsx scripts/curate-taxonomy.ts",
     "crawl": "tsx crawl/index.ts",
     "dev": "concurrently -k -n server,web -c blue,green \"pnpm dev:server\" \"pnpm dev:web\"",
     "dev:server": "tsx watch server/index.ts",
