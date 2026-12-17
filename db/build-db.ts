@@ -22,15 +22,18 @@ import {
 import type { Database as Db } from "./types";
 
 const helpMessage = `
-USAGE: build:db [--allow-partial] [--help]
+USAGE: build:db [--allow-partial] [--prune] [--help]
 rebuilds data/animanga.db from the raw jsonl files in data/raw
 
   --allow-partial - allows building while a crawl is incomplete or a type is missing
+  --prune         - deletes media rows whose provider entry is gone from the jsonls,
+                    refuses to run together with --allow-partial or an incomplete crawl
   --help          - prints this help message
 
 EXAMPLES:
   build:db
   build:db --allow-partial
+  build:db --prune
 `;
 
 /** entries per ingest transaction, one commit and one fsync each */
@@ -207,7 +210,63 @@ async function ingestChunk(
     }
 
     await writeFeatureRows(trx, planned);
+
+    if (planned.length > 0) {
+      await trx
+        .insertInto("build_seen" as never)
+        .values(
+          planned.map(({ plan }) => ({
+            provider: plan.mediaRow.provider,
+            external_id: plan.mediaRow.external_id,
+          })),
+        )
+        .execute();
+    }
   });
+}
+
+/**
+ * deletes media rows whose provider entry is gone from the jsonls
+ * rows referenced by user data are tombstoned instead: library rows and
+ * resolved review queue entries keep their work row, the counts report
+ * both. orphaned embeddings follow the pruned rows out
+ *
+ * @param db - open catalog database with a populated build_seen temp table
+ * @returns deleted and tombstoned row counts
+ */
+export async function pruneUnseen(
+  db: Kysely<Db>,
+): Promise<{ pruned: number; tombstoned: number }> {
+  const stale = sql`
+    not exists (
+      select 1 from build_seen s
+      where s.provider = media.provider and s.external_id = media.external_id
+    )
+  `;
+
+  const tombstone = sql`
+    internal_id in (select internal_id from library)
+    or internal_id in (
+      select resolved_internal_id from review_queue where resolved_internal_id is not null
+    )
+  `;
+
+  const tombstonedRow = await sql<{ n: number }>`
+    select count(*) as n from media where ${stale} and (${tombstone})
+  `.execute(db);
+
+  const deleted = await db.executeQuery(
+    sql`delete from media where ${stale} and not (${tombstone})`.compile(db),
+  );
+
+  await sql`delete from media_embeddings where internal_id not in (select internal_id from media)`.execute(
+    db,
+  );
+
+  return {
+    pruned: Number(deleted.numAffectedRows ?? 0),
+    tombstoned: Number(tombstonedRow.rows[0]?.n ?? 0),
+  };
 }
 
 /**
@@ -226,6 +285,15 @@ async function main(): Promise<number> {
   }
 
   const allowPartial = process.argv.includes("--allow-partial");
+  const prune = process.argv.includes("--prune");
+
+  if (prune && allowPartial) {
+    fail(
+      "--prune and --allow-partial are incompatible: a partial jsonl would prune live entries",
+      helpMessage,
+    );
+  }
+
   const config = loadConfig();
   const taxonomy = await loadTaxonomy(join("data", "taxonomy.json"));
   const db = await openDb(join(config.dataDir, "animanga.db"));
@@ -233,6 +301,36 @@ async function main(): Promise<number> {
   let partial = false;
   const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
   const ctx: IngestContext = { db, taxonomy, stats };
+
+  const sources = [
+    ["anilist", "anime"],
+    ["anilist", "manga"],
+    ["mangabaka", "manga"],
+  ] as const;
+
+  if (prune) {
+    await sql`create temp table build_seen (provider text not null, external_id text not null, primary key (provider, external_id))`.execute(
+      db,
+    );
+
+    for (const [provider, type] of sources) {
+      const rawPath = join(config.dataDir, "raw", `${provider}-${type}.jsonl`);
+
+      if (!existsSync(rawPath)) {
+        fail(
+          `--prune needs every jsonl present, missing ${provider}-${type}`,
+          helpMessage,
+        );
+      }
+
+      if (await hasCheckpoint(rawPath)) {
+        fail(
+          `--prune needs a complete crawl, checkpoint left on ${provider}-${type}`,
+          helpMessage,
+        );
+      }
+    }
+  }
 
   // features and claims are pure derivatives of the jsonl, rebuilt wholesale
   // so stale features never survive a provider being dropped from data/raw
@@ -247,11 +345,7 @@ async function main(): Promise<number> {
     await db.deleteFrom(table).execute();
   }
 
-  for (const [provider, type] of [
-    ["anilist", "anime"],
-    ["anilist", "manga"],
-    ["mangabaka", "manga"],
-  ] as const) {
+  for (const [provider, type] of sources) {
     const rawPath = join(config.dataDir, "raw", `${provider}-${type}.jsonl`);
 
     if (!existsSync(rawPath)) {
@@ -317,6 +411,16 @@ async function main(): Promise<number> {
     console.error("no jsonl files in data/raw, run pnpm crawl first");
 
     return 1;
+  }
+
+  if (prune) {
+    const counts = await pruneUnseen(db);
+
+    console.info(
+      `pruned ${counts.pruned} stale rows, tombstoned ${counts.tombstoned}`,
+    );
+
+    await sql`drop table build_seen`.execute(db);
   }
 
   await ingestMalStats(db, join(config.dataDir, "raw", "mal-enrichment.jsonl"));
