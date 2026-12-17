@@ -1,4 +1,5 @@
 import { Badge } from "@components/ui/badge";
+import { countLabel, scoreLabel } from "@lib/format";
 import type { RecResult } from "@recs/engine";
 import type { Weights } from "@recs/score";
 
@@ -39,6 +40,13 @@ export function RecBreakdown({
         </span>
         <span className="font-mono">{rec.breakdown.total.toFixed(3)}</span>
       </div>
+      <p className="flex items-baseline gap-1.5 pl-12">
+        {rec.score !== null && (
+          <span className="text-text">{scoreLabel(rec.score)}</span>
+        )}
+        {rec.score !== null && rec.popularity !== null && <span>·</span>}
+        {rec.popularity !== null && <span>{countLabel(rec.popularity)}</span>}
+      </p>
       {BLOCK_LABELS.map(([block, label]) => (
         <div key={block} className="flex items-center gap-2">
           <span className="w-12 shrink-0">{label}</span>

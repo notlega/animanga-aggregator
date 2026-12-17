@@ -25,6 +25,12 @@ export interface RecResult {
 
   /** derived adult flag from ingest */
   isAdult: boolean;
+
+  /** 0-100 provider score or null */
+  score: number | null;
+
+  /** absolute popularity count or null */
+  popularity: number | null;
   breakdown: {
     genres: number;
     tags: number;
@@ -63,6 +69,8 @@ interface CandidateRow {
   title_native: string | null;
   is_adult: number;
   cover_url: string | null;
+  score: number | null;
+  popularity: number | null;
 }
 
 interface SourceWork {
@@ -175,6 +183,8 @@ async function loadRows(
       "title_native",
       "is_adult",
       "cover_url",
+      "score",
+      "popularity",
     ])
     .where("internal_id", "in", ids)
     .execute();
@@ -258,6 +268,8 @@ export async function similar(
         title: row.title_english ?? row.title_romaji ?? row.title_native,
         coverUrl: row.cover_url,
         isAdult: row.is_adult === 1,
+        score: row.score,
+        popularity: row.popularity,
         breakdown: scoreBreakdown(source.blocks, blocks, options.weights),
       });
     }
