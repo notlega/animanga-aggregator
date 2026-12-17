@@ -83,6 +83,10 @@ export default function BrowsePage() {
 
       <MediaGrid rows={data.rows} />
 
+      {data.rows.length === 0 && (
+        <p className="text-sm text-muted">nothing matches these filters</p>
+      )}
+
       <div className="flex items-center justify-between">
         {params.page > 1 ? (
           <Link to="/browse" search={{ ...params, page: params.page - 1 }}>

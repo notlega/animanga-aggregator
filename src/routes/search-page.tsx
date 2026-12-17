@@ -1,4 +1,5 @@
 import { FiltersPanel } from "@components/filters-panel";
+import { GridSkeleton } from "@components/loading";
 import { MediaGrid } from "@components/media-grid";
 import { Pagination } from "@components/pagination";
 import { Button } from "@components/ui/button";
@@ -109,6 +110,8 @@ export default function SearchPage() {
           </Link>
         </div>
       )}
+
+      {searching && searchQuery.data === undefined && <GridSkeleton />}
 
       {searching && searchQuery.data !== undefined && (
         <MediaGrid rows={searchQuery.data.rows} />
