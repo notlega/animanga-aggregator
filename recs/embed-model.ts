@@ -1,0 +1,65 @@
+import {
+  env,
+  type FeatureExtractionPipeline,
+  pipeline,
+} from "@huggingface/transformers";
+
+import { EMBED_DIMS } from "./embeddings";
+
+let embedder: FeatureExtractionPipeline | null = null;
+
+/**
+ * loads the bge small int8 onnx model once per process
+ * device is pinned to cpu because auto fails hard on linux runners without
+ * cuda, and q8 loads the 34mb model_quantized.onnx weights
+ *
+ * @returns the shared feature extraction pipeline
+ */
+export async function loadEmbedder(): Promise<FeatureExtractionPipeline> {
+  if (embedder === null) {
+    env.cacheDir = "data/models";
+
+    embedder = await pipeline(
+      "feature-extraction",
+      "Xenova/bge-small-en-v1.5",
+      {
+        dtype: "q8",
+        device: "cpu",
+      },
+    );
+  }
+
+  return embedder;
+}
+
+/**
+ * embeds a batch of texts with cls pooling and l2 normalisation, the bge
+ * family recipe
+ *
+ * @param texts - the texts to embed, order preserved
+ * @returns one normalised float vector per text
+ */
+export async function embedTexts(texts: string[]): Promise<Float32Array[]> {
+  if (texts.length === 0) {
+    return [];
+  }
+
+  const model = await loadEmbedder();
+  const tensor = await model(texts, { pooling: "cls", normalize: true });
+  const rows = tensor.dims[0] as number;
+
+  if (rows !== texts.length || (tensor.dims[1] as number) !== EMBED_DIMS) {
+    throw new Error(`unexpected embedding shape ${tensor.dims.join("x")}`);
+  }
+
+  const data = tensor.data as Float32Array;
+  const results: Float32Array[] = [];
+
+  for (let row = 0; row < rows; row += 1) {
+    results.push(
+      new Float32Array(data.subarray(row * EMBED_DIMS, (row + 1) * EMBED_DIMS)),
+    );
+  }
+
+  return results;
+}

@@ -16,6 +16,7 @@
     "dev": "concurrently -k -n server,web -c blue,green \"pnpm dev:server\" \"pnpm dev:web\"",
     "dev:server": "tsx watch server/index.ts",
     "dev:web": "vite",
+    "embed:db": "tsx scripts/embed-db.ts",
     "enrich:mal": "tsx scripts/enrich-mal.ts",
     "fix": "biome check --write",
     "generate-config-schema": "tsx scripts/generate-config-schema.ts",
@@ -32,6 +33,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@huggingface/transformers": "^4.3.2",
     "@orpc/client": "^1.17.3",
     "@orpc/server": "^1.17.3",
     "@orpc/tanstack-query": "^1.17.3",
