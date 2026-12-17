@@ -3,70 +3,18 @@
   "type": "object",
   "properties": {
     "dataDir": { "default": "data", "type": "string" },
-    "providers": {
-      "default": {},
-      "type": "object",
-      "properties": {
-        "mal": {
-          "type": "object",
-          "properties": { "clientId": { "type": "string" } }
-        }
-      }
-    },
-    "anime": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": { "enabled": { "type": "boolean", "const": false } },
-          "required": ["enabled"]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "enabled": { "type": "boolean", "const": true },
-            "providers": {
-              "type": "array",
-              "items": { "type": "string", "enum": ["anilist", "mal", "anidb"] }
-            }
-          },
-          "required": ["enabled", "providers"]
-        }
-      ]
-    },
-    "manga": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": { "enabled": { "type": "boolean", "const": false } },
-          "required": ["enabled"]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "enabled": { "type": "boolean", "const": true },
-            "providers": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": ["anilist", "mal", "mangabaka", "comick"]
-              }
-            }
-          },
-          "required": ["enabled", "providers"]
-        }
-      ]
-    },
+    "anime": { "default": true, "type": "boolean" },
+    "manga": { "default": true, "type": "boolean" },
     "weights": {
       "default": {},
       "type": "object",
       "properties": {
-        "genres": { "default": 2, "type": "number", "minimum": 0 },
-        "tags": { "default": 1.5, "type": "number", "minimum": 0 },
+        "genres": { "default": 1.5, "type": "number", "minimum": 0 },
+        "tags": { "default": 2, "type": "number", "minimum": 0 },
         "studios": { "default": 1, "type": "number", "minimum": 0 },
         "staff": { "default": 1, "type": "number", "minimum": 0 },
-        "dense": { "default": 1, "type": "number", "minimum": 0 }
+        "dense": { "default": 1.5, "type": "number", "minimum": 0 }
       }
     }
-  },
-  "required": ["anime", "manga"]
+  }
 }

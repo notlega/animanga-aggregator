@@ -1,15 +1,5 @@
 {
   "$schema": "./config.schema.json",
-  "providers": {
-    "mal": {
-      "clientId": "malclientid"
-    }
-  },
-  "anime": {
-    "enabled": false
-  },
-  "manga": {
-    "enabled": true,
-    "providers": ["anilist", "mal", "mangabaka"]
-  }
+  "anime": true,
+  "manga": true
 }

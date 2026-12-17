@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 
-import { ANIME_PROVIDERS, MANGA_PROVIDERS } from "./consts";
-
 export const WeightsSchema = z.object({
   /** genre jaccard weight */
   genres: z.number().min(0).default(1.5),
@@ -25,27 +23,8 @@ export type Weights = z.infer<typeof WeightsSchema>;
 
 export const ConfigSchema = z.object({
   dataDir: z.string().default("data"),
-  providers: z
-    .object({ mal: z.object({ clientId: z.string().optional() }).optional() })
-    .prefault({}),
-  anime: z.discriminatedUnion("enabled", [
-    z.object({
-      enabled: z.literal(false),
-    }),
-    z.object({
-      enabled: z.literal(true),
-      providers: z.array(z.enum(ANIME_PROVIDERS)),
-    }),
-  ]),
-  manga: z.discriminatedUnion("enabled", [
-    z.object({
-      enabled: z.literal(false),
-    }),
-    z.object({
-      enabled: z.literal(true),
-      providers: z.array(z.enum(MANGA_PROVIDERS)),
-    }),
-  ]),
+  anime: z.boolean().default(true),
+  manga: z.boolean().default(true),
   weights: WeightsSchema.prefault({}),
 });
 

@@ -9,10 +9,7 @@ runs:
         cat > config.json <<'EOF'
         {
           "$schema": "./config.schema.json",
-          "providers": {
-            "mal": { "clientId": "ci-unused" }
-          },
-          "anime": { "enabled": true, "providers": ["anilist"] },
-          "manga": { "enabled": true, "providers": ["anilist"] }
+          "anime": true,
+          "manga": true
         }
         EOF

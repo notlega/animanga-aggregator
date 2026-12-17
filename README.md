@@ -80,8 +80,7 @@ install packages using pnpm:
 pnpm install --frozen-lockfile
 ```
 
-copy the example config and fill in what you need. anilist needs no key, a
-mal client id is only required for mal pairs:
+copy the example config and set the type toggles. anilist needs no key:
 
 ```bash
 cp config.example.json config.json
@@ -97,7 +96,7 @@ pnpm seed:taxonomy
 
 ## build commands
 
-crawl whatever is enabled in `config.json` (roughly two hours per type
+crawl the types switched on in `config.json` (roughly two hours per type
 for the full catalog at 1 request / 2.1s):
 
 ```bash
