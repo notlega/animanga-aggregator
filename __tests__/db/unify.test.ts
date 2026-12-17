@@ -258,4 +258,46 @@ describe("unify", () => {
     // the member's (mal, 99) claim folds into the canonical row's existing one
     expect(claims).toEqual(["anilist:5", "mal:99", "mangabaka:77"]);
   });
+
+  it("merges and prunes a three-member component in set statements", async () => {
+    await ingestEntry(mangabakaEntry(88), ctx);
+
+    const plan = await unify(db, { apply: true, prune: true });
+
+    expect(plan.components).toHaveLength(1);
+    expect(plan.pruned).toBe(2);
+
+    const media = await db.selectFrom("media").selectAll().execute();
+    const ids = await db.selectFrom("media_ids").selectAll().execute();
+
+    expect(media).toHaveLength(1);
+    expect(media[0].provider).toBe("anilist");
+
+    // both members re-home their self-claims and the shared (mal, 99) ref,
+    // which folds into the canonical row's existing one
+    const claims = ids.map((id) => `${id.provider}:${id.external_id}`).sort();
+
+    expect(claims).toEqual([
+      "anilist:5",
+      "mal:99",
+      "mangabaka:77",
+      "mangabaka:88",
+    ]);
+
+    const canonicalId = media[0].internal_id;
+    const tags = await db
+      .selectFrom("media_tags")
+      .selectAll()
+      .where("internal_id", "=", canonicalId)
+      .execute();
+    const people = await db
+      .selectFrom("media_people")
+      .selectAll()
+      .where("internal_id", "=", canonicalId)
+      .execute();
+
+    // both members carried the same Space tag and the same Author row
+    expect(tags).toHaveLength(1);
+    expect(people).toHaveLength(1);
+  });
 });

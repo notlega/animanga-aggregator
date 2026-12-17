@@ -2,8 +2,8 @@ import { type Kysely, sql, type Transaction } from "kysely";
 
 import type { Database } from "./types";
 
-/** how many rows between progress ticks */
-const PROGRESS_TICK = 10000;
+/** remap rows per staging insert batch */
+const STAGE_BATCH = 1000;
 
 interface Component {
   /** the surviving internal id, anilist member or lowest id */
@@ -297,79 +297,126 @@ async function remapUserData(
 }
 
 /**
- * unions the member feature rows into the canonical row
+ * stages the member to canonical mapping in a temp table
  *
- * only mapped genres and tags carry recs mass, so unmapped tag rows stay on
- * the member; media_tags keeps provider and raw labels through the merge
+ * one table serves the merge and prune passes as a join side, so neither
+ * pass needs a per-member statement
  *
  * @param trx - the unify transaction
- * @param canonical - the surviving row
- * @param members - the rows folded in
+ * @param remap - the internal id to canonical mapping
  */
-async function mergeFeatures(
+async function stageRemap(
   trx: Transaction<Database>,
-  canonical: number,
-  members: number[],
+  remap: Map<number, number>,
 ): Promise<void> {
-  for (const member of members) {
-    const genres = await trx
-      .selectFrom("media_genres")
-      .selectAll()
-      .where("internal_id", "=", member)
-      .execute();
+  await sql`
+    create temp table unify_members (
+      member integer primary key,
+      canonical integer not null
+    )
+  `.execute(trx);
 
-    for (const genre of genres) {
-      await trx
-        .insertInto("media_genres")
-        .values({
-          internal_id: canonical,
-          canonical_id: genre.canonical_id,
-          provider: genre.provider,
-          raw: genre.raw,
-        })
-        .onConflict((oc) => oc.doNothing())
-        .execute();
-    }
+  let batch: [number, number][] = [];
 
-    const tags = await trx
-      .selectFrom("media_tags")
-      .selectAll()
-      .where("internal_id", "=", member)
-      .where("canonical_id", "is not", null)
-      .execute();
+  for (const [member, canonical] of remap) {
+    batch.push([member, canonical]);
 
-    for (const tag of tags) {
-      await trx
-        .insertInto("media_tags")
-        .values({
-          internal_id: canonical,
-          canonical_id: tag.canonical_id,
-          provider: tag.provider,
-          raw: tag.raw,
-          rank: tag.rank,
-        })
-        .onConflict((oc) => oc.doNothing())
-        .execute();
-    }
+    if (batch.length === STAGE_BATCH) {
+      await insertRemapBatch(trx, batch);
 
-    const people = await trx
-      .selectFrom("media_people")
-      .selectAll()
-      .where("internal_id", "=", member)
-      .execute();
-
-    for (const person of people) {
-      await trx
-        .insertInto("media_people")
-        .values({
-          internal_id: canonical,
-          person: person.person,
-          role: person.role,
-        })
-        .onConflict((oc) => oc.doNothing())
-        .execute();
+      batch = [];
     }
   }
+
+  if (batch.length > 0) {
+    await insertRemapBatch(trx, batch);
+  }
+}
+
+/**
+ * appends one batch of remap rows to the staging table
+ *
+ * @param trx - the unify transaction
+ * @param batch - member and canonical id pairs
+ */
+async function insertRemapBatch(
+  trx: Transaction<Database>,
+  batch: [number, number][],
+): Promise<void> {
+  await sql`insert into unify_members (member, canonical) values ${sql.join(
+    batch.map(([member, canonical]) => sql`(${member}, ${canonical})`),
+    sql`, `,
+  )}`.execute(trx);
+}
+
+/**
+ * unions the member feature rows into the canonical rows
+ *
+ * set statements join the staging table, so the whole pass costs three
+ * statements regardless of member count. select distinct dedupes identical
+ * rows contributed by several members and or-ignore keeps rows the
+ * canonical row already has, matching the per-row or-ignore contract
+ *
+ * @param trx - the unify transaction
+ */
+async function mergeFeatures(trx: Transaction<Database>): Promise<void> {
+  await sql`
+    insert or ignore into media_genres (internal_id, canonical_id, provider, raw)
+    select distinct m.canonical, g.canonical_id, g.provider, g.raw
+    from media_genres g
+    join unify_members m on m.member = g.internal_id
+  `.execute(trx);
+
+  await sql`
+    insert or ignore into media_tags (internal_id, canonical_id, provider, raw, rank)
+    select distinct m.canonical, t.canonical_id, t.provider, t.raw, t.rank
+    from media_tags t
+    join unify_members m on m.member = t.internal_id
+    where t.canonical_id is not null
+  `.execute(trx);
+
+  await sql`
+    insert or ignore into media_people (internal_id, person, role)
+    select distinct m.canonical, p.person, p.role
+    from media_people p
+    join unify_members m on m.member = p.internal_id
+  `.execute(trx);
+}
+
+/**
+ * prunes every staged member row
+ *
+ * claims re-home to the canonical row before the member claims delete, so
+ * the crosswalk never loses a provider link. select distinct folds claims
+ * shared by several members into one row, the unique claim index absorbs
+ * the rest against claims the canonical row already holds
+ *
+ * @param trx - the unify transaction
+ */
+async function pruneMembers(trx: Transaction<Database>): Promise<void> {
+  await sql`delete from media_genres where internal_id in (select member from unify_members)`.execute(
+    trx,
+  );
+  await sql`delete from media_tags where internal_id in (select member from unify_members)`.execute(
+    trx,
+  );
+  await sql`delete from media_people where internal_id in (select member from unify_members)`.execute(
+    trx,
+  );
+
+  await sql`
+    insert or ignore into media_ids (internal_id, provider, external_id)
+    select distinct m.canonical, c.provider, c.external_id
+    from media_ids c
+    join unify_members m on m.member = c.internal_id
+  `.execute(trx);
+
+  await sql`delete from media_ids where internal_id in (select member from unify_members)`.execute(
+    trx,
+  );
+  await sql`delete from media where internal_id in (select member from unify_members)`.execute(
+    trx,
+  );
 }
 
 /**
@@ -462,72 +509,21 @@ export async function unify(
 
     const counts = await remapUserData(trx, remap);
 
-    let merged = 0;
+    if (remap.size > 0) {
+      await stageRemap(trx, remap);
+      await mergeFeatures(trx);
 
-    for (const component of components) {
-      await mergeFeatures(trx, component.canonical, component.members);
+      console.info(`merged ${remap.size} members`);
 
-      merged += 1;
+      if (options.prune) {
+        await pruneMembers(trx);
 
-      if (merged % PROGRESS_TICK === 0) {
-        console.info(`merged ${merged} components`);
+        console.info(`pruned ${remap.size} rows`);
       }
+
+      await sql`drop table if exists unify_members`.execute(trx);
     }
 
-    let pruned = 0;
-
-    if (options.prune) {
-      for (const component of components) {
-        for (const member of component.members) {
-          await trx
-            .deleteFrom("media_genres")
-            .where("internal_id", "=", member)
-            .execute();
-          await trx
-            .deleteFrom("media_tags")
-            .where("internal_id", "=", member)
-            .execute();
-          await trx
-            .deleteFrom("media_people")
-            .where("internal_id", "=", member)
-            .execute();
-
-          const claims = await trx
-            .selectFrom("media_ids")
-            .selectAll()
-            .where("internal_id", "=", member)
-            .execute();
-
-          for (const claim of claims) {
-            await trx
-              .insertInto("media_ids")
-              .values({
-                internal_id: component.canonical,
-                provider: claim.provider,
-                external_id: claim.external_id,
-              })
-              .onConflict((oc) => oc.doNothing())
-              .execute();
-          }
-
-          await trx
-            .deleteFrom("media_ids")
-            .where("internal_id", "=", member)
-            .execute();
-          await trx
-            .deleteFrom("media")
-            .where("internal_id", "=", member)
-            .execute();
-
-          pruned += 1;
-
-          if (pruned % PROGRESS_TICK === 0) {
-            console.info(`pruned ${pruned} rows`);
-          }
-        }
-      }
-    }
-
-    return { components, ...counts, pruned };
+    return { components, ...counts, pruned: options.prune ? remap.size : 0 };
   });
 }
