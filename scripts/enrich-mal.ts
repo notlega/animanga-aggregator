@@ -18,7 +18,7 @@ fetches mal stats for every work with a mal claim and no mal stats yet
   stats land in data/raw/mal-enrichment.jsonl, the sidecar doubles as the
   resume checkpoint, reruns skip ids already present
   --budget caps the run in wall-clock minutes, unlimited when omitted
-  lanes: tenrai + jikan always, official when config has providers.mal.clientId
+  lanes: tenrai + jikan, both keyless
 
 EXAMPLES:
   enrich:mal
@@ -153,7 +153,7 @@ async function main(): Promise<number> {
     `enrichment pending: ${pending.length} of ${targets.length} targets`,
   );
 
-  const clients = createEnrichmentClients(config);
+  const clients = createEnrichmentClients();
 
   await mkdir(dirname(sidecarPath), { recursive: true });
 
