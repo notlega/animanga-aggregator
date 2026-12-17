@@ -48,30 +48,34 @@ export function RecBreakdown({
             </span>
           </div>
           <p className="flex items-baseline gap-1.5">
-            {rec.score !== null && (
-              <span className="text-text">{scoreLabel(rec.score)}</span>
-            )}
-            {rec.score !== null && rec.popularity !== null && <span>·</span>}
+            <span className="text-text">
+              {rec.score !== null ? scoreLabel(rec.score) : "-"}
+            </span>
+            {rec.popularity !== null && <span>·</span>}
             {rec.popularity !== null && (
               <span>{countLabel(rec.popularity)}</span>
             )}
           </p>
         </div>
       </div>
-      {BLOCK_LABELS.map(([block, label]) => (
-        <div key={block} className="flex items-center gap-2">
-          <span className="w-12 shrink-0">{label}</span>
-          <div className="h-1.5 flex-1 overflow-hidden rounded bg-hover">
-            <div
-              className="h-full rounded bg-accent"
-              style={{ width: `${Math.min(rec.breakdown[block] * 100, 100)}%` }}
-            />
+      <div className="mt-3 space-y-1">
+        {BLOCK_LABELS.map(([block, label]) => (
+          <div key={block} className="flex items-center gap-2">
+            <span className="w-12 shrink-0">{label}</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded bg-hover">
+              <div
+                className="h-full rounded bg-accent"
+                style={{
+                  width: `${Math.min(rec.breakdown[block] * 100, 100)}%`,
+                }}
+              />
+            </div>
+            <span className="w-24 shrink-0 font-mono">
+              {rec.breakdown[block].toFixed(2)} ×{weights[block].toFixed(1)}
+            </span>
           </div>
-          <span className="w-24 shrink-0 font-mono">
-            {rec.breakdown[block].toFixed(2)} ×{weights[block].toFixed(1)}
-          </span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
