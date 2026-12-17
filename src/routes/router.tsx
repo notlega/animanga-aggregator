@@ -4,7 +4,7 @@ import {
   TableSkeleton,
 } from "@components/loading";
 import { SiteNav } from "@components/site-nav";
-import { catalogSearchSchema, recsFilters, toFilters } from "@lib/filters";
+import { catalogSearchSchema, recsFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
 import { queryClient } from "@lib/query";
 import { LIBRARY_SORTS } from "@libs/consts";
@@ -105,16 +105,7 @@ const browseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/browse",
   validateSearch: browseSearchSchema,
-  beforeLoad: ({ search }) => {
-    queryClient.ensureQueryData(
-      queryUtils.browse.queryOptions({
-        input: {
-          page: search.page,
-          filters: toFilters(search),
-          sort: search.sort ?? "popularity",
-        },
-      }),
-    );
+  beforeLoad: () => {
     queryClient.ensureQueryData(
       queryUtils.facets.queryOptions({ input: undefined }),
     );

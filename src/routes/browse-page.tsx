@@ -1,12 +1,16 @@
 import { Breadcrumbs } from "@components/breadcrumbs";
 import { FiltersPanel } from "@components/filters-panel";
+import { GridSkeleton } from "@components/loading";
 import { MediaGrid } from "@components/media-grid";
 import { Button } from "@components/ui/button";
 import { BROWSE_SORT_OPTIONS, type FilterKey, toFilters } from "@lib/filters";
 import { queryUtils } from "@lib/orpc";
 import { PAGE_SIZE } from "@libs/consts";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+
+/** facet and scope options change only with a server restart */
+const OPTIONS_STALE_TIME = 300_000;
 
 export default function BrowsePage() {
   const params = useSearch({ from: "/browse" });
@@ -14,31 +18,45 @@ export default function BrowsePage() {
   const filters = toFilters(params);
   const sort = params.sort ?? "popularity";
 
-  const { data } = useQuery(
-    queryUtils.browse.queryOptions({
+  const { data } = useQuery({
+    ...queryUtils.browse.queryOptions({
       input: { page: params.page, filters, sort },
     }),
-  );
+    placeholderData: keepPreviousData,
+  });
 
-  const scopeQuery = useQuery(
-    queryUtils.scope.queryOptions({ input: undefined }),
-  );
+  const scopeQuery = useQuery({
+    ...queryUtils.scope.queryOptions({ input: undefined }),
+    staleTime: OPTIONS_STALE_TIME,
+  });
 
-  const facetsQuery = useQuery(
-    queryUtils.facets.queryOptions({ input: undefined }),
-  );
+  const facetsQuery = useQuery({
+    ...queryUtils.facets.queryOptions({ input: undefined }),
+    staleTime: OPTIONS_STALE_TIME,
+  });
 
   const setParam = (
     key: FilterKey | "sort",
     value: string | number | boolean | undefined,
   ) => {
     navigate({
-      search: (previous) => ({ ...previous, [key]: value }) as typeof params,
+      search: (previous) =>
+        ({ ...previous, [key]: value, page: 1 }) as typeof params,
+      replace: true,
+      resetScroll: false,
     });
   };
 
   if (data === undefined) {
-    return null;
+    return (
+      <div className="space-y-4">
+        <Breadcrumbs items={[{ label: "browse" }]} />
+
+        <h1 className="text-lg font-semibold">browse</h1>
+
+        <GridSkeleton />
+      </div>
+    );
   }
 
   const totalPages = Math.max(Math.ceil(data.total / PAGE_SIZE), 1);

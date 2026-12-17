@@ -11,6 +11,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
+/** facet and scope options change only with a server restart */
+const OPTIONS_STALE_TIME = 300_000;
+
 export default function SearchPage() {
   const params = useSearch({ from: "/" });
   const navigate = useNavigate({ from: "/" });
@@ -38,13 +41,15 @@ export default function SearchPage() {
     placeholderData: keepPreviousData,
   });
 
-  const scopeQuery = useQuery(
-    queryUtils.scope.queryOptions({ input: undefined }),
-  );
+  const scopeQuery = useQuery({
+    ...queryUtils.scope.queryOptions({ input: undefined }),
+    staleTime: OPTIONS_STALE_TIME,
+  });
 
-  const facetsQuery = useQuery(
-    queryUtils.facets.queryOptions({ input: undefined }),
-  );
+  const facetsQuery = useQuery({
+    ...queryUtils.facets.queryOptions({ input: undefined }),
+    staleTime: OPTIONS_STALE_TIME,
+  });
 
   const setParam = (
     key: FilterKey | "sort",
@@ -53,6 +58,8 @@ export default function SearchPage() {
     navigate({
       search: (previous) =>
         ({ ...previous, [key]: value, page: 1 }) as typeof params,
+      replace: true,
+      resetScroll: false,
     });
   };
 
