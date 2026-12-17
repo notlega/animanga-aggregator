@@ -1,8 +1,21 @@
 import type { Database, LibraryStatus } from "@db/types";
 import { dequantizeVector, EMBED_DIMS } from "@recs/embeddings";
-import { loadFeatureMaps } from "@recs/features";
-import type { FeatureBlocks } from "@recs/score";
-import type { Kysely } from "kysely";
+import { loadRows, type RecResult, removeFromPool } from "@recs/engine";
+import {
+  dropPool,
+  filterPool,
+  loadFeatureMaps,
+  type PoolFilters,
+  removeAdult,
+  scorePool,
+} from "@recs/features";
+import {
+  aggregateBreakdown,
+  type FeatureBlocks,
+  scoreBreakdown,
+  type Weights,
+} from "@recs/score";
+import { type Kysely, sql } from "kysely";
 
 /** taste weight per library status, dropped contributes nothing at all */
 export const STATUS_WEIGHTS: Record<LibraryStatus, number> = {
@@ -231,4 +244,244 @@ async function mergeBlocks(
   }
 
   return { genres, tags, studios, staff };
+}
+
+/** pool size before sparse scoring, the dense prefilter keeps this bounded */
+const PREFILTER_K = 3000;
+
+/** rows per pool insert batch */
+const POOL_BATCH = 500;
+
+/** pool temp table sequence for the forYou ranking */
+let poolSeq = 0;
+
+export interface ForYouOptions {
+  /** weights from config */
+  weights: Weights;
+
+  /** include adult flagged candidates, false by default */
+  nsfw?: boolean;
+
+  /** facet filters applied to the pool before ranking */
+  filters?: PoolFilters;
+
+  /** max results */
+  limit?: number;
+}
+
+/** cached type partition vectors, validated against the media row count */
+interface VectorCache {
+  count: number;
+  ids: number[];
+  blobs: Buffer[];
+}
+
+const vectorCache = new Map<string, VectorCache>();
+
+/**
+ * loads the type partition vectors, dequantised per call in a scratch array
+ * so the cache stays at int8 size, ~80mb for the manga partition
+ *
+ * @param db - open catalog database
+ * @param type - anime or manga
+ * @returns the cached ids and blobs
+ */
+async function loadVectors(
+  db: Kysely<Database>,
+  type: string,
+): Promise<VectorCache> {
+  const countRow = await db
+    .selectFrom("media")
+    .select((eb) => eb.fn.countAll<number>().as("count"))
+    .where("type", "=", type)
+    .executeTakeFirstOrThrow();
+
+  const cached = vectorCache.get(type);
+
+  if (cached !== undefined && cached.count === countRow.count) {
+    return cached;
+  }
+
+  const rows = await db
+    .selectFrom("media_embeddings")
+    .innerJoin("media", "media.internal_id", "media_embeddings.internal_id")
+    .select(["media_embeddings.internal_id", "media_embeddings.vector"])
+    .where("media.type", "=", type)
+    .execute();
+
+  const fresh: VectorCache = {
+    count: countRow.count,
+    ids: rows.map((row) => row.internal_id),
+    blobs: rows.map((row) => row.vector),
+  };
+
+  vectorCache.set(type, fresh);
+
+  return fresh;
+}
+
+/**
+ * ranks recommendations against a taste profile
+ * dense cosine prefilters the type partition to the closest PREFILTER_K
+ * works, those stage the pool directly instead of the feature union scan,
+ * then the sparse blocks score through the same sql aggregates as similar
+ *
+ * @param db - open catalog database
+ * @param taste - the taste profile from loadTasteVector
+ * @param options - weights plus filters
+ * @returns ranked recs, best first
+ */
+export async function rankForYou(
+  db: Kysely<Database>,
+  taste: TasteVector,
+  options: ForYouOptions,
+): Promise<RecResult[]> {
+  const cache = await loadVectors(db, taste.type);
+
+  if (cache.ids.length === 0) {
+    return [];
+  }
+
+  const scores = new Float32Array(cache.ids.length);
+  const scratch = new Float32Array(EMBED_DIMS);
+
+  for (let i = 0; i < cache.ids.length; i += 1) {
+    dequantizeVector(cache.blobs[i], scratch);
+
+    let dot = 0;
+
+    for (let d = 0; d < EMBED_DIMS; d += 1) {
+      dot += taste.dense[d] * scratch[d];
+    }
+
+    scores[i] = dot;
+  }
+
+  const order = cache.ids
+    .map((_, index) => index)
+    .sort((left, right) => scores[right] - scores[left])
+    .slice(0, Math.min(PREFILTER_K, cache.ids.length));
+
+  poolSeq += 1;
+  const pool = `rec_pool_f${poolSeq.toString(36)}`;
+
+  try {
+    await sql`create temp table ${sql.raw(pool)} (id integer primary key)`.execute(
+      db,
+    );
+
+    for (let offset = 0; offset < order.length; offset += POOL_BATCH) {
+      const values = sql.join(
+        order
+          .slice(offset, offset + POOL_BATCH)
+          .map((index) => sql`(${cache.ids[index]})`),
+        sql`, `,
+      );
+
+      await sql`insert or ignore into ${sql.raw(pool)} (id) values ${values}`.execute(
+        db,
+      );
+    }
+
+    const libraryRows = await db
+      .selectFrom("library")
+      .innerJoin("media", "media.internal_id", "library.internal_id")
+      .select("library.internal_id")
+      .where("media.type", "=", taste.type)
+      .execute();
+
+    await removeFromPool(
+      db,
+      pool,
+      libraryRows.map((row) => row.internal_id),
+    );
+
+    if (options.nsfw !== true) {
+      await removeAdult(db, pool);
+    }
+
+    if (options.filters !== undefined) {
+      await filterPool(db, pool, options.filters);
+    }
+
+    const aggregates = await scorePool(db, pool, taste.blocks);
+    const cosineById = new Map<number, number>();
+
+    for (const index of order) {
+      cosineById.set(cache.ids[index], scores[index]);
+    }
+
+    const poolRows = await sql<{
+      id: number;
+    }>`select id from ${sql.raw(pool)}`.execute(db);
+
+    const ranked = poolRows.rows
+      .map((row) => {
+        const dense = cosineById.get(row.id) ?? 0;
+        const counts = aggregates.get(row.id) ?? {
+          genres: { shared: 0, total: 0 },
+          tags: { wsum: 0, shared: 0 },
+          studios: { shared: 0, total: 0 },
+          staff: { shared: 0, total: 0 },
+        };
+        const breakdown = aggregateBreakdown(
+          taste.blocks,
+          counts,
+          options.weights,
+        );
+
+        return {
+          internalId: row.id,
+          dense,
+          total: breakdown.total + options.weights.dense * dense,
+        };
+      })
+      .sort((left, right) => right.total - left.total)
+      .slice(0, options.limit ?? 50);
+
+    const ids = ranked.map((row) => row.internalId);
+
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const featureMaps = await loadFeatureMaps(db, ids);
+    const rows = await loadRows(db, ids);
+    const denseById = new Map(ranked.map((row) => [row.internalId, row.dense]));
+    const results: RecResult[] = [];
+
+    for (const row of rows) {
+      const blocks = featureMaps.get(row.internal_id) ?? {
+        genres: new Set<string>(),
+        tags: new Map<string, number | null>(),
+        studios: new Set<string>(),
+        staff: new Set<string>(),
+      };
+
+      results.push({
+        internalId: row.internal_id,
+        provider: row.provider,
+        externalId: row.external_id,
+        title: row.title_english ?? row.title_romaji ?? row.title_native,
+        coverUrl: row.cover_url,
+        isAdult: row.is_adult === 1,
+        score: row.score,
+        popularity: row.popularity,
+        type: row.type,
+        dense: denseById.get(row.internal_id),
+        breakdown: scoreBreakdown(taste.blocks, blocks, options.weights),
+      });
+    }
+
+    results.sort(
+      (left, right) =>
+        right.breakdown.total +
+        options.weights.dense * (right.dense ?? 0) -
+        (left.breakdown.total + options.weights.dense * (left.dense ?? 0)),
+    );
+
+    return results;
+  } finally {
+    await dropPool(db, pool);
+  }
 }

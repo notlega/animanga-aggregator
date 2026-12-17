@@ -31,6 +31,13 @@ export interface RecResult {
 
   /** absolute popularity count or null */
   popularity: number | null;
+
+  /** catalog type, set by the forYou ranking only */
+  type?: string;
+
+  /** cosine against a taste vector, set by the forYou ranking only */
+  dense?: number;
+
   breakdown: {
     genres: number;
     tags: number;
@@ -60,7 +67,7 @@ export interface RecOptions {
   limit?: number;
 }
 
-interface CandidateRow {
+export interface CandidateRow {
   internal_id: number;
   provider: string;
   external_id: string;
@@ -71,6 +78,7 @@ interface CandidateRow {
   cover_url: string | null;
   score: number | null;
   popularity: number | null;
+  type: string;
 }
 
 interface SourceWork {
@@ -140,7 +148,7 @@ async function franchiseIds(
  * @param pool - the pool temp table name
  * @param ids - internal ids to drop
  */
-async function removeFromPool(
+export async function removeFromPool(
   db: Kysely<Database>,
   pool: string,
   ids: number[],
@@ -164,7 +172,7 @@ async function removeFromPool(
  * @param ids - ranked internal ids
  * @returns the media rows
  */
-async function loadRows(
+export async function loadRows(
   db: Kysely<Database>,
   ids: number[],
 ): Promise<CandidateRow[]> {
@@ -185,6 +193,7 @@ async function loadRows(
       "cover_url",
       "score",
       "popularity",
+      "type",
     ])
     .where("internal_id", "in", ids)
     .execute();
