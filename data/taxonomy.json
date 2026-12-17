@@ -128,6 +128,20 @@
       }
     },
     {
+      "id": "adventurers",
+      "name": "Adventurers",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Adventurers"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
       "id": "advertisement",
       "name": "Advertisement",
       "kind": "tag",
@@ -716,6 +730,20 @@
       }
     },
     {
+      "id": "bara",
+      "name": "Bara",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Bara"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
       "id": "baseball",
       "name": "Baseball",
       "kind": "tag",
@@ -781,6 +809,20 @@
         "anilist": ["Bisexual"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bishounen",
+      "name": "Bishounen",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Bishounen"],
         "anidb": [],
         "comick": []
       }
@@ -949,6 +991,20 @@
         "anilist": ["Brainwashing"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "bromance",
+      "name": "Bromance",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Bromance"],
         "anidb": [],
         "comick": []
       }
@@ -1789,6 +1845,20 @@
         "anilist": [],
         "mal": [],
         "mangabaka": ["Doujinshi"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "doujinshika",
+      "name": "Doujinshika",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Doujinshika"],
         "anidb": [],
         "comick": []
       }
@@ -2802,6 +2872,20 @@
       }
     },
     {
+      "id": "gyaruo",
+      "name": "Gyaruo",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Gyaruo"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
       "id": "hair-pulling",
       "name": "Hair Pulling",
       "kind": "tag",
@@ -2979,6 +3063,20 @@
         "anilist": ["Horticulture"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "host",
+      "name": "Host",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Host"],
         "anidb": [],
         "comick": []
       }
@@ -3455,6 +3553,20 @@
         "anilist": ["Mafia"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "mage-protagonist",
+      "name": "Mage Protagonist",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Mage Protagonist"],
         "anidb": [],
         "comick": []
       }
@@ -4211,6 +4323,20 @@
         "anilist": ["Office Lady"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "official-english-uncensored",
+      "name": "Official English Uncensored",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Official English Uncensored"],
         "anidb": [],
         "comick": []
       }
@@ -5023,6 +5149,20 @@
         "anilist": ["Satire"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "scars",
+      "name": "Scars",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Scars"],
         "anidb": [],
         "comick": []
       }
@@ -6092,6 +6232,20 @@
       }
     },
     {
+      "id": "uncensored-version-available",
+      "name": "Uncensored Version Available",
+      "kind": "tag",
+      "adult": true,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Uncensored Version Available"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
       "id": "unrequited-love",
       "name": "Unrequited Love",
       "kind": "tag",
@@ -6325,6 +6479,20 @@
         "anilist": ["War"],
         "mal": [],
         "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "water-sports",
+      "name": "Water Sports",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Water Sports"],
         "anidb": [],
         "comick": []
       }
