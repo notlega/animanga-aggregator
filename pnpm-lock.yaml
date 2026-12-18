@@ -65,6 +65,9 @@ importers:
       minisearch:
         specifier: ^7.2.0
         version: 7.2.0
+      onnxruntime-common:
+        specifier: 1.30.0
+        version: 1.30.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
