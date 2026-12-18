@@ -1,19 +1,13 @@
+import { availableParallelism } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Worker } from "node:worker_threads";
 import { openDb } from "@db/connection";
 import type { Database } from "@db/types";
 import { runCli } from "@libs/cli";
 import { loadConfig } from "@libs/config";
-import { embedTexts } from "@recs/embed-model";
-import { buildEmbedText, type EmbedWork } from "@recs/embed-text";
-import { quantizeVector } from "@recs/embeddings";
-import { loadFeatureMaps } from "@recs/features";
-import type { FeatureBlocks } from "@recs/score";
-import { type Kysely, sql } from "kysely";
-
-/** works per onnx batch, runtime likes 32 to 128 */
-const EMBED_BATCH = 256;
-
-/** works per text + write cycle */
-const CHUNK = 500;
+import type { Kysely } from "kysely";
+import { sql } from "kysely";
 
 const helpMessage = `
 USAGE: embed:db [--full] [--help]
@@ -26,10 +20,22 @@ embeds the catalog into the media_embeddings table
 the table is empty after every rebuild from jsonl, so a rebuild needs a full
 pass; delta mode picks up new works on a live database
 
+one worker runs per cpu core on a round-robin slice of the ids
+
 EXAMPLES:
   pnpm embed:db
   pnpm embed:db --full
 `;
+
+interface WorkerData {
+  dbPath: string;
+  shard: number;
+  ids: number[];
+}
+
+interface WorkerMessage {
+  done: number;
+}
 
 /**
  * collects the ids to embed, everything for full mode, the missing rows
@@ -67,55 +73,25 @@ async function targetIds(
 }
 
 /**
- * builds the embed texts for one chunk of ids
+ * prints the running rate and eta
  *
- * @param db - open catalog database
- * @param ids - the chunk ids
- * @returns one text per id, same order
+ * @param done - works embedded so far
+ * @param total - works to embed
+ * @param started - epoch ms of the pass start
  */
-async function chunkTexts(
-  db: Kysely<Database>,
-  ids: number[],
-): Promise<string[]> {
-  const rows = await db
-    .selectFrom("media")
-    .select([
-      "internal_id",
-      "title_romaji",
-      "title_english",
-      "title_native",
-      "synopsis",
-    ])
-    .where("internal_id", "in", ids)
-    .execute();
+function reportProgress(done: number, total: number, started: number): void {
+  const elapsed = (Date.now() - started) / 1000;
+  const rate = done / elapsed;
+  const remaining = total - done;
+  const etaMinutes = rate > 0 ? Math.round(remaining / rate / 60) : null;
 
-  const maps = await loadFeatureMaps(db, ids);
-  const byId = new Map(rows.map((row) => [row.internal_id, row]));
+  const eta = etaMinutes === null ? "" : `, eta ${etaMinutes}m`;
 
-  return ids.map((id) => {
-    const row = byId.get(id);
-    const blocks: FeatureBlocks = maps.get(id) ?? {
-      genres: new Set<string>(),
-      tags: new Map<string, number | null>(),
-      studios: new Set<string>(),
-      staff: new Set<string>(),
-    };
-
-    const work: EmbedWork = {
-      titleRomaji: row?.title_romaji ?? null,
-      titleEnglish: row?.title_english ?? null,
-      titleNative: row?.title_native ?? null,
-      synopsis: row?.synopsis ?? null,
-      genres: [...blocks.genres],
-      tags: [...blocks.tags].map(([tagId, rank]) => ({ id: tagId, rank })),
-    };
-
-    return buildEmbedText(work);
-  });
+  console.info(`embedded ${done}/${total} (${rate.toFixed(0)}/s${eta})`);
 }
 
 /**
- * runs the embed pass
+ * runs the embed pass, one worker thread per cpu core
  *
  * @param argv - process.argv.slice(2)
  * @returns the process exit code
@@ -129,82 +105,90 @@ async function main(argv: string[]): Promise<number> {
 
   const full = argv.includes("--full");
   const config = loadConfig();
-  const db = await openDb(`${config.dataDir}/animanga.db`);
+  const dbPath = path.resolve(`${config.dataDir}/animanga.db`);
+
+  const collector = await openDb(`${config.dataDir}/animanga.db`);
+
+  let ids: number[];
 
   try {
-    const ids = await targetIds(db, full);
+    ids = await targetIds(collector, full);
+  } finally {
+    await collector.destroy();
+  }
 
-    if (ids.length === 0) {
-      console.info("nothing to embed");
-
-      return 0;
-    }
-
-    const started = Date.now();
-    let done = 0;
-    let modelReady = false;
-
-    console.info(
-      `embedding ${ids.length} works (${full ? "full" : "delta"} mode)`,
-    );
-
-    for (let offset = 0; offset < ids.length; offset += CHUNK) {
-      const chunk = ids.slice(offset, offset + CHUNK);
-      const texts = await chunkTexts(db, chunk);
-
-      try {
-        for (let batch = 0; batch < chunk.length; batch += EMBED_BATCH) {
-          const batchIds = chunk.slice(batch, batch + EMBED_BATCH);
-          const batchTexts = texts.slice(batch, batch + EMBED_BATCH);
-
-          const vectors = await embedTexts(batchTexts);
-
-          if (!modelReady) {
-            modelReady = true;
-
-            const seconds = ((Date.now() - started) / 1000).toFixed(0);
-
-            console.info(`model ready in ${seconds}s`);
-          }
-
-          await db
-            .insertInto("media_embeddings")
-            .values(
-              vectors.map((vector, index) => ({
-                internal_id: batchIds[index],
-                vector: quantizeVector(vector),
-              })),
-            )
-            .execute();
-
-          done += batchIds.length;
-        }
-      } catch (error) {
-        console.error(`failed at work ${done + 1} of ${ids.length}`);
-
-        throw error;
-      }
-
-      const elapsed = (Date.now() - started) / 1000;
-      const rate = done / elapsed;
-      const remaining = ids.length - done;
-      const etaMinutes = rate > 0 ? Math.round(remaining / rate / 60) : null;
-
-      const eta = etaMinutes === null ? "" : `, eta ${etaMinutes}m`;
-
-      console.info(
-        `embedded ${done}/${ids.length} (${rate.toFixed(0)}/s${eta})`,
-      );
-    }
-
-    const seconds = ((Date.now() - started) / 1000).toFixed(0);
-
-    console.info(`embedded ${ids.length} works in ${seconds}s`);
+  if (ids.length === 0) {
+    console.info("nothing to embed");
 
     return 0;
-  } finally {
-    await db.destroy();
   }
+
+  const started = Date.now();
+  let done = 0;
+
+  const workerCount = Math.max(1, availableParallelism());
+  const workerFile = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "embed-worker.ts",
+  );
+
+  console.info(
+    `embedding ${ids.length} works with ${workerCount} workers (${full ? "full" : "delta"} mode)`,
+  );
+
+  const workers = Array.from({ length: workerCount }, (_, shard) => {
+    const worker = new Worker(workerFile, {
+      workerData: {
+        dbPath,
+        shard,
+        ids: ids.filter((id) => id % workerCount === shard),
+      } satisfies WorkerData,
+    });
+
+    worker.on("message", (message: WorkerMessage) => {
+      done += message.done;
+
+      reportProgress(done, ids.length, started);
+    });
+
+    return worker;
+  });
+
+  const results = await Promise.allSettled(
+    workers.map(
+      (worker) =>
+        new Promise<void>((resolve, reject) => {
+          worker.on("error", reject);
+          worker.on("exit", (code) => {
+            if (code !== 0) {
+              reject(new Error(`worker exited with code ${code}`));
+            } else {
+              resolve();
+            }
+          });
+        }),
+    ),
+  );
+
+  const failed = results.find(
+    (result): result is PromiseRejectedResult => result.status === "rejected",
+  );
+
+  if (failed) {
+    for (const worker of workers) {
+      await worker.terminate();
+    }
+
+    console.error(`embed pass failed: ${String(failed.reason)}`);
+
+    return 1;
+  }
+
+  const seconds = ((Date.now() - started) / 1000).toFixed(0);
+
+  console.info(`embedded ${done} works in ${seconds}s`);
+
+  return 0;
 }
 
 runCli(() => main(process.argv.slice(2)));
