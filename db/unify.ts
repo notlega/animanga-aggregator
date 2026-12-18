@@ -26,6 +26,9 @@ export interface UnifyPlan {
   /** review queue rows whose candidates or resolution change */
   queueRows: number;
 
+  /** member vectors re-homed onto canonical rows, 0 without --prune */
+  embeddingRows: number;
+
   /** rows pruned, 0 without --prune */
   pruned: number;
 }
@@ -297,6 +300,39 @@ async function remapUserData(
 }
 
 /**
+ * re-homes member embeddings onto their canonical row
+ *
+ * only runs under --prune: without pruning the member rows survive and their
+ * vectors stay valid, so moving them would force a re-embed. tombstoned
+ * members keep their library references but lose the vector; the next delta
+ * pass re-embeds them
+ *
+ * @param trx - the unify transaction
+ * @returns the count of re-homed vectors
+ */
+async function remapEmbeddings(trx: Transaction<Database>): Promise<number> {
+  const result = await sql`
+    insert into media_embeddings (internal_id, vector)
+    select m.canonical, e.vector
+    from media_embeddings e
+    join unify_members m on m.member = e.internal_id
+    where not exists (
+      select 1 from media_embeddings c where c.internal_id = m.canonical
+    )
+    on conflict do nothing
+  `.execute(trx);
+
+  const inserted = Number(result.numAffectedRows ?? 0n);
+
+  await sql`
+    delete from media_embeddings
+    where internal_id in (select member from unify_members)
+  `.execute(trx);
+
+  return inserted;
+}
+
+/**
  * stages the member to canonical mapping in a temp table
  *
  * one table serves the merge and prune passes as a join side, so neither
@@ -466,7 +502,14 @@ async function planRemaps(
     }
   }
 
-  return { components, libraryRows, sourceRows, queueRows, pruned: 0 };
+  return {
+    components,
+    libraryRows,
+    sourceRows,
+    queueRows,
+    embeddingRows: 0,
+    pruned: 0,
+  };
 }
 
 /**
@@ -508,6 +551,7 @@ export async function unify(
     }
 
     const counts = await remapUserData(trx, remap);
+    let embeddingRows = 0;
 
     if (remap.size > 0) {
       await stageRemap(trx, remap);
@@ -517,6 +561,7 @@ export async function unify(
 
       if (options.prune) {
         await pruneMembers(trx);
+        embeddingRows = await remapEmbeddings(trx);
 
         console.info(`pruned ${remap.size} rows`);
       }
@@ -524,6 +569,11 @@ export async function unify(
       await sql`drop table if exists unify_members`.execute(trx);
     }
 
-    return { components, ...counts, pruned: options.prune ? remap.size : 0 };
+    return {
+      components,
+      ...counts,
+      embeddingRows,
+      pruned: options.prune ? remap.size : 0,
+    };
   });
 }

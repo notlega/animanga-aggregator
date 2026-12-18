@@ -243,15 +243,31 @@ describe("unify", () => {
         .executeTakeFirstOrThrow()
     ).internal_id;
 
+    await db
+      .insertInto("media_embeddings")
+      .values({ internal_id: mangaId, vector: Buffer.alloc(388, 7) })
+      .execute();
+
     const plan = await unify(db, { apply: true, prune: true });
 
     expect(plan.pruned).toBe(1);
+    expect(plan.embeddingRows).toBe(1);
 
     const media = await db.selectFrom("media").selectAll().execute();
     const ids = await db.selectFrom("media_ids").selectAll().execute();
 
     expect(media).toHaveLength(1);
     expect(media[0].internal_id).not.toBe(mangaId);
+
+    // the member's vector lands on the canonical row, the member row is gone
+    const vectors = await db
+      .selectFrom("media_embeddings")
+      .selectAll()
+      .execute();
+
+    expect(vectors).toHaveLength(1);
+    expect(vectors[0].internal_id).toBe(media[0].internal_id);
+    expect(vectors[0].vector.length).toBe(388);
 
     const claims = ids.map((id) => `${id.provider}:${id.external_id}`).sort();
 

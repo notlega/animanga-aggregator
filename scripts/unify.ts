@@ -49,6 +49,7 @@ async function main(argv: string[]): Promise<number> {
     console.info(`library rows: ${plan.libraryRows}`);
     console.info(`library source rows: ${plan.sourceRows}`);
     console.info(`review queue rows: ${plan.queueRows}`);
+    console.info(`embedding rows: ${plan.embeddingRows}`);
     console.info(`pruned: ${plan.pruned}`);
 
     if (!apply) {
