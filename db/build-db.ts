@@ -211,7 +211,7 @@ async function ingestChunk(
 
     await writeFeatureRows(trx, planned);
 
-    if (planned.length > 0) {
+    if (ctx.pruneSeen === true && planned.length > 0) {
       await trx
         .insertInto("build_seen" as never)
         .values(
@@ -300,7 +300,7 @@ async function main(): Promise<number> {
 
   let partial = false;
   const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
-  const ctx: IngestContext = { db, taxonomy, stats };
+  const ctx: IngestContext = { db, taxonomy, stats, pruneSeen: prune };
 
   const sources = [
     ["anilist", "anime"],

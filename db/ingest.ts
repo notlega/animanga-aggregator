@@ -24,6 +24,9 @@ export interface PlanContext {
 export interface IngestContext extends PlanContext {
   /** database handle */
   db: Kysely<Database>;
+
+  /** record ingested ids into the build_seen temp table, only under --prune */
+  pruneSeen?: boolean;
 }
 
 /** feature rows per bulk insert statement, inside the bound-variable cap */
