@@ -23,6 +23,8 @@ jobs:
 
       - uses: ./.github/actions/setup-project
 
+      - uses: ./.github/actions/write-crawl-config
+
       - name: download the staged database
         env:
           GH_TOKEN: ${{ github.token }}
