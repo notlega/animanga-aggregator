@@ -142,32 +142,59 @@ async function main(argv: string[]): Promise<number> {
 
     const started = Date.now();
     let done = 0;
+    let modelReady = false;
+
+    console.info(
+      `embedding ${ids.length} works (${full ? "full" : "delta"} mode)`,
+    );
 
     for (let offset = 0; offset < ids.length; offset += CHUNK) {
       const chunk = ids.slice(offset, offset + CHUNK);
       const texts = await chunkTexts(db, chunk);
 
-      for (let batch = 0; batch < chunk.length; batch += EMBED_BATCH) {
-        const batchIds = chunk.slice(batch, batch + EMBED_BATCH);
-        const batchTexts = texts.slice(batch, batch + EMBED_BATCH);
-        const vectors = await embedTexts(batchTexts);
+      try {
+        for (let batch = 0; batch < chunk.length; batch += EMBED_BATCH) {
+          const batchIds = chunk.slice(batch, batch + EMBED_BATCH);
+          const batchTexts = texts.slice(batch, batch + EMBED_BATCH);
 
-        await db
-          .insertInto("media_embeddings")
-          .values(
-            vectors.map((vector, index) => ({
-              internal_id: batchIds[index],
-              vector: quantizeVector(vector),
-            })),
-          )
-          .execute();
+          const vectors = await embedTexts(batchTexts);
 
-        done += batchIds.length;
+          if (!modelReady) {
+            modelReady = true;
+
+            const seconds = ((Date.now() - started) / 1000).toFixed(0);
+
+            console.info(`model ready in ${seconds}s`);
+          }
+
+          await db
+            .insertInto("media_embeddings")
+            .values(
+              vectors.map((vector, index) => ({
+                internal_id: batchIds[index],
+                vector: quantizeVector(vector),
+              })),
+            )
+            .execute();
+
+          done += batchIds.length;
+        }
+      } catch (error) {
+        console.error(`failed at work ${done + 1} of ${ids.length}`);
+
+        throw error;
       }
 
-      const rate = (done / ((Date.now() - started) / 1000)).toFixed(0);
+      const elapsed = (Date.now() - started) / 1000;
+      const rate = done / elapsed;
+      const remaining = ids.length - done;
+      const etaMinutes = rate > 0 ? Math.round(remaining / rate / 60) : null;
 
-      console.info(`embedded ${done}/${ids.length} (${rate}/s)`);
+      const eta = etaMinutes === null ? "" : `, eta ${etaMinutes}m`;
+
+      console.info(
+        `embedded ${done}/${ids.length} (${rate.toFixed(0)}/s${eta})`,
+      );
     }
 
     const seconds = ((Date.now() - started) / 1000).toFixed(0);
