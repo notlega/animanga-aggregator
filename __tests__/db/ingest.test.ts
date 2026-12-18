@@ -307,4 +307,48 @@ describe("ingestEntry", () => {
     expect(tags.find((t) => t.raw === "Mystery")?.canonical_id).toBeNull();
     expect(people).toHaveLength(2);
   });
+
+  it("appends provenance tags to the synopsis", async () => {
+    await ingestEntry(
+      {
+        ...entry(1),
+        synopsis: "A space mystery.",
+        tags: [
+          { name: "Space", rank: 90 },
+          { name: "Adapted to Anime", rank: null },
+          { name: "Based on a Web Novel", rank: null },
+        ],
+      },
+      ctx,
+    );
+
+    const media = await db.selectFrom("media").selectAll().execute();
+
+    expect(media[0].synopsis).toBe(
+      "A space mystery. adapted to anime. based on a web novel.",
+    );
+  });
+
+  it("builds a provenance-only synopsis when the provider sent none", async () => {
+    await ingestEntry(
+      {
+        ...entry(1),
+        synopsis: null,
+        tags: [{ name: "Award-Nominated Work", rank: null }],
+      },
+      ctx,
+    );
+
+    const media = await db.selectFrom("media").selectAll().execute();
+
+    expect(media[0].synopsis).toBe("award-nominated work.");
+  });
+
+  it("keeps the synopsis untouched when no provenance tag matches", async () => {
+    await ingestEntry({ ...entry(1), synopsis: "A space mystery." }, ctx);
+
+    const media = await db.selectFrom("media").selectAll().execute();
+
+    expect(media[0].synopsis).toBe("A space mystery.");
+  });
 });

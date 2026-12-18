@@ -32,6 +32,12 @@ export interface IngestContext extends PlanContext {
 /** feature rows per bulk insert statement, inside the bound-variable cap */
 const WRITE_CHUNK = 4000;
 
+/** raw tag prefixes that describe production provenance, not aboutness */
+const PROVENANCE_PATTERN = /^(Adapted to|Based on)\b/;
+
+/** exact raw labels that carry provenance, compared lowercase */
+const PROVENANCE_EXACT = new Set(["award-nominated work"]);
+
 /** one entry's planned writes, internal ids unresolved until the media upsert */
 export interface PlannedEntry {
   /** media row to upsert on (provider, external_id) */
@@ -53,6 +59,37 @@ export interface PlannedEntry {
 
   /** staff and studio rows */
   peopleRows: { person: string; role: string }[];
+}
+
+/**
+ * appends provenance labels to a synopsis as a trailing sentence chain
+ *
+ * the raw jsonl synopsis stays untouched, so rebuilds recompute the tail on
+ * the clean value and never stack. labels lowercase verbatim, provider
+ * casing dropped at the sentence boundary
+ *
+ * @param synopsis - the provider synopsis, null when the provider sent none
+ * @param tags - the entry's raw tag labels
+ * @returns the synopsis with the provenance chain, or the input unchanged
+ */
+function synopsisWithProvenance(
+  synopsis: string | null,
+  tags: string[],
+): string | null {
+  const labels = tags.filter(
+    (tag) =>
+      PROVENANCE_PATTERN.test(tag) || PROVENANCE_EXACT.has(tag.toLowerCase()),
+  );
+
+  if (labels.length === 0) {
+    return synopsis;
+  }
+
+  const clean = synopsis === null || synopsis === "" ? "" : synopsis.trimEnd();
+  const prefix =
+    clean === "" ? "" : `${clean}${/[.!?]$/.test(clean) ? "" : "."} `;
+
+  return `${prefix}${labels.map((label) => label.toLowerCase()).join(". ")}.`;
 }
 
 /**
@@ -149,7 +186,10 @@ export function planEntry(
       title_romaji: entry.titles.romaji === "" ? null : entry.titles.romaji,
       title_english: entry.titles.english,
       title_native: entry.titles.native,
-      synopsis: entry.synopsis,
+      synopsis: synopsisWithProvenance(
+        entry.synopsis,
+        entry.tags.map((tag) => tag.name),
+      ),
       format: entry.format,
       status: entry.status,
       season_year: entry.seasonYear,
