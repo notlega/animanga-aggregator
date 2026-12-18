@@ -126,7 +126,7 @@ async function main(argv: string[]): Promise<number> {
   const started = Date.now();
   let done = 0;
 
-  const workerCount = Math.max(1, availableParallelism());
+  const workerCount = Math.max(1, Math.floor(availableParallelism() / 2));
   const workerFile = path.join(
     path.dirname(fileURLToPath(import.meta.url)),
     "embed-worker.ts",

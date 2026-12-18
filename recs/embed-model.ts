@@ -11,7 +11,10 @@ let embedder: FeatureExtractionPipeline | null = null;
 /**
  * loads the bge small int8 onnx model once per process
  * device is pinned to cpu because auto fails hard on linux runners without
- * cuda, and q8 loads the 34mb model_quantized.onnx weights
+ * cuda, and q8 loads the 34mb model_quantized.onnx weights; each session
+ * runs two intra-op threads because one worker per two cores keeps every
+ * core busy while the session count, and with it the memory arenas, stays
+ * at half of what one-thread-per-core fan-out would spawn
  *
  * @returns the shared feature extraction pipeline
  */
@@ -25,6 +28,7 @@ export async function loadEmbedder(): Promise<FeatureExtractionPipeline> {
       {
         dtype: "q8",
         device: "cpu",
+        session_options: { intraOpNumThreads: 2, interOpNumThreads: 1 },
       },
     );
   }

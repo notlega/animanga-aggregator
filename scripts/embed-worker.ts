@@ -8,8 +8,14 @@ import { loadFeatureMaps } from "@recs/features";
 import type { FeatureBlocks } from "@recs/score";
 import type { Kysely } from "kysely";
 
-/** works per onnx batch, sliced from the sorted chunk */
-const EMBED_BATCH = 256;
+/** estimated tokens per onnx batch, measured arena cost lands near 3gb per session */
+const BATCH_TOKENS = 16384;
+
+/** conservative chars to token estimate for the budget */
+const CHARS_PER_TOKEN = 3;
+
+/** model context window, the longest a single text can cost */
+const MAX_TOKENS = 512;
 
 /** works per text + write cycle */
 const CHUNK = 500;
@@ -22,6 +28,44 @@ interface WorkerData {
 
 interface WorkerMessage {
   done: number;
+}
+
+/**
+ * splits the length-sorted order into batches that stay inside the token
+ * budget, so short texts batch big and long texts batch small
+ *
+ * @param order - chunk indexes sorted by text length, longest first
+ * @param texts - one text per chunk id
+ * @returns batches of indexes, every batch inside the token budget
+ */
+function batchByTokens(order: number[], texts: string[]): number[][] {
+  const batches: number[][] = [];
+
+  let batch: number[] = [];
+  let tokens = 0;
+
+  for (const index of order) {
+    const cost = Math.min(
+      MAX_TOKENS,
+      Math.ceil(texts[index].length / CHARS_PER_TOKEN),
+    );
+
+    if (batch.length > 0 && tokens + cost > BATCH_TOKENS) {
+      batches.push(batch);
+
+      batch = [];
+      tokens = 0;
+    }
+
+    batch.push(index);
+    tokens += cost;
+  }
+
+  if (batch.length > 0) {
+    batches.push(batch);
+  }
+
+  return batches;
 }
 
 /**
@@ -93,8 +137,7 @@ try {
       .sort((a, b) => texts[b].length - texts[a].length);
 
     try {
-      for (let batch = 0; batch < order.length; batch += EMBED_BATCH) {
-        const batchIndexes = order.slice(batch, batch + EMBED_BATCH);
+      for (const batchIndexes of batchByTokens(order, texts)) {
         const batchTexts = batchIndexes.map((index) => texts[index]);
 
         const vectors = await embedTexts(batchTexts);
