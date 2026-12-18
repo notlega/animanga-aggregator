@@ -10,7 +10,7 @@ import type { FeatureBlocks } from "@recs/score";
 import { type Kysely, sql } from "kysely";
 
 /** works per onnx batch, runtime likes 32 to 128 */
-const EMBED_BATCH = 64;
+const EMBED_BATCH = 256;
 
 /** works per text + write cycle */
 const CHUNK = 500;
