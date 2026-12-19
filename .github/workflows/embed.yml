@@ -17,7 +17,10 @@ permissions:
 jobs:
   embed:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +41,68 @@ jobs:
           tar --zstd -xf data/animanga-db.tar.zst -C data
 
       - name: embed the catalog
-        run: pnpm embed:db
+        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 4
+
+      - name: repack the database
+        run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
+
+      - name: upload the shard database
+        uses: actions/upload-artifact@v4
+        with:
+          name: embedded-animanga-shard-${{ matrix.shard }}
+          path: data/animanga-db.tar.zst
+          retention-days: 14
+
+  merge:
+    needs: embed
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: download the staged database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$stage_run_id" ]; then
+            echo "no successful data-release run found" && exit 1
+          fi
+
+          gh run download "$stage_run_id" -n unenriched-animanga-db -D data
+          tar --zstd -xf data/animanga-db.tar.zst -C data
+
+      - name: download the shard databases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for shard in 0 1 2 3; do
+            gh run download "$GITHUB_RUN_ID" -n "embedded-animanga-shard-$shard" -D "shard-$shard"
+            tar --zstd -xf "shard-$shard/animanga-db.tar.zst" -C "shard-$shard"
+          done
+
+      - name: merge the shard embeddings
+        run: |
+          total_media=$(sqlite3 data/animanga.db "select count(*) from media")
+          sqlite3 data/animanga.db "
+            attach 'shard-0/animanga.db' as s0;
+            attach 'shard-1/animanga.db' as s1;
+            attach 'shard-2/animanga.db' as s2;
+            attach 'shard-3/animanga.db' as s3;
+            insert or replace into media_embeddings
+              select internal_id, vector from s0.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s1.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s2.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s3.media_embeddings;
+          "
+
+          total_embeddings=$(sqlite3 data/animanga.db "select count(*) from media_embeddings")
+          echo "merged $total_embeddings embeddings over $total_media works"
+
+          if [ "$total_embeddings" -ne "$total_media" ]; then
+            echo "embedding count does not cover the media count" && exit 1
+          fi
 
       - name: repack the database
         run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
