@@ -1,18 +1,15 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { openDb } from "@db/connection";
 import type { Database } from "@db/types";
-import { embedTexts } from "@recs/embed-model";
+import { embedTexts, tokenCounts } from "@recs/embed-model";
 import { buildEmbedText, type EmbedWork } from "@recs/embed-text";
 import { quantizeVector } from "@recs/embeddings";
 import { loadFeatureMaps } from "@recs/features";
 import type { FeatureBlocks } from "@recs/score";
 import type { Kysely } from "kysely";
 
-/** estimated tokens per onnx batch, measured arena cost lands near 3gb per session */
+/** tokens per onnx batch, real counts, the peak arena cost lands near 3gb per session */
 const BATCH_TOKENS = 16384;
-
-/** conservative chars to token estimate for the budget */
-const CHARS_PER_TOKEN = 3;
 
 /** model context window, the longest a single text can cost */
 const MAX_TOKENS = 512;
@@ -31,24 +28,21 @@ interface WorkerMessage {
 }
 
 /**
- * splits the length-sorted order into batches that stay inside the token
+ * splits the cost-sorted order into batches that stay inside the token
  * budget, so short texts batch big and long texts batch small
  *
- * @param order - chunk indexes sorted by text length, longest first
- * @param texts - one text per chunk id
+ * @param order - chunk indexes sorted by token cost, longest first
+ * @param costs - one real token count per chunk id
  * @returns batches of indexes, every batch inside the token budget
  */
-function batchByTokens(order: number[], texts: string[]): number[][] {
+function batchByTokens(order: number[], costs: number[]): number[][] {
   const batches: number[][] = [];
 
   let batch: number[] = [];
   let tokens = 0;
 
   for (const index of order) {
-    const cost = Math.min(
-      MAX_TOKENS,
-      Math.ceil(texts[index].length / CHARS_PER_TOKEN),
-    );
+    const cost = Math.min(MAX_TOKENS, costs[index]);
 
     if (batch.length > 0 && tokens + cost > BATCH_TOKENS) {
       batches.push(batch);
@@ -131,13 +125,14 @@ try {
   for (let offset = 0; offset < ids.length; offset += CHUNK) {
     const chunk = ids.slice(offset, offset + CHUNK);
     const texts = await chunkTexts(db, chunk);
+    const costs = await tokenCounts(texts);
 
     const order = texts
       .map((_, index) => index)
-      .sort((a, b) => texts[b].length - texts[a].length);
+      .sort((a, b) => costs[b] - costs[a]);
 
     try {
-      for (const batchIndexes of batchByTokens(order, texts)) {
+      for (const batchIndexes of batchByTokens(order, costs)) {
         const batchTexts = batchIndexes.map((index) => texts[index]);
 
         const vectors = await embedTexts(batchTexts);

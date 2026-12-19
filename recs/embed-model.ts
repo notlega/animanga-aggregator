@@ -8,6 +8,8 @@ import { EMBED_DIMS } from "./embeddings";
 
 let embedder: FeatureExtractionPipeline | null = null;
 
+type Tokenizer = (text: string) => { input_ids: { data: ArrayLike<number> } };
+
 /**
  * loads the bge small int8 onnx model once per process
  * device is pinned to cpu because auto fails hard on linux runners without
@@ -34,6 +36,28 @@ export async function loadEmbedder(): Promise<FeatureExtractionPipeline> {
   }
 
   return embedder;
+}
+
+/**
+ * counts real model tokens per text, the batching budget basis
+ *
+ * the char estimate undercounted cjk by up to 3x (kana runs ~0.9 chars per
+ * token, cjk synopses measure 2.15 mean vs 3.39 for ascii) and the oversized
+ * batches blew past runner memory at the mangabaka section, killing every
+ * pass at the same ~188k cumulative count
+ *
+ * @param texts - the texts to count, order preserved
+ * @returns one raw token count per text, uncapped
+ */
+export async function tokenCounts(texts: string[]): Promise<number[]> {
+  if (texts.length === 0) {
+    return [];
+  }
+
+  const model = await loadEmbedder();
+  const tokenizer = (model as unknown as { tokenizer: Tokenizer }).tokenizer;
+
+  return texts.map((text) => tokenizer(text).input_ids.data.length);
 }
 
 /**
