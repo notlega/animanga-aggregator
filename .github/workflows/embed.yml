@@ -19,8 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
+      fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
 
@@ -40,8 +41,12 @@ jobs:
           gh run download "$stage_run_id" -n unenriched-animanga-db -D data
           tar --zstd -xf data/animanga-db.tar.zst -C data
 
+      - name: sample memory
+        run: |
+          (while sleep 30; do free -m | awk 'NR==2 {print "mem sample: used "$3"mb available "$7"mb"}'; done) &
+
       - name: embed the catalog
-        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 4
+        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 8
 
       - name: repack the database
         run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
@@ -74,7 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for shard in 0 1 2 3; do
+          for shard in 0 1 2 3 4 5 6 7; do
             gh run download "$GITHUB_RUN_ID" -n "embedded-animanga-shard-$shard" -D "shard-$shard"
             tar --zstd -xf "shard-$shard/animanga-db.tar.zst" -C "shard-$shard"
           done
@@ -87,6 +92,10 @@ jobs:
             attach 'shard-1/animanga.db' as s1;
             attach 'shard-2/animanga.db' as s2;
             attach 'shard-3/animanga.db' as s3;
+            attach 'shard-4/animanga.db' as s4;
+            attach 'shard-5/animanga.db' as s5;
+            attach 'shard-6/animanga.db' as s6;
+            attach 'shard-7/animanga.db' as s7;
             insert or replace into media_embeddings
               select internal_id, vector from s0.media_embeddings;
             insert or replace into media_embeddings
@@ -95,6 +104,14 @@ jobs:
               select internal_id, vector from s2.media_embeddings;
             insert or replace into media_embeddings
               select internal_id, vector from s3.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s4.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s5.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s6.media_embeddings;
+            insert or replace into media_embeddings
+              select internal_id, vector from s7.media_embeddings;
           "
 
           total_embeddings=$(sqlite3 data/animanga.db "select count(*) from media_embeddings")
