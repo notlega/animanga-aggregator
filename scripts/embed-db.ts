@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -107,7 +108,7 @@ async function targetIds(
 }
 
 /**
- * prints the running rate and eta
+ * prints the running rate, eta and available memory
  *
  * @param done - works embedded so far
  * @param total - works to embed
@@ -121,7 +122,12 @@ function reportProgress(done: number, total: number, started: number): void {
 
   const eta = etaMinutes === null ? "" : `, eta ${etaMinutes}m`;
 
-  console.info(`embedded ${done}/${total} (${rate.toFixed(0)}/s${eta})`);
+  const mem = readFileSync("/proc/meminfo", "utf8");
+  const available = Number(/MemAvailable:\s+(\d+)/.exec(mem)?.[1] ?? 0) / 1024;
+
+  console.info(
+    `embedded ${done}/${total} (${rate.toFixed(0)}/s${eta}, mem avail ${available.toFixed(0)}mb)`,
+  );
 }
 
 /**
