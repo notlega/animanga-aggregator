@@ -1,7 +1,7 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { openDb } from "@db/connection";
 import type { Database } from "@db/types";
-import { embedTexts, tokenCounts } from "@recs/embed-model";
+import { embedTexts, recycleEmbedder, tokenCounts } from "@recs/embed-model";
 import { buildEmbedText, type EmbedWork } from "@recs/embed-text";
 import { quantizeVector } from "@recs/embeddings";
 import { loadFeatureMaps } from "@recs/features";
@@ -16,6 +16,9 @@ const MAX_TOKENS = 512;
 
 /** works per text + write cycle */
 const CHUNK = 500;
+
+/** chunks between session recycles, the ort arena never returns per-shape blocks */
+const RECYCLE_CHUNKS = 5;
 
 interface WorkerData {
   dbPath: string;
@@ -164,6 +167,15 @@ try {
     }
 
     parentPort?.postMessage({ done: chunk.length } satisfies WorkerMessage);
+
+    if (
+      (offset / CHUNK + 1) % RECYCLE_CHUNKS === 0 &&
+      offset + CHUNK < ids.length
+    ) {
+      await recycleEmbedder();
+
+      console.info(`worker ${shard} session recycled`);
+    }
   }
 } finally {
   await db.destroy();

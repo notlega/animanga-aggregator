@@ -11,7 +11,7 @@ let embedder: FeatureExtractionPipeline | null = null;
 type Tokenizer = (text: string) => { input_ids: { data: ArrayLike<number> } };
 
 /**
- * loads the bge small int8 onnx model once per process
+ * loads the bge small int8 onnx model, reloaded after each recycle
  * device is pinned to cpu because auto fails hard on linux runners without
  * cuda, and q8 loads the 34mb model_quantized.onnx weights; each session
  * runs one intra-op thread because two workers per two cores leaves the
@@ -42,9 +42,9 @@ export async function loadEmbedder(): Promise<FeatureExtractionPipeline> {
  * counts real model tokens per text, the batching budget basis
  *
  * the char estimate undercounted cjk by up to 3x (kana runs ~0.9 chars per
- * token, cjk synopses measure 2.15 mean vs 3.39 for ascii) and the oversized
- * batches blew past runner memory at the mangabaka section, killing every
- * pass at the same ~188k cumulative count
+ * token, cjk synopses measure 2.15 mean vs 3.39 for ascii); real counts also
+ * make every batch shape distinct, which is why the session needs periodic
+ * recycling - see recycleEmbedder
  *
  * @param texts - the texts to count, order preserved
  * @returns one raw token count per text, uncapped
@@ -58,6 +58,18 @@ export async function tokenCounts(texts: string[]): Promise<number[]> {
   const tokenizer = (model as unknown as { tokenizer: Tokenizer }).tokenizer;
 
   return texts.map((text) => tokenizer(text).input_ids.data.length);
+}
+
+/**
+ * releases the onnx sessions and their arena so the next load starts fresh
+ *
+ * the ort arena allocates a block per distinct batch shape and never returns
+ * one, so a long pass grows unbounded (measured ~43mb per worker per chunk
+ * locally); recycling every few chunks bounds the peak
+ */
+export async function recycleEmbedder(): Promise<void> {
+  await embedder?.dispose();
+  embedder = null;
 }
 
 /**
