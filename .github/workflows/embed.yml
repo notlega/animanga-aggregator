@@ -76,7 +76,7 @@ jobs:
           tar --zstd -xf data/animanga-db.tar.zst -C data
 
       - name: embed the catalog
-        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 16 --debug
+        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 16
 
       - name: repack the database
         if: always()
