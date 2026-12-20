@@ -30,10 +30,22 @@ jobs:
 
       - uses: ./.github/actions/write-crawl-config
 
-      - name: download the staged database
+      - name: download the base database
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          artifact="embedded-animanga-shard-${{ matrix.shard }}"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq ".artifacts[] | select(.name == \"$artifact\") | .id" | head -1)
+
+          if [ -n "$existing" ]; then
+            echo "resuming shard ${{ matrix.shard }} from artifact $existing"
+
+            gh api -L "repos/$GITHUB_REPOSITORY/actions/artifacts/$existing/zip" > "$RUNNER_TEMP/base.zip"
+            unzip -q "$RUNNER_TEMP/base.zip" -d data
+
+            exit 0
+          fi
+
           stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -z "$stage_run_id" ]; then
             echo "no successful data-release run found" && exit 1
@@ -58,6 +70,7 @@ jobs:
           name: embedded-animanga-shard-${{ matrix.shard }}
           path: data/animanga-db.tar.zst
           retention-days: 14
+          overwrite: true
 
   merge:
     needs: embed
