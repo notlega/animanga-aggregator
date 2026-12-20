@@ -89,7 +89,7 @@ async function targetIds(
 }
 
 /**
- * prints the running progress, rate, eta and available memory
+ * prints the running progress, rate, eta, available memory and memory pressure
  *
  * @param done - works embedded so far
  * @param total - works to embed
@@ -107,8 +107,13 @@ function reportProgress(done: number, total: number, started: number): void {
   const mem = readFileSync("/proc/meminfo", "utf8");
   const available = Number(/MemAvailable:\s+(\d+)/.exec(mem)?.[1] ?? 0) / 1024;
 
+  const psi = readFileSync("/proc/pressure/memory", "utf8").split("\n")[0];
+  const psiSome = /avg10=(\d+\.\d+)/.exec(psi)?.[1] ?? null;
+
+  const psiPart = psiSome === null ? "" : `, psi some ${psiSome}`;
+
   console.info(
-    `embedded ${done}/${total} (${percent}% at ${rate.toFixed(0)}/s${eta}, mem avail ${available.toFixed(0)}mb)`,
+    `embedded ${done}/${total} (${percent}% at ${rate.toFixed(0)}/s${eta}, mem avail ${available.toFixed(0)}mb${psiPart})`,
   );
 }
 
