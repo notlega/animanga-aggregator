@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { Worker } from "node:worker_threads";
 import { openDb } from "@db/connection";
 import type { Database } from "@db/types";
@@ -11,7 +12,7 @@ import type { Kysely } from "kysely";
 import { sql } from "kysely";
 
 const helpMessage = `
-USAGE: embed:db [--full] [--shard N] [--shards N] [--help]
+USAGE: embed:db [--full] [--shard N] [--shards N] [--debug] [--help]
 embeds the catalog into the media_embeddings table
 
   (none)      embeds works missing from the table
@@ -20,6 +21,7 @@ embeds the catalog into the media_embeddings table
               mod N shards equals this zero-based index
   --shards N  splits the pass into N slices so parallel runners each
               embed a disjoint set (default 1, no split)
+  --debug     prints per-chunk and per-batch trace lines
   --help      prints this message
 
 the table is empty after every rebuild from jsonl, so a rebuild needs a full
@@ -31,39 +33,18 @@ EXAMPLES:
   pnpm embed:db
   pnpm embed:db --full
   pnpm embed:db --shard 1 --shards 4
+  pnpm embed:db --shard 1 --shards 4 --debug
 `;
 
 interface WorkerData {
   dbPath: string;
   shard: number;
   ids: number[];
+  debug: boolean;
 }
 
 interface WorkerMessage {
   done: number;
-}
-
-/**
- * reads the integer value of a flag, both "--flag 1" and "--flag=1" forms
- *
- * @param argv - process.argv.slice(2)
- * @param flag - the flag to read
- * @returns the value, null when the flag is absent
- */
-function numberValue(argv: string[], flag: string): number | null {
-  const spaced = argv.indexOf(flag);
-
-  if (spaced !== -1 && spaced + 1 < argv.length) {
-    return Number(argv[spaced + 1]);
-  }
-
-  for (const arg of argv) {
-    if (arg.startsWith(`${flag}=`)) {
-      return Number(arg.slice(flag.length + 1));
-    }
-  }
-
-  return null;
 }
 
 /**
@@ -108,7 +89,7 @@ async function targetIds(
 }
 
 /**
- * prints the running rate, eta and available memory
+ * prints the running progress, rate, eta and available memory
  *
  * @param done - works embedded so far
  * @param total - works to embed
@@ -119,6 +100,7 @@ function reportProgress(done: number, total: number, started: number): void {
   const rate = done / elapsed;
   const remaining = total - done;
   const etaMinutes = rate > 0 ? Math.round(remaining / rate / 60) : null;
+  const percent = Math.floor((done / total) * 100);
 
   const eta = etaMinutes === null ? "" : `, eta ${etaMinutes}m`;
 
@@ -126,7 +108,7 @@ function reportProgress(done: number, total: number, started: number): void {
   const available = Number(/MemAvailable:\s+(\d+)/.exec(mem)?.[1] ?? 0) / 1024;
 
   console.info(
-    `embedded ${done}/${total} (${rate.toFixed(0)}/s${eta}, mem avail ${available.toFixed(0)}mb)`,
+    `embedded ${done}/${total} (${percent}% at ${rate.toFixed(0)}/s${eta}, mem avail ${available.toFixed(0)}mb)`,
   );
 }
 
@@ -137,15 +119,27 @@ function reportProgress(done: number, total: number, started: number): void {
  * @returns the process exit code
  */
 async function main(argv: string[]): Promise<number> {
-  if (argv.includes("--help")) {
+  const { values } = parseArgs({
+    argv,
+    options: {
+      full: { type: "boolean" },
+      debug: { type: "boolean", default: false },
+      help: { type: "boolean" },
+      shard: { type: "string" },
+      shards: { type: "string" },
+    },
+  });
+
+  if (values.help) {
     console.info(helpMessage);
 
     return 0;
   }
 
-  const full = argv.includes("--full");
-  const shard = numberValue(argv, "--shard") ?? 0;
-  const shards = numberValue(argv, "--shards") ?? 1;
+  const full = values.full === true;
+  const debug = values.debug;
+  const shard = values.shard === undefined ? 0 : Number(values.shard);
+  const shards = values.shards === undefined ? 1 : Number(values.shards);
 
   if (!Number.isInteger(shard) || !Number.isInteger(shards) || shards < 1) {
     console.error("shard and shards must be integers with shards at least 1");
@@ -194,11 +188,18 @@ async function main(argv: string[]): Promise<number> {
   );
 
   const workers = Array.from({ length: workerCount }, (_, lane) => {
+    const laneIds = ids.filter((id) => id % workerCount === lane);
+
+    if (debug) {
+      console.debug(`worker ${lane} owns ${laneIds.length} ids`);
+    }
+
     const worker = new Worker(workerFile, {
       workerData: {
         dbPath,
         shard: lane,
-        ids: ids.filter((id) => id % workerCount === lane),
+        ids: laneIds,
+        debug,
       } satisfies WorkerData,
     });
 

@@ -24,10 +24,24 @@ interface WorkerData {
   dbPath: string;
   shard: number;
   ids: number[];
+  debug: boolean;
 }
 
 interface WorkerMessage {
   done: number;
+}
+
+const { dbPath, shard, ids, debug } = workerData as WorkerData;
+
+/**
+ * prints a deep trace line when the pass runs with --debug
+ *
+ * @param message - the trace line
+ */
+function trace(message: string): void {
+  if (debug) {
+    console.debug(message);
+  }
 }
 
 /**
@@ -113,8 +127,6 @@ async function chunkTexts(
   });
 }
 
-const { dbPath, shard, ids } = workerData as WorkerData;
-
 if (ids.length === 0) {
   process.exit(0);
 }
@@ -127,18 +139,34 @@ let modelReady = false;
 try {
   for (let offset = 0; offset < ids.length; offset += CHUNK) {
     const chunk = ids.slice(offset, offset + CHUNK);
+    const chunkIndex = Math.floor(offset / CHUNK) + 1;
+    const chunkCount = Math.ceil(ids.length / CHUNK);
+
+    const fetchStart = performance.now();
     const texts = await chunkTexts(db, chunk);
+    const tokenizeStart = performance.now();
     const costs = await tokenCounts(texts);
+    const embedStart = performance.now();
 
     const order = texts
       .map((_, index) => index)
       .sort((a, b) => costs[b] - costs[a]);
 
-    try {
-      for (const batchIndexes of batchByTokens(order, costs)) {
-        const batchTexts = batchIndexes.map((index) => texts[index]);
+    const batches = batchByTokens(order, costs);
+    let embedMs = 0;
+    let insertMs = 0;
 
+    try {
+      for (const [batchNumber, batchIndexes] of batches.entries()) {
+        const batchTexts = batchIndexes.map((index) => texts[index]);
+        const batchTokens = batchIndexes.reduce(
+          (sum, index) => sum + Math.min(MAX_TOKENS, costs[index]),
+          0,
+        );
+
+        const batchStart = performance.now();
         const vectors = await embedTexts(batchTexts);
+        const insertStart = performance.now();
 
         if (!modelReady) {
           modelReady = true;
@@ -156,6 +184,17 @@ try {
           )
           .execute();
 
+        const batchEnd = performance.now();
+
+        embedMs += insertStart - batchStart;
+        insertMs += batchEnd - insertStart;
+
+        trace(
+          `worker ${shard} chunk ${chunkIndex}/${chunkCount} batch ${batchNumber + 1}/${batches.length} ` +
+            `rows ${batchIndexes.length} tokens ${batchTokens} embed ${(insertStart - batchStart).toFixed(0)}ms ` +
+            `insert ${(batchEnd - insertStart).toFixed(0)}ms`,
+        );
+
         done += batchIndexes.length;
       }
     } catch (error) {
@@ -166,15 +205,27 @@ try {
       throw error;
     }
 
+    const end = performance.now();
+
+    trace(
+      `worker ${shard} chunk ${chunkIndex}/${chunkCount} done ` +
+        `fetch ${(tokenizeStart - fetchStart).toFixed(0)}ms tokenize ${(embedStart - tokenizeStart).toFixed(0)}ms ` +
+        `embed ${embedMs.toFixed(0)}ms insert ${insertMs.toFixed(0)}ms total ${(end - fetchStart).toFixed(0)}ms`,
+    );
+
     parentPort?.postMessage({ done: chunk.length } satisfies WorkerMessage);
 
     if (
       (offset / CHUNK + 1) % RECYCLE_CHUNKS === 0 &&
       offset + CHUNK < ids.length
     ) {
+      const recycleStart = performance.now();
+
       await recycleEmbedder();
 
-      console.info(`worker ${shard} session recycled`);
+      console.info(
+        `worker ${shard} session recycled in ${((performance.now() - recycleStart) / 1000).toFixed(1)}s`,
+      );
     }
   }
 } finally {
