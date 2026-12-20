@@ -122,56 +122,17 @@ jobs:
       - name: merge the shard embeddings
         run: |
           total_media=$(sqlite3 data/animanga.db "select count(*) from media")
-          sqlite3 data/animanga.db "
-            attach 'shard-0/animanga.db' as s0;
-            attach 'shard-1/animanga.db' as s1;
-            attach 'shard-2/animanga.db' as s2;
-            attach 'shard-3/animanga.db' as s3;
-            attach 'shard-4/animanga.db' as s4;
-            attach 'shard-5/animanga.db' as s5;
-            attach 'shard-6/animanga.db' as s6;
-            attach 'shard-7/animanga.db' as s7;
-            attach 'shard-8/animanga.db' as s8;
-            attach 'shard-9/animanga.db' as s9;
-            attach 'shard-10/animanga.db' as s10;
-            attach 'shard-11/animanga.db' as s11;
-            attach 'shard-12/animanga.db' as s12;
-            attach 'shard-13/animanga.db' as s13;
-            attach 'shard-14/animanga.db' as s14;
-            attach 'shard-15/animanga.db' as s15;
-            insert or replace into media_embeddings
-              select internal_id, vector from s0.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s1.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s2.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s3.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s4.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s5.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s6.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s7.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s8.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s9.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s10.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s11.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s12.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s13.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s14.media_embeddings;
-            insert or replace into media_embeddings
-              select internal_id, vector from s15.media_embeddings;
-          "
+
+          # sqlite caps attached databases at 10, so shards merge one at a time
+          for shard in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+            sqlite3 data/animanga.db "
+              attach 'shard-$shard/animanga.db' as s;
+              insert or replace into media_embeddings
+                select internal_id, vector from s.media_embeddings;
+              detach s;
+            "
+            echo "merged shard $shard"
+          done
 
           total_embeddings=$(sqlite3 data/animanga.db "select count(*) from media_embeddings")
           echo "merged $total_embeddings embeddings over $total_media works"
