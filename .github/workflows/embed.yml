@@ -40,7 +40,7 @@ jobs:
           if [ -n "$existing" ]; then
             echo "resuming shard ${{ matrix.shard }} from artifact $existing"
 
-            gh api -L "repos/$GITHUB_REPOSITORY/actions/artifacts/$existing/zip" > "$RUNNER_TEMP/base.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$existing/zip" > "$RUNNER_TEMP/base.zip"
             unzip -q "$RUNNER_TEMP/base.zip" -d data
 
             exit 0
