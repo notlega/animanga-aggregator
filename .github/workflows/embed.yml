@@ -56,10 +56,15 @@ jobs:
 
       - name: sample memory
         run: |
-          (while sleep 30; do free -m | awk 'NR==2 {print "mem sample: used "$3"mb available "$7"mb"}'; done) &
+          (while sleep 30; do
+            free -m | awk 'NR==2 {print "mem sample: used "$3"mb available "$7"mb"}'
+            awk 'NR==1 {print "psi mem sample: "$0}' /proc/pressure/memory
+            df -m / | awk 'NR==2 {print "disk sample: used "$3"mb of "$2"mb"}'
+            sudo -n dmesg 2>/dev/null | tail -2 | sed 's/^/dmesg sample: /'
+          done) &
 
       - name: embed the catalog
-        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 16
+        run: pnpm embed:db --shard ${{ matrix.shard }} --shards 16 --debug
 
       - name: repack the database
         if: always()
