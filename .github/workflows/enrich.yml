@@ -2,11 +2,15 @@ name: mal enrichment
 
 on:
   schedule:
-    # monday 16:00 through tuesday 08:00 utc, the monday 08:00 slot belongs
-    # to the embed workflow now
+    # five 300-minute slots every 8 hours from monday 08:00 utc; the monday
+    # 08:00 slot self-skips while this week's embed is still running (the
+    # freshness guard in download the embedded db) and acts as the catch-up
+    # slot when the week's stage or embed failed
+    - cron: "0 8 * * 1"
     - cron: "0 16 * * 1"
     - cron: "0 0 * * 2"
     - cron: "0 8 * * 2"
+    - cron: "0 16 * * 2"
   workflow_dispatch: {}
 
 # two runs must never race the sidecar artifact, a second run queues instead
