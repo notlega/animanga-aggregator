@@ -35,20 +35,41 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           artifact="embedded-animanga-shard-${{ matrix.shard }}"
+
           existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq ".artifacts[] | select(.name == \"$artifact\") | .id" | head -1)
 
           if [ -n "$existing" ]; then
             echo "resuming shard ${{ matrix.shard }} from artifact $existing"
+          fi
 
+          if [ -z "$existing" ]; then
+            stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+            if [ -z "$stage_run_id" ]; then
+              echo "no successful data-release run found" && exit 1
+            fi
+
+            # an embed run started after the staged catalog finished uses the same internal id space, older ones do not
+            stage_done=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$stage_run_id" --jq .updated_at)
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact" \
+              --jq ".artifacts[] | select(.expired == false and .run_id != $GITHUB_RUN_ID) | \"\\(.id) \\(.run_id)\"" \
+              | while read -r candidate_id candidate_run; do
+                  started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate_run" --jq .created_at)
+                  if [[ "$started" > "$stage_done" ]]; then
+                    echo "$candidate_id"
+                    break
+                  fi
+                done | head -1)
+
+            if [ -n "$existing" ]; then
+              echo "resuming shard ${{ matrix.shard }} from artifact $existing of a prior run"
+            fi
+          fi
+
+          if [ -n "$existing" ]; then
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$existing/zip" > "$RUNNER_TEMP/base.zip"
             unzip -q "$RUNNER_TEMP/base.zip" -d data
 
             exit 0
-          fi
-
-          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$stage_run_id" ]; then
-            echo "no successful data-release run found" && exit 1
           fi
 
           gh run download "$stage_run_id" -n unenriched-animanga-db -D data
