@@ -11,6 +11,9 @@ import type { Kysely } from "kysely";
 /** tokens per onnx batch, real counts, the peak arena cost lands near 3gb per session */
 const BATCH_TOKENS = 16384;
 
+/** cap on rows times max batch tokens squared, the quadratic attention buffer cost, probe-verified kill zone starts near 19m elements */
+const ATTENTION_ELEMS = 8388608;
+
 /** model context window, the longest a single text can cost */
 const MAX_TOKENS = 512;
 
@@ -50,7 +53,7 @@ function trace(message: string): void {
  *
  * @param order - chunk indexes sorted by token cost, longest first
  * @param costs - one real token count per chunk id
- * @returns batches of indexes, every batch inside the token budget
+ * @returns batches of indexes, every batch inside the token budget and the attention shape budget
  */
 function batchByTokens(order: number[], costs: number[]): number[][] {
   const batches: number[][] = [];
@@ -60,8 +63,14 @@ function batchByTokens(order: number[], costs: number[]): number[][] {
 
   for (const index of order) {
     const cost = Math.min(MAX_TOKENS, costs[index]);
+    const maxCost =
+      batch.length > 0 ? Math.min(MAX_TOKENS, costs[batch[0]]) : cost;
 
-    if (batch.length > 0 && tokens + cost > BATCH_TOKENS) {
+    if (
+      batch.length > 0 &&
+      (tokens + cost > BATCH_TOKENS ||
+        (batch.length + 1) * maxCost * maxCost > ATTENTION_ELEMS)
+    ) {
       batches.push(batch);
 
       batch = [];
