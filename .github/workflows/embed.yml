@@ -62,9 +62,11 @@ jobs:
         run: pnpm embed:db --shard ${{ matrix.shard }} --shards 16
 
       - name: repack the database
+        if: always()
         run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
 
       - name: upload the shard database
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: embedded-animanga-shard-${{ matrix.shard }}
