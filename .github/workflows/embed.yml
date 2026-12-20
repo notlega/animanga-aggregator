@@ -51,7 +51,7 @@ jobs:
             # an embed run started after the staged catalog finished uses the same internal id space, older ones do not
             stage_done=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$stage_run_id" --jq .updated_at)
             existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact" \
-              --jq ".artifacts[] | select(.expired == false and .run_id != $GITHUB_RUN_ID) | \"\\(.id) \\(.run_id)\"" \
+              --jq "[.artifacts[] | select(.expired == false and .run_id != $GITHUB_RUN_ID)] | sort_by(-.size_in_bytes)[] | \"\\(.id) \\(.run_id)\"" \
               | while read -r candidate_id candidate_run; do
                   started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate_run" --jq .created_at)
                   if [[ "$started" > "$stage_done" ]]; then
@@ -68,6 +68,7 @@ jobs:
           if [ -n "$existing" ]; then
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$existing/zip" > "$RUNNER_TEMP/base.zip"
             unzip -q "$RUNNER_TEMP/base.zip" -d data
+            tar --zstd -xf data/animanga-db.tar.zst -C data
 
             exit 0
           fi
