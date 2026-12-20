@@ -150,7 +150,7 @@ async function main(): Promise<number> {
   }
 
   console.info(
-    `enrichment pending: ${pending.length} of ${targets.length} targets`,
+    `enrichment pending: ${pending.length} of ${targets.length} targets, budget ${Number.isFinite(budgetMs) ? `${Math.round(budgetMs / 60_000)} minutes` : "unlimited"}`,
   );
 
   const clients = createEnrichmentClients();
@@ -172,7 +172,9 @@ async function main(): Promise<number> {
     );
   }
 
-  console.info(`enriched ${result.fetched}, remaining ${result.remaining}`);
+  console.info(
+    `enriched ${result.fetched} (not_found ${result.notFound}, unavailable ${result.unavailable}), remaining ${result.remaining}`,
+  );
 
   await db.destroy();
 

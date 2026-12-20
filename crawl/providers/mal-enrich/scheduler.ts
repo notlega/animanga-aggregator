@@ -9,6 +9,9 @@ const LANE_COOLDOWN_MS = 3 * 60_000;
 /** consecutive transport failures before a lane retires for the run */
 const LANE_STRIKES = 5;
 
+/** wall-clock gap between progress lines */
+const PROGRESS_INTERVAL_MS = 60_000;
+
 export interface SchedulerTarget {
   /** mal id to fetch */
   malId: number;
@@ -52,6 +55,12 @@ export interface SchedulerResult {
 
   /** ids left pending, transient failures and unprocessed queue */
   remaining: number;
+
+  /** permanent not_found records this run, counted done */
+  notFound: number;
+
+  /** soft-unavailable null returns this run, retried next slot */
+  unavailable: number;
 }
 
 /**
@@ -80,11 +89,33 @@ export async function runEnrichment(
     log = (line) => console.info(line),
   } = options;
 
-  const deadline = now() + budgetMs;
+  const startedAt = now();
+  const deadline = startedAt + budgetMs;
   const pending = [...targets];
   const batch: EnrichmentRecord[] = [];
   let cursor = 0;
   let fetched = 0;
+  let lastProgress = 0;
+  let notFound = 0;
+  let unavailable = 0;
+
+  const logProgress = (laneId: string): void => {
+    const t = now();
+
+    if (t - lastProgress < PROGRESS_INTERVAL_MS) {
+      return;
+    }
+
+    lastProgress = t;
+
+    const elapsed = (t - startedAt) / 1000;
+    const rate = fetched / Math.max(elapsed, 1);
+    const percent = Math.round((fetched / pending.length) * 100);
+
+    log(
+      `enriched ${fetched} of ${pending.length} (${percent}%), not_found ${notFound}, unavailable ${unavailable}, rate ${rate.toFixed(1)}/s, lane ${laneId}`,
+    );
+  };
 
   const flush = async () => {
     if (batch.length === 0) {
@@ -114,16 +145,28 @@ export async function runEnrichment(
       try {
         const record = await client.fetchFull(target.malId, target.type);
 
-        if (record !== null) {
-          batch.push(record);
-          fetched += 1;
+        strikes = 0;
 
-          if (batch.length >= BATCH) {
-            await flush();
-          }
+        if (record === null) {
+          unavailable += 1;
+
+          logProgress(client.id);
+
+          continue;
         }
 
-        strikes = 0;
+        batch.push(record);
+        fetched += 1;
+
+        if (record.error === "not_found") {
+          notFound += 1;
+        }
+
+        if (batch.length >= BATCH) {
+          await flush();
+        }
+
+        logProgress(client.id);
       } catch (error) {
         strikes += 1;
         log(
@@ -147,5 +190,10 @@ export async function runEnrichment(
 
   // remaining counts everything not done: unprocessed queue, transient
   // failures and soft-unavailable ids, all retried by the next slot
-  return { fetched, remaining: pending.length - fetched };
+  return {
+    fetched,
+    remaining: pending.length - fetched,
+    notFound,
+    unavailable,
+  };
 }
