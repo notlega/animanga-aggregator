@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { appendEntries, readLines } from "@crawl/libs/jsonl";
+import { appendEntries, indexedLines } from "@crawl/libs/jsonl";
 import { createEnrichmentClients } from "@crawl/providers/mal-enrich";
 import { runEnrichment } from "@crawl/providers/mal-enrich/scheduler";
 import type { EnrichmentRecord } from "@crawl/providers/mal-enrich/types";
@@ -73,7 +73,7 @@ async function loadDoneSet(path: string): Promise<Set<number>> {
     return done;
   }
 
-  for await (const [index, line] of readLines(path)) {
+  for await (const [index, line] of indexedLines(path)) {
     if (line.trim().length === 0) {
       continue;
     }

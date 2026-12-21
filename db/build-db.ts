@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { hasCheckpoint } from "@crawl/libs/checkpoint";
-import { readLines } from "@crawl/libs/jsonl";
+import { indexedLines } from "@crawl/libs/jsonl";
 import type { EnrichmentRecord } from "@crawl/providers/mal-enrich/types";
 import { CliError, fail } from "@libs/cli";
 import { loadConfig } from "@libs/config";
@@ -167,21 +167,6 @@ async function upsertMalStats(
       })),
     )
     .execute();
-}
-
-/**
- * pairs every line of a jsonl file with its 0-based line number
- *
- * @param path - the file to read
- * @returns indexed lines
- */
-async function* indexedLines(path: string): AsyncGenerator<[number, string]> {
-  let index = 0;
-
-  for await (const line of readLines(path)) {
-    yield [index, line];
-    index += 1;
-  }
 }
 
 /**

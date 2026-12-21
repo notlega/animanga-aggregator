@@ -90,6 +90,24 @@ export async function* readLines(path: string): AsyncGenerator<string> {
 }
 
 /**
+ * streams the file's lines with their zero-based indexes
+ *
+ * @param path - the file to read
+ * @yields a tuple of the line index and the line without its newline
+ */
+export async function* indexedLines(
+  path: string,
+): AsyncGenerator<[number, string]> {
+  let index = 0;
+
+  for await (const line of readLines(path)) {
+    yield [index, line];
+
+    index += 1;
+  }
+}
+
+/**
  * repairs a partial trailing line after a mid-append crash
  *
  * reads at most the last 256 KiB (one page batch tops out around 200 KiB) and
