@@ -14,6 +14,8 @@ jobs:
   clear:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: clear artifacts when the stage is already released
         env:
