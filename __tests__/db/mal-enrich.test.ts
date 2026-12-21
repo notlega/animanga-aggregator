@@ -88,35 +88,44 @@ describe("runEnrichment", () => {
     expect(batches[0][0].error).toBe("not_found");
   });
 
-  it("cools a failing lane down and leaves the id pending", async () => {
+  it("pauses a failing lane and lets it recover within the run", async () => {
     let attempts = 0;
+    let clock = 0;
 
-    const clients = [
-      {
-        id: "tenrai",
-        fetchFull: async () => {
-          attempts += 1;
+    const client = {
+      id: "tenrai",
+      fetchFull: async (malId: number) => {
+        attempts += 1;
 
+        if (attempts <= 2) {
           throw new Error("connection refused");
-        },
+        }
+
+        return okRecord(malId);
       },
-    ];
+    };
 
     const result = await runEnrichment({
-      clients,
+      clients: [client],
       targets: [
         { malId: 1, type: "manga" },
         { malId: 2, type: "manga" },
+        { malId: 3, type: "manga" },
+        { malId: 4, type: "manga" },
       ],
       onBatch: async () => {},
       budgetMs: 10_000,
       cooldownMs: 1,
+      lanePauseMs: 1_000,
       laneStrikes: 2,
-      sleep: async () => {},
+      now: () => ++clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
     });
 
-    expect(attempts).toBe(2);
-    expect(result.fetched).toBe(0);
+    expect(attempts).toBe(4);
+    expect(result.fetched).toBe(2);
     expect(result.remaining).toBe(2);
   });
 

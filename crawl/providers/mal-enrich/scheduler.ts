@@ -6,8 +6,11 @@ const BATCH = 1000;
 /** lane cooldown after a transport failure, mal edge needs minutes not seconds */
 const LANE_COOLDOWN_MS = 3 * 60_000;
 
-/** consecutive transport failures before a lane retires for the run */
+/** consecutive transport failures before a lane pauses for LANE_PAUSE_MS */
 const LANE_STRIKES = 5;
+
+/** lane pause after repeated failures, the lane rejoins inside the same slot */
+const LANE_PAUSE_MS = 60 * 60_000;
 
 /** wall-clock gap between progress lines */
 const PROGRESS_INTERVAL_MS = 60_000;
@@ -36,8 +39,11 @@ export interface SchedulerOptions {
   /** lane cooldown after a transport failure */
   cooldownMs?: number;
 
-  /** consecutive failures before a lane retires */
+  /** consecutive failures before a lane pauses */
   laneStrikes?: number;
+
+  /** lane pause after repeated failures, the lane rejoins inside the same slot */
+  lanePauseMs?: number;
 
   /** replaces timers so tests can advance a fake clock */
   sleep?: (ms: number) => Promise<void>;
@@ -68,8 +74,9 @@ export interface SchedulerResult {
  *
  * one async loop per lane pulls from a shared cursor, first worker to take
  * an id owns it. 404s become permanent done-markers, transport failures cool
- * the lane down and leave the id pending for the next slot. stops at the
- * budget deadline or when the queue drains
+ * the lane down and leave the id pending for the next slot, laneStrikes
+ * failures pause the lane for lanePauseMs and it rejoins within the run.
+ * stops at the budget deadline or when the queue drains
  *
  * @param options - lanes, targets, sidecar sink and budget
  * @returns counts for logging
@@ -84,6 +91,7 @@ export async function runEnrichment(
     budgetMs,
     cooldownMs = LANE_COOLDOWN_MS,
     laneStrikes = LANE_STRIKES,
+    lanePauseMs = LANE_PAUSE_MS,
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now = Date.now,
     log = (line) => console.info(line),
@@ -174,9 +182,16 @@ export async function runEnrichment(
         );
 
         if (strikes >= laneStrikes) {
-          log(`lane ${client.id} retired after ${strikes} strikes`);
+          const rejoinAt = new Date(now() + lanePauseMs).toISOString();
 
-          return;
+          log(
+            `lane ${client.id} paused until ${rejoinAt} after ${strikes} strikes`,
+          );
+
+          await sleep(lanePauseMs);
+          strikes = 0;
+
+          continue;
         }
 
         await sleep(cooldownMs);
