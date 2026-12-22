@@ -40,6 +40,14 @@ EXAMPLES:
 const CHUNK = 5000;
 
 /**
+ * entries per mal stats upsert statement
+ *
+ * 9 bound columns per row, sqlite caps one statement at 32768 variables,
+ * so 3000 x 9 = 27000 fits where the 5000-row ingest chunk does not
+ */
+const MAL_STATS_CHUNK = 3000;
+
+/**
  * derives the competition rank by score within provider and type
  *
  * rank() gives ties equal rank with gaps after, matching the
@@ -128,7 +136,7 @@ export async function ingestMalStats(
       error: record.error,
     });
 
-    if (rows.length === CHUNK) {
+    if (rows.length === MAL_STATS_CHUNK) {
       await upsertMalStats(db, rows);
 
       count += rows.length;
