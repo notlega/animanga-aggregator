@@ -43,7 +43,7 @@ const v4Payload = {
   themes: [],
   demographics: [{ name: "Josei" }],
   studios: [{ name: "Studio B" }],
-  authors: [{ person: { name: "Author A" }, role: "Story" }],
+  authors: [{ name: "Author A", role: "Story" }],
   aired: { from: "1999-05-01T00:00:00+00:00" },
 };
 

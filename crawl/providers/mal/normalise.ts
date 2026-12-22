@@ -57,9 +57,9 @@ export interface MalEdgeFullPayload {
 /**
  * tenrai /full payload, the jikan-v4 snake_case dialect
  *
- * live-verified 2026-12-23 against api.tenrai.org/v1/anime/1/full. adult
- * genres live in explicit_genres, authors nest the person and keep the role,
- * covers sit under images.jpg.large_image_url
+ * live-verified 2026-12-23 against api.tenrai.org/v1/anime/1/full and
+ * /v1/manga/1/full. adult genres live in explicit_genres, authors flatten to
+ * the person's name plus the role, covers sit under images.jpg.large_image_url
  */
 export interface MalV4FullPayload {
   mal_id: number;
@@ -98,7 +98,7 @@ export interface MalV4FullPayload {
 
   studios: NamedBlock[];
 
-  authors?: { person: { name: string }; role: string }[];
+  authors?: { name: string; role: string }[];
 
   aired?: { from: string | null } | null;
 
@@ -233,7 +233,7 @@ function fromV4(payload: MalV4FullPayload): MalCommon {
     demographics: names(payload.demographics),
     studios: names(payload.studios),
     staff: (payload.authors ?? []).map((author) => ({
-      name: author.person.name,
+      name: author.name,
       role: author.role,
     })),
     score: payload.score,
