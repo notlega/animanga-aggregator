@@ -16,7 +16,7 @@ USAGE: enrich:mal [--budget <minutes>] [--help]
 fetches mal stats for every work with a mal claim and no mal stats yet
 
   stats land in data/raw/mal-enrichment.jsonl, the sidecar doubles as the
-  resume checkpoint, reruns skip ids already present
+  resume checkpoint, reruns skip id and type pairs already present
   --budget caps the run in wall-clock minutes, unlimited when omitted
   lanes: tenrai + jikan, both keyless
 
@@ -61,13 +61,15 @@ function parseBudget(): number {
 /**
  * loads the sidecar done-set
  *
- * every line counts as done, successes and permanent failures alike
+ * every line counts as done, successes and permanent failures alike; the
+ * key is the mal id and media type pair because the mal anime and manga id
+ * spaces are separate namespaces sharing one number range
  *
  * @param path - the sidecar jsonl path
- * @returns the set of mal ids already enriched
+ * @returns the set of enriched mal id and type pairs
  */
-async function loadDoneSet(path: string): Promise<Set<number>> {
-  const done = new Set<number>();
+export async function loadDoneSet(path: string): Promise<Set<string>> {
+  const done = new Set<string>();
 
   if (!existsSync(path)) {
     return done;
@@ -81,7 +83,7 @@ async function loadDoneSet(path: string): Promise<Set<number>> {
     try {
       const record = JSON.parse(line) as EnrichmentRecord;
 
-      done.add(record.malId);
+      done.add(`${record.malId}:${record.type}`);
     } catch {
       throw new Error(`${path} line ${index + 1}: unparseable sidecar line`);
     }
@@ -93,13 +95,14 @@ async function loadDoneSet(path: string): Promise<Set<number>> {
 /**
  * collects the enrichment targets from the db
  *
- * one entry per mal id, the type comes from the claiming work; a claim on a
- * dead work row is skipped because its type is unknown
+ * one entry per mal id and media type, the type comes from the claiming
+ * work, so both sides of a mal id namespace collision enrich separately; a
+ * claim on a dead work row is skipped because its type is unknown
  *
  * @param db - open database handle
  * @returns the target list
  */
-async function loadTargets(db: Kysely<Db>) {
+export async function loadTargets(db: Kysely<Db>) {
   const rows = await db
     .selectFrom("media_ids")
     .innerJoin("media", "media.internal_id", "media_ids.internal_id")
@@ -107,7 +110,7 @@ async function loadTargets(db: Kysely<Db>) {
     .where("media_ids.provider", "=", "mal")
     .execute();
 
-  const targets = new Map<number, "anime" | "manga">();
+  const targets = new Map<string, { malId: number; type: "anime" | "manga" }>();
 
   for (const row of rows) {
     const malId = Number(row.external_id);
@@ -116,10 +119,12 @@ async function loadTargets(db: Kysely<Db>) {
       continue;
     }
 
-    targets.set(malId, row.type === "anime" ? "anime" : "manga");
+    const type = row.type === "anime" ? "anime" : "manga";
+
+    targets.set(`${malId}:${type}`, { malId, type });
   }
 
-  return [...targets.entries()].map(([malId, type]) => ({ malId, type }));
+  return [...targets.values()];
 }
 
 async function main(): Promise<number> {
@@ -139,7 +144,9 @@ async function main(): Promise<number> {
     loadDoneSet(sidecarPath),
     loadTargets(db),
   ]);
-  const pending = targets.filter((target) => !done.has(target.malId));
+  const pending = targets.filter(
+    (target) => !done.has(`${target.malId}:${target.type}`),
+  );
 
   if (pending.length === 0) {
     console.info("enrichment complete, nothing pending");

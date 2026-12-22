@@ -75,6 +75,7 @@ export async function deriveScoreRanks(db: Kysely<Db>): Promise<void> {
 /** one sidecar line shaped for the mal_stats upsert */
 type MalStatsRow = {
   mal_id: string;
+  type: "anime" | "manga";
   score: number | null;
   scored_by: number | null;
   rank: number | null;
@@ -88,9 +89,9 @@ type MalStatsRow = {
 /**
  * ingests the mal enrichment sidecar
  *
- * upserts by mal id, last line wins, so reruns and resume duplicates stay
- * idempotent. the table survives rebuilds, media.score and score_rank are
- * never touched by these rows
+ * upserts by mal id and media type, last line wins, so reruns and resume
+ * duplicates stay idempotent. the table survives rebuilds, media.score and
+ * score_rank are never touched by these rows
  *
  * @param db - open database handle
  * @param path - the sidecar jsonl path
@@ -126,6 +127,7 @@ export async function ingestMalStats(
 
     rows.push({
       mal_id: String(record.malId),
+      type: record.type,
       score: record.score,
       scored_by: record.scoredBy,
       rank: record.rank,
@@ -163,7 +165,7 @@ async function upsertMalStats(
     .insertInto("media_mal_stats")
     .values(rows)
     .onConflict((oc) =>
-      oc.column("mal_id").doUpdateSet((eb) => ({
+      oc.columns(["mal_id", "type"]).doUpdateSet((eb) => ({
         score: eb.ref("excluded.score"),
         scored_by: eb.ref("excluded.scored_by"),
         rank: eb.ref("excluded.rank"),

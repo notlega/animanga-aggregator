@@ -1,3 +1,6 @@
+import { rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createJikanClient } from "@crawl/providers/mal-enrich/jikan";
 import { runEnrichment } from "@crawl/providers/mal-enrich/scheduler";
 import { createTenraiClient } from "@crawl/providers/mal-enrich/tenrai";
@@ -5,6 +8,8 @@ import type {
   EnrichmentClient,
   EnrichmentRecord,
 } from "@crawl/providers/mal-enrich/types";
+import { openDb } from "@db/connection";
+import { loadDoneSet, loadTargets } from "@scripts/enrich-mal";
 import { describe, expect, it, vi } from "vitest";
 
 function okRecord(malId: number): EnrichmentRecord {
@@ -226,5 +231,76 @@ describe("runEnrichment", () => {
     const dead = await missing.fetchFull(999999, "manga");
 
     expect(dead?.error).toBe("not_found");
+  });
+});
+
+describe("loadDoneSet", () => {
+  it("keys entries by mal id and media type", async () => {
+    const path = join(tmpdir(), `sidecar-${Date.now()}.jsonl`);
+
+    await writeFile(
+      path,
+      `${JSON.stringify({ malId: 8769, type: "anime" })}\n${JSON.stringify({ malId: 8769, type: "manga" })}\n`,
+    );
+
+    const done = await loadDoneSet(path);
+
+    expect(done.has("8769:anime")).toBe(true);
+    expect(done.has("8769:manga")).toBe(true);
+
+    await rm(path);
+  });
+});
+
+describe("loadTargets", () => {
+  it("keeps both sides of a mal id namespace collision", async () => {
+    const db = await openDb(":memory:");
+
+    const anime = await db
+      .insertInto("media")
+      .values({
+        type: "anime",
+        provider: "anilist",
+        external_id: "1",
+        updated_at: new Date().toISOString(),
+      })
+      .returning("internal_id")
+      .executeTakeFirstOrThrow();
+    const manga = await db
+      .insertInto("media")
+      .values({
+        type: "manga",
+        provider: "mangabaka",
+        external_id: "2",
+        updated_at: new Date().toISOString(),
+      })
+      .returning("internal_id")
+      .executeTakeFirstOrThrow();
+
+    await db
+      .insertInto("media_ids")
+      .values([
+        {
+          internal_id: anime.internal_id,
+          provider: "mal",
+          external_id: "8769",
+        },
+        {
+          internal_id: manga.internal_id,
+          provider: "mal",
+          external_id: "8769",
+        },
+      ])
+      .execute();
+
+    const targets = await loadTargets(db);
+
+    expect(targets).toHaveLength(2);
+    expect(targets.map((target) => target.type).sort()).toEqual([
+      "anime",
+      "manga",
+    ]);
+
+    await db.destroy();
   });
 });

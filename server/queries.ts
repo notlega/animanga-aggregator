@@ -536,6 +536,11 @@ export async function mediaDetail(
       ])
       .where("media_mal_stats.error", "is", null)
       .where(
+        "media_mal_stats.type",
+        "=",
+        media.type === "anime" ? "anime" : "manga",
+      )
+      .where(
         "media_mal_stats.mal_id",
         "in",
         db

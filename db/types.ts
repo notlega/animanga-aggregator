@@ -212,6 +212,9 @@ export interface MalStatsTable {
   /** mal id the stats belong to */
   mal_id: string;
 
+  /** media type of the mal namespace the id belongs to */
+  type: "anime" | "manga";
+
   /** provider mean on the mal 0-10 scale, null on permanent failure */
   score: number | null;
 

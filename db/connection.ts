@@ -189,12 +189,26 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .column("person")
     .execute();
 
-  // mal stats are keyed by mal id, not by work: a claim on a work row can
-  // appear and disappear across rebuilds, the sidecar stays the truth
+  // mal stats moved to a composite key over (mal id, media type): the anime
+  // and manga id spaces are separate namespaces sharing one number range.
+  // the table is derived, the sidecar jsonl stays the source of truth, so a
+  // schema from before the type column drops and re-ingests
+  const malStatsColumns = await sql<{ name: string }>`
+    select name from pragma_table_info('media_mal_stats')
+  `.execute(db);
+
+  if (
+    malStatsColumns.rows.length > 0 &&
+    malStatsColumns.rows.every((row) => row.name !== "type")
+  ) {
+    await sql`drop table media_mal_stats`.execute(db);
+  }
+
   let malStats = db.schema.createTable("media_mal_stats").ifNotExists();
 
   malStats = malStats
-    .addColumn("mal_id", "text", (col) => col.primaryKey())
+    .addColumn("mal_id", "text", (col) => col.notNull())
+    .addColumn("type", "text", (col) => col.notNull())
     .addColumn("score", "real")
     .addColumn("scored_by", "integer")
     .addColumn("rank", "integer")
@@ -202,7 +216,8 @@ async function migrate(db: Kysely<Db>): Promise<void> {
     .addColumn("members", "integer")
     .addColumn("title_japanese", "text")
     .addColumn("source", "text", (col) => col.notNull())
-    .addColumn("error", "text");
+    .addColumn("error", "text")
+    .addPrimaryKeyConstraint("media_mal_stats_pk", ["mal_id", "type"]);
 
   await malStats.execute();
 
