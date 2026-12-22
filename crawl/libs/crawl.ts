@@ -1,7 +1,7 @@
-import { access, mkdir } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-import type { CrawlPair, PageAdapter, PartitionState } from "../types";
+import type { CrawlPair, PageAdapter, PartitionSpec } from "../types";
 import { archiveOutput } from "./archive";
 import {
   type CheckpointState,
@@ -24,11 +24,55 @@ export interface CrawlOptions {
 
   /** root data dir, output lands in data/raw */
   dataDir: string;
+
+  /** zero-based index of the partition slice this run walks */
+  shard?: number;
+
+  /** slice count the partition list divides into, shard must be below it */
+  shards?: number;
 }
 
 export interface CrawlResult {
   totalEntries: number;
   pagesCrawled: number;
+}
+
+/**
+ * output suffix for a sharded run, empty for whole-catalog runs
+ *
+ * @param options - the crawl options carrying shard and shards
+ * @returns the shard suffix or an empty string
+ */
+function shardSuffix(options: CrawlOptions): string {
+  const { shard, shards } = options;
+
+  if (shards === undefined || shard === undefined) {
+    return "";
+  }
+
+  return `-shard-${shard}`;
+}
+
+/**
+ * slices the partition list into the contiguous band this shard walks
+ *
+ * chunking is contiguous, not round-robin, so a shard stays one neighbourhood
+ * of the catalog and a resume recomputes the exact same slice
+ *
+ * @param specs - every partition the adapter provides
+ * @param options - the crawl options carrying shard and shards
+ * @returns the partitions this run walks
+ */
+function slicePartitions<T>(specs: T[], options: CrawlOptions): T[] {
+  const { shard, shards } = options;
+
+  if (shards === undefined || shard === undefined) {
+    return specs;
+  }
+
+  const size = Math.ceil(specs.length / shards);
+
+  return specs.slice(shard * size, (shard + 1) * size);
 }
 
 /**
@@ -38,11 +82,13 @@ export interface CrawlResult {
  * shared JSONL. checkpoints after every page with per-partition positions, so
  * a resume continues inside the exact partition it died in. fresh runs refuse
  * to clobber an existing JSONL unless archive is set, which requires a
- * completed run (no checkpoint left behind)
+ * completed run (no checkpoint left behind). shard and shards slice the
+ * partition list for parallel runs, an empty slice still touches the output
+ * so downstream completeness gates see its artifact
  *
  * @param pair - the provider and type pair to crawl
  * @param adapter - the provider page adapter from the registry
- * @param options - resume path, archive flag and data dir
+ * @param options - resume path, archive flag, data dir and optional shard slice
  * @returns totals for the CLI summary line
  * @throws {Error} on clobber attempts, checkpoint mismatches, partition overflow
  */
@@ -59,7 +105,11 @@ export async function crawl(
     );
   }
 
-  const outPath = `${options.dataDir}/raw/${provider}-${type}.jsonl`;
+  if ((options.shard === undefined) !== (options.shards === undefined)) {
+    throw new Error("shard and shards must be passed together");
+  }
+
+  const outPath = `${options.dataDir}/raw/${provider}-${type}${shardSuffix(options)}.jsonl`;
 
   await mkdir(dirname(outPath), { recursive: true });
 
@@ -95,7 +145,20 @@ export async function crawl(
     throw new Error(`adapter returned no partitions for ${type}`);
   }
 
-  const state = await restoreState(pair, outPath, specs, options);
+  const slice = slicePartitions(specs, options);
+
+  if (slice.length === 0) {
+    await writeFile(outPath, "", "utf-8");
+    await clearCheckpoint(outPath);
+
+    console.info(
+      `${provider}/${type} shard ${options.shard}: no partitions in range`,
+    );
+
+    return { totalEntries: 0, pagesCrawled: 0 };
+  }
+
+  const state = await restoreState(pair, outPath, slice, options);
 
   let cumulativeEntries = state.entryCount;
   let sessionEntries = 0;
@@ -106,7 +169,7 @@ export async function crawl(
       continue;
     }
 
-    const spec = specs.find((s) => s.key === partition.key);
+    const spec = slice.find((s) => s.key === partition.key);
 
     if (spec === undefined) {
       throw new Error(
@@ -232,5 +295,3 @@ async function fileExists(path: string): Promise<boolean> {
     return false;
   }
 }
-
-export type { PartitionState };

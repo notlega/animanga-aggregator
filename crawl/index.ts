@@ -18,6 +18,8 @@ crawls anime/manga data for the given providers, each type toggles on/off in con
   --type [anime|manga]                - specifies what type of data to crawl, leave blank for both
   --resume [existing jsonl file path] - resumes crawl from an existing jsonl file (single pair only)
   --archive                           - gzips a completed jsonl to <epoch>-<provider>-<type>.jsonl.gz before a fresh crawl
+  --shard <n>                         - zero-based index of the partition slice this run walks
+  --shards <total>                    - slice count the partition list divides into, both flags required together
   --help                              - prints this help message
 
 EXAMPLES:
@@ -26,6 +28,7 @@ EXAMPLES:
   crawl --type manga                 - crawls manga from every crawlable provider
   crawl anilist --type manga --archive - archives the finished manga jsonl and recrawls it fresh
   crawl anilist --type manga --resume data/raw/anilist-manga.jsonl - resumes the manga crawl
+  crawl mal --type manga --shard 3 --shards 16 - walks shard 3 of the manga partition slice
 `;
 
 interface CrawlPair {
@@ -144,6 +147,12 @@ async function main(argv: string[]): Promise<number> {
       archive: {
         type: "boolean",
       },
+      shard: {
+        type: "string",
+      },
+      shards: {
+        type: "string",
+      },
       help: {
         type: "boolean",
       },
@@ -158,6 +167,33 @@ async function main(argv: string[]): Promise<number> {
 
   if (values.archive && values.resume !== undefined) {
     fail("--archive cannot be combined with --resume", helpMessage);
+  }
+
+  const shardFlag = values.shard;
+  const shardsFlag = values.shards;
+
+  if ((shardFlag === undefined) !== (shardsFlag === undefined)) {
+    fail("--shard and --shards must be passed together", helpMessage);
+  }
+
+  let shard: number | undefined;
+  let shards: number | undefined;
+
+  if (shardsFlag !== undefined && shardFlag !== undefined) {
+    shards = Number(shardsFlag);
+    shard = Number(shardFlag);
+
+    if (!Number.isInteger(shards) || shards < 1) {
+      fail("--shards needs an integer of at least 1", helpMessage);
+    }
+
+    if (!Number.isInteger(shard) || shard < 0) {
+      fail("--shard needs a non-negative integer", helpMessage);
+    }
+
+    if (shard >= shards) {
+      fail(`--shard must be below --shards (${shards})`, helpMessage);
+    }
   }
 
   const config = loadConfigOrCliError();
@@ -182,6 +218,8 @@ async function main(argv: string[]): Promise<number> {
       resumePath: values.resume,
       archive: values.archive === true,
       dataDir: config.dataDir,
+      shard,
+      shards,
     });
 
     console.info(
