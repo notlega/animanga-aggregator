@@ -1,21 +1,21 @@
 import type { EnrichmentRecord } from "./types";
 
 /**
- * fields read off a jikan-v4 /full payload
+ * fields read off a jikan-edge /full payload
  *
- * both tenrai and jikan speak this shape, tenrai live-verified 2026-12-15
+ * jikan-edge serves camelCase, live-verified 2026-12-22
  */
-export interface JikanFullPayload {
+export interface JikanEdgeFullPayload {
   score?: number | null;
-  scored_by?: number | null;
+  scoredBy?: number | null;
   rank?: number | null;
   popularity?: number | null;
   members?: number | null;
-  title_japanese?: string | null;
+  titleJapanese?: string | null;
 }
 
 /**
- * maps a jikan-v4 /full payload onto an enrichment record
+ * maps a jikan-edge /full payload onto an enrichment record
  *
  * @param payload - the decoded `data` object of the response
  * @param malId - the id that was fetched
@@ -23,8 +23,8 @@ export interface JikanFullPayload {
  * @param source - lane id for the sidecar provenance field
  * @returns the enrichment record
  */
-export function parseJikanFull(
-  payload: JikanFullPayload,
+export function parseJikanEdgeFull(
+  payload: JikanEdgeFullPayload,
   malId: number,
   type: "anime" | "manga",
   source: string,
@@ -33,11 +33,11 @@ export function parseJikanFull(
     malId,
     type,
     score: payload.score ?? null,
-    scoredBy: payload.scored_by ?? null,
+    scoredBy: payload.scoredBy ?? null,
     rank: payload.rank ?? null,
     popularity: payload.popularity ?? null,
     members: payload.members ?? null,
-    titleJapanese: payload.title_japanese ?? null,
+    titleJapanese: payload.titleJapanese ?? null,
     source,
     error: null,
   };

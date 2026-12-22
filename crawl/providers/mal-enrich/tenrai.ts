@@ -1,4 +1,4 @@
-import { type JikanFullPayload, parseJikanFull } from "./jikan-schema";
+import { type JikanV4FullPayload, parseJikanV4Full } from "./tenrai-schema";
 import {
   type EnrichmentClient,
   type EnrichmentRecord,
@@ -46,9 +46,9 @@ export function createTenraiClient(
         );
       }
 
-      const payload = (await response.json()) as { data: JikanFullPayload };
+      const payload = (await response.json()) as { data: JikanV4FullPayload };
 
-      return parseJikanFull(payload.data, malId, type, "tenrai");
+      return parseJikanV4Full(payload.data, malId, type, "tenrai");
     },
   };
 }

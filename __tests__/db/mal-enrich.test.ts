@@ -1,3 +1,4 @@
+import { createJikanClient } from "@crawl/providers/mal-enrich/jikan";
 import { runEnrichment } from "@crawl/providers/mal-enrich/scheduler";
 import { createTenraiClient } from "@crawl/providers/mal-enrich/tenrai";
 import type {
@@ -187,6 +188,39 @@ describe("runEnrichment", () => {
     expect(record?.error).toBeNull();
 
     const missing = createTenraiClient({
+      fetchImpl: vi.fn().mockResolvedValue(new Response("", { status: 404 })),
+    });
+    const dead = await missing.fetchFull(999999, "manga");
+
+    expect(dead?.error).toBe("not_found");
+  });
+
+  it("the jikan client maps jikan-edge fields", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: {
+            score: 9.16,
+            scoredBy: 120742,
+            rank: 6,
+            popularity: 26,
+            members: 298719,
+            titleJapanese: "MONSTER",
+          },
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const client = createJikanClient({ fetchImpl });
+    const record = await client.fetchFull(1, "manga");
+
+    expect(record?.score).toBe(9.16);
+    expect(record?.scoredBy).toBe(120742);
+    expect(record?.source).toBe("jikan");
+    expect(record?.error).toBeNull();
+
+    const missing = createJikanClient({
       fetchImpl: vi.fn().mockResolvedValue(new Response("", { status: 404 })),
     });
     const dead = await missing.fetchFull(999999, "manga");

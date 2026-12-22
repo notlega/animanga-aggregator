@@ -1,12 +1,12 @@
-import { type JikanFullPayload, parseJikanFull } from "./jikan-schema";
+import { type JikanEdgeFullPayload, parseJikanEdgeFull } from "./jikan-schema";
 import {
   type EnrichmentClient,
   type EnrichmentRecord,
   notFoundRecord,
 } from "./types";
 
-/** public instance rate limit, 3 rps burst and 60/min sustained */
-export const JIKAN_BASE_URL = "https://api.jikan.moe/v4";
+/** jikan-edge burst cap is 30 req/10s and 60/min sustained, the lane paces at 1 rps */
+export const JIKAN_BASE_URL = "https://jikan.lucashdo.com/v1";
 
 export interface JikanClientOptions {
   /** rate limited fetch composed by the registry */
@@ -19,8 +19,8 @@ export interface JikanClientOptions {
 /**
  * builds the jikan lane
  *
- * the public instance is known to be flaky, so the scheduler treats this
- * lane as best-effort and shrinks when it dies
+ * the edge instance is a single-maintainer worker with no sla, so the
+ * scheduler treats this lane as best-effort and shrinks when it dies
  *
  * @param options - rate limited fetch plus an optional base url
  * @returns the jikan EnrichmentClient
@@ -47,9 +47,9 @@ export function createJikanClient(
         );
       }
 
-      const payload = (await response.json()) as { data: JikanFullPayload };
+      const payload = (await response.json()) as { data: JikanEdgeFullPayload };
 
-      return parseJikanFull(payload.data, malId, type, "jikan");
+      return parseJikanEdgeFull(payload.data, malId, type, "jikan");
     },
   };
 }
