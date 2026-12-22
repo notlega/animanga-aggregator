@@ -99,7 +99,21 @@ jobs:
 
       - name: assemble the release database
         if: ${{ success() && hashFiles('data/raw/.enrichment-complete') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$stage_run_id" ]; then
+            echo "no successful data-release run found" && exit 1
+          fi
+
+          gh run download "$stage_run_id" -n anilist-manga -D data/raw
+          tar --zstd -xf data/raw/anilist-manga.tar.zst -C data/raw
+          gh run download "$stage_run_id" -n anilist-anime -D data/raw
+          tar --zstd -xf data/raw/anilist-anime.tar.zst -C data/raw
+          gh run download "$stage_run_id" -n mangabaka-manga -D data/raw
+          tar --zstd -xf data/raw/mangabaka-manga.tar.zst -C data/raw
+
           pnpm ingest:sidecar
           sqlite3 data/animanga.db "vacuum;"
           zip -9 -j data/animanga.db.zip data/animanga.db
