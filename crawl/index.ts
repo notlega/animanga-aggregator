@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { crawl } from "@crawl/libs/crawl";
 import { createAdapter } from "@crawl/providers";
-import { CliError, fail } from "@libs/cli";
+import { CliError, fail, runCli } from "@libs/cli";
 import { type Config, loadConfig } from "@libs/config";
 import {
   CRAWLABLE_PROVIDERS,
@@ -97,90 +97,17 @@ function checkResume(pairs: CrawlPair[], resume: string | undefined): void {
 }
 
 /**
- * CLI entry, resolves crawl pairs from the config type toggles and the
- * registered crawlable providers, CLI arguments narrow the selection
+ * loads config.json, converting parse failures to cli errors
  *
- * @param argv - process.argv.slice(2)
- * @returns process exit code
+ * @returns the loaded config
+ * @throws {CliError} when config.json is not valid JSON or fails its schema
  */
-async function main(argv: string[]): Promise<number> {
+function loadConfigOrCliError(): Config {
   try {
-    const { positionals, values } = parseArgs({
-      args: argv,
-      allowPositionals: true,
-      strict: true,
-      options: {
-        resume: {
-          type: "string",
-        },
-        type: {
-          type: "string",
-        },
-        archive: {
-          type: "boolean",
-        },
-        help: {
-          type: "boolean",
-        },
-      },
-    });
-
-    if (values.help) {
-      console.info(helpMessage);
-
-      return 0;
-    }
-
-    if (values.archive && values.resume !== undefined) {
-      fail("--archive cannot be combined with --resume", helpMessage);
-    }
-
-    const config = loadConfig();
-
-    const types =
-      values.type === undefined
-        ? [...MEDIA_TYPES]
-        : MEDIA_TYPES.includes(values.type as MediaType)
-          ? [values.type as MediaType]
-          : fail(`invalid type: ${values.type}`, helpMessage);
-
-    const pairs = resolvePairs(config, positionals, types);
-
-    checkResume(pairs, values.resume);
-
-    for (const pair of pairs) {
-      const startedAt = Date.now();
-
-      console.info(`crawling ${pair.provider}/${pair.type}`);
-
-      const result = await crawl(
-        pair,
-        createAdapter(pair.provider, pair.type),
-        {
-          resumePath: values.resume,
-          archive: values.archive === true,
-          dataDir: config.dataDir,
-        },
-      );
-
-      console.info(
-        `done ${pair.provider}/${pair.type}: ${result.totalEntries} entries, ` +
-          `${result.pagesCrawled} pages in ${Math.round((Date.now() - startedAt) / 1000)}s`,
-      );
-    }
-
-    return 0;
+    return loadConfig();
   } catch (error) {
-    if (error instanceof CliError) {
-      console.error(error.message);
-
-      return 1;
-    }
-
     if (error instanceof SyntaxError) {
-      console.error(`config.json is not valid JSON: ${error.message}`);
-
-      return 1;
+      throw new CliError(`config.json is not valid JSON: ${error.message}`);
     }
 
     if (error instanceof ZodError) {
@@ -188,16 +115,82 @@ async function main(argv: string[]): Promise<number> {
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
         .join("\n  ");
 
-      console.error(`invalid config.json:\n  ${fields}`);
-
-      return 1;
+      throw new CliError(`invalid config.json:\n  ${fields}`);
     }
 
-    console.error(error instanceof Error ? error.message : "unknown error");
-
-    return 1;
+    throw error;
   }
 }
 
-const exitCode = await main(process.argv.slice(2));
-process.exit(exitCode);
+/**
+ * CLI entry, resolves crawl pairs from the config type toggles and the
+ * registered crawlable providers, CLI arguments narrow the selection
+ *
+ * @param argv - process.argv.slice(2)
+ * @returns process exit code
+ */
+async function main(argv: string[]): Promise<number> {
+  const { positionals, values } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      resume: {
+        type: "string",
+      },
+      type: {
+        type: "string",
+      },
+      archive: {
+        type: "boolean",
+      },
+      help: {
+        type: "boolean",
+      },
+    },
+  });
+
+  if (values.help) {
+    console.info(helpMessage);
+
+    return 0;
+  }
+
+  if (values.archive && values.resume !== undefined) {
+    fail("--archive cannot be combined with --resume", helpMessage);
+  }
+
+  const config = loadConfigOrCliError();
+
+  const types =
+    values.type === undefined
+      ? [...MEDIA_TYPES]
+      : MEDIA_TYPES.includes(values.type as MediaType)
+        ? [values.type as MediaType]
+        : fail(`invalid type: ${values.type}`, helpMessage);
+
+  const pairs = resolvePairs(config, positionals, types);
+
+  checkResume(pairs, values.resume);
+
+  for (const pair of pairs) {
+    const startedAt = Date.now();
+
+    console.info(`crawling ${pair.provider}/${pair.type}`);
+
+    const result = await crawl(pair, createAdapter(pair.provider, pair.type), {
+      resumePath: values.resume,
+      archive: values.archive === true,
+      dataDir: config.dataDir,
+    });
+
+    console.info(
+      `done ${pair.provider}/${pair.type}: ${result.totalEntries} entries, ` +
+        `${result.pagesCrawled} pages in ${Math.round((Date.now() - startedAt) / 1000)}s`,
+    );
+  }
+
+  return 0;
+}
+
+await runCli(() => main(process.argv.slice(2)));
