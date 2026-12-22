@@ -77,6 +77,29 @@ const mangabakaEntry = (externalId: number): NormalisedEntry => ({
   synopsis: null,
 });
 
+const animeEntry = (externalId: number): NormalisedEntry => ({
+  provider: "anilist",
+  externalId: String(externalId),
+  refs: { mal: "99" },
+  type: "anime",
+  titles: { romaji: `a${externalId}`, english: null, native: null },
+  country: "JP",
+  coverUrl: null,
+  genres: [],
+  tags: [],
+  studios: [],
+  staff: [],
+  score: null,
+  scoreRaw: null,
+  popularity: null,
+  popularityRank: null,
+  format: "Tv",
+  status: null,
+  seasonYear: null,
+  startYear: null,
+  synopsis: null,
+});
+
 describe("unify", () => {
   let db: Kysely<Database>;
   let ctx: IngestContext;
@@ -110,6 +133,46 @@ describe("unify", () => {
       media.find((row) => row.provider === "anilist")?.internal_id,
     );
     expect(component?.members).toHaveLength(1);
+  });
+
+  it("does not fold works across media types sharing one mal id", async () => {
+    await ingestEntry(animeEntry(1), ctx);
+    await ingestEntry(mangabakaEntry(2), ctx);
+    await ingestEntry(animeEntry(3), ctx);
+
+    const plan = await unify(db, { apply: false, prune: false });
+
+    // the manga works all claim (mal, 99) and fold together, the two anime
+    // fold with each other, the collision never crosses the type line
+    expect(plan.components).toHaveLength(2);
+
+    const animeId = (
+      await db
+        .selectFrom("media")
+        .select("internal_id")
+        .where("provider", "=", "anilist")
+        .where("external_id", "=", "1")
+        .executeTakeFirstOrThrow()
+    ).internal_id;
+
+    const animeComponent = plan.components.find(
+      (component) =>
+        component.canonical === animeId || component.members.includes(animeId),
+    );
+
+    expect(animeComponent?.canonical).toBe(animeId);
+    expect(animeComponent?.members).toHaveLength(1);
+
+    const mangaId = (
+      await db
+        .selectFrom("media")
+        .select("internal_id")
+        .where("provider", "=", "mangabaka")
+        .where("external_id", "=", "2")
+        .executeTakeFirstOrThrow()
+    ).internal_id;
+
+    expect(animeComponent?.members).not.toContain(mangaId);
   });
 
   it("leaves everything untouched on a dry run", async () => {

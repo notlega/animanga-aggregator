@@ -107,8 +107,10 @@ function pickCanonical(
  * finds multi-member components in the crosswalk
  *
  * two works join when they claim the same (provider, external_id) pair in
- * media_ids, so an anilist row and a mangabaka series link through their
- * shared anilist id
+ * media_ids and both are the same media type, so an anilist row and a
+ * mangabaka series link through their shared anilist id; mal anime and manga
+ * ids are separate namespaces that share one number range, so a shared mal
+ * claim across types is a coincidence, not the same work
  *
  * @param db - the catalog database
  * @returns the components and the owning provider of every member
@@ -118,12 +120,14 @@ async function findComponents(
 ): Promise<{ components: Component[]; providers: Map<number, string> }> {
   const media = await db
     .selectFrom("media")
-    .select(["internal_id", "provider"])
+    .select(["internal_id", "provider", "type"])
     .execute();
 
   const providers = new Map(
     media.map((row) => [row.internal_id, row.provider]),
   );
+
+  const types = new Map(media.map((row) => [row.internal_id, row.type]));
 
   const claims = await db
     .selectFrom("media_ids")
@@ -150,8 +154,28 @@ async function findComponents(
   }
 
   for (const members of byClaim.values()) {
-    for (let i = 1; i < members.length; i += 1) {
-      union(parent, members[0], members[i]);
+    const byType = new Map<string, number[]>();
+
+    for (const member of members) {
+      const type = types.get(member);
+
+      if (type === undefined) {
+        continue;
+      }
+
+      const group = byType.get(type);
+
+      if (group === undefined) {
+        byType.set(type, [member]);
+      } else {
+        group.push(member);
+      }
+    }
+
+    for (const group of byType.values()) {
+      for (let i = 1; i < group.length; i += 1) {
+        union(parent, group[0], group[i]);
+      }
     }
   }
 
