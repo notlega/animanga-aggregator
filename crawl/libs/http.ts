@@ -60,13 +60,15 @@ export function createRateLimitedFetch(
     let attempt = 0;
 
     for (;;) {
-      const waitMs = nextAllowedAt - now();
+      // reserve the slot before sleeping, concurrent callers collapse into
+      // one burst when the reservation happens after the wait instead
+      const startAt = Math.max(nextAllowedAt, now());
 
-      if (waitMs > 0) {
-        await sleep(waitMs);
+      nextAllowedAt = startAt + intervalMs;
+
+      if (startAt > now()) {
+        await sleep(startAt - now());
       }
-
-      nextAllowedAt = now() + intervalMs;
 
       let response: Response;
 
