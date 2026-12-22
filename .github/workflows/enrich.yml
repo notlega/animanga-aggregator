@@ -127,6 +127,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # a same-day re-release replaces the earlier one
+          gh release delete "data-$(date +%Y-%m-%d)" --yes --cleanup-tag || true
+
           gh release create "data-$(date +%Y-%m-%d)" \
             --title "data $(date +%Y-%m-%d)" \
             --notes "weekly snapshot, coverage: anilist (manga + anime) and mangabaka (manga). mal enrichment included. unified and pruned. all assets zipped, unzip before pnpm build:db." \
