@@ -8,7 +8,7 @@ export const PROVIDERS = [
 export type ProviderId = (typeof PROVIDERS)[number];
 
 /** providers with a crawl adapter registered in crawl/providers */
-export const CRAWLABLE_PROVIDERS = ["anilist"] as const;
+export const CRAWLABLE_PROVIDERS = ["anilist", "mal"] as const;
 export type CrawlableProviderId = (typeof CRAWLABLE_PROVIDERS)[number];
 
 export const MEDIA_TYPES = ["anime", "manga"] as const;

@@ -1,6 +1,7 @@
 import { createRateLimitedFetch } from "../libs/http";
 import type { MediaType, PageAdapter } from "../types";
 import { createAniListAdapter } from "./anilist/adapter";
+import { createMalAdapter } from "./mal/adapter";
 
 /**
  * builds a provider PageAdapter
@@ -19,6 +20,13 @@ export function createAdapter(provider: string, type: MediaType): PageAdapter {
       return createAniListAdapter({
         type,
         fetchImpl: createRateLimitedFetch(),
+      });
+    case "mal":
+      // jikan-edge sustains 60/min, tenrai 120/min with a 4/s burst
+      return createMalAdapter({
+        type,
+        edgeFetch: createRateLimitedFetch({ intervalMs: 1_000 }),
+        tenraiFetch: createRateLimitedFetch({ intervalMs: 500 }),
       });
     default:
       throw new Error(`no adapter registered for provider: ${provider}`);
