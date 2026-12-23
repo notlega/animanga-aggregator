@@ -27,6 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
         run: |
           stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -z "$stage_run_id" ]; then
