@@ -60,7 +60,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -125,7 +125,7 @@ jobs:
 
       - name: upload the shard database
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: embedded-animanga-shard-${{ matrix.shard }}
           path: data/animanga-db.tar.zst
@@ -181,7 +181,7 @@ jobs:
         run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
 
       - name: upload the embedded database
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unenriched-animanga-db
           path: data/animanga-db.tar.zst
@@ -193,7 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 

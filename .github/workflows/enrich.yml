@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -67,7 +67,7 @@ jobs:
 
       - name: upload the sidecar
         if: ${{ success() && hashFiles('data/raw/mal-enrichment.jsonl') != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mal-enrichment
           path: data/raw/mal-enrichment.tar.zst

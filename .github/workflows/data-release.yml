@@ -15,7 +15,7 @@ jobs:
     # mondays crawl walks the full manga catalog, leave room for retries
     timeout-minutes: 330
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -28,7 +28,7 @@ jobs:
         run: tar --zstd -cf data/raw/anilist-manga.tar.zst -C data/raw anilist-manga.jsonl
 
       - name: upload manga jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: anilist-manga
           path: data/raw/anilist-manga.tar.zst
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -51,7 +51,7 @@ jobs:
         run: tar --zstd -cf data/raw/anilist-anime.tar.zst -C data/raw anilist-anime.jsonl
 
       - name: upload anime jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: anilist-anime
           path: data/raw/anilist-anime.tar.zst
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -74,7 +74,7 @@ jobs:
         run: tar --zstd -cf data/raw/mangabaka-manga.tar.zst -C data/raw mangabaka-manga.jsonl
 
       - name: upload mangabaka jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mangabaka-manga
           path: data/raw/mangabaka-manga.tar.zst
@@ -90,7 +90,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -103,7 +103,7 @@ jobs:
         run: tar --zstd -cf data/raw/mal-anime-shard-${{ matrix.shard }}.tar.zst -C data/raw mal-anime-shard-${{ matrix.shard }}.jsonl
 
       - name: upload the shard jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mal-anime-shard-${{ matrix.shard }}
           path: data/raw/mal-anime-shard-${{ matrix.shard }}.tar.zst
@@ -115,7 +115,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: collect the shard jsonls
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: mal-anime-shard-*
           path: shards
@@ -134,7 +134,7 @@ jobs:
         run: tar --zstd -cf data/raw/mal-anime.tar.zst -C data/raw mal-anime.jsonl
 
       - name: upload the merged jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mal-anime
           path: data/raw/mal-anime.tar.zst
@@ -150,7 +150,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
@@ -163,7 +163,7 @@ jobs:
         run: tar --zstd -cf data/raw/mal-manga-shard-${{ matrix.shard }}.tar.zst -C data/raw mal-manga-shard-${{ matrix.shard }}.jsonl
 
       - name: upload the shard jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mal-manga-shard-${{ matrix.shard }}
           path: data/raw/mal-manga-shard-${{ matrix.shard }}.tar.zst
@@ -175,7 +175,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: collect the shard jsonls
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: mal-manga-shard-*
           path: shards
@@ -194,7 +194,7 @@ jobs:
         run: tar --zstd -cf data/raw/mal-manga.tar.zst -C data/raw mal-manga.jsonl
 
       - name: upload the merged jsonl
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mal-manga
           path: data/raw/mal-manga.tar.zst
@@ -212,14 +212,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-project
 
       - uses: ./.github/actions/write-crawl-config
 
       - name: collect jsonl artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: "{anilist-manga,anilist-anime,mangabaka-manga,mal-anime,mal-manga}"
           path: data/raw
@@ -242,7 +242,7 @@ jobs:
         run: tar --zstd -cf data/animanga-db.tar.zst -C data animanga.db
 
       - name: upload the unenriched db
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unenriched-animanga-db
           path: data/animanga-db.tar.zst
