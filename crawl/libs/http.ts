@@ -3,23 +3,21 @@ import type { FetchLike } from "../types";
 /**
  * provider pacing floors, measured 2026-12
  *
- * | provider | intervalMs | limit             | source                        |
- * | -------- | ---------- | ----------------- | ----------------------------- |
- * | anilist  | 2100       | 30/min degraded   | x-ratelimit-limit header      |
- * | anilist  | 700        | 90/min restored   | docs.anilist.co rate limiting |
- * | mal      | 1000       | undocumented ~1/s | community consensus           |
- * | anidb    | 2000       | 1 req / 2 s hard  | wiki.anidb.net http api       |
- * | mangadex | 250        | 5/s global        | api.mangadex.org docs         |
+ * | provider | intervalMs | limit             | source                   |
+ * | -------- | ---------- | ----------------- | ------------------------ |
+ * | anilist  | 2100       | 30/min degraded   | x-ratelimit-limit header |
+ * | mal      | 1000       | undocumented ~1/s | community consensus      |
+ * | mal      | 500        | 120/min cache     | tenrai serves jikan v4   |
  *
  * floors not targets. a 429 backs off further via Retry-After, or the 429
  * fallback backoff below when the edge omits the header (cloudflare and
- * nginx fronting proxies do)
+ * nginx fronting proxies do). 5xx retries use the same fallback backoff
  */
 export interface RateLimitOptions {
   /** pacing floor between request starts in ms */
   intervalMs?: number;
 
-  /** 429 retries per request before the response is returned as-is */
+  /** 429 and 5xx retries per request before the response is returned as-is */
   maxRetries?: number;
 
   /** replaces timers so tests can advance a fake clock */
@@ -39,8 +37,8 @@ const BACKOFF_CAP_MS = 120_000;
 /**
  * builds a rate limited fetch
  *
- * token bucket pacing at intervalMs, honours Retry-After on 429 and retries up
- * to maxRetries before returning the 429 response as-is
+ * token bucket pacing at intervalMs, honours Retry-After on 429, retries 5xx
+ * and up to maxRetries before returning the response as-is
  *
  * @param options - all optional
  * @returns a fetch compatible fn matching the globalThis.fetch signature
@@ -89,14 +87,21 @@ export function createRateLimitedFetch(
         continue;
       }
 
-      if (response.status === 429 && attempt < maxRetries) {
+      if (
+        (response.status === 429 || response.status >= 500) &&
+        attempt < maxRetries
+      ) {
         const retryAfter = Number(response.headers.get("Retry-After") ?? "0");
         const backoffMs = Math.min(
           NO_HEADER_BACKOFF_MS * 2 ** attempt,
           BACKOFF_CAP_MS,
         );
 
-        await sleep(retryAfter > 0 ? retryAfter * 1000 : backoffMs);
+        await sleep(
+          response.status === 429 && retryAfter > 0
+            ? retryAfter * 1000
+            : backoffMs,
+        );
         attempt += 1;
 
         continue;

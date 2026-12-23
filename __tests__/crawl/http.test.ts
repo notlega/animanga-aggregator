@@ -120,6 +120,54 @@ describe("createRateLimitedFetch", () => {
     expect(sleeps).toContain(60_000);
   });
 
+  it("retries 5xx with the fallback backoff", async () => {
+    const { clock, sleeps, sleep } = makeHarness();
+    let calls = 0;
+
+    const fetchMock = vi.fn(async () => {
+      calls += 1;
+
+      if (calls === 1) {
+        return new Response("bad gateway", { status: 502 });
+      }
+
+      return new Response("ok", { status: 200 });
+    });
+
+    const fetch = createRateLimitedFetch({
+      intervalMs: 2100,
+      now: () => clock.value,
+      sleep,
+      fetchImpl: fetchMock,
+    });
+
+    const response = await fetch("https://api.example.com");
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(sleeps).toContain(30_000);
+  });
+
+  it("returns the 5xx once retries run out", async () => {
+    const { clock, sleep } = makeHarness();
+    const fetchMock = vi.fn(
+      async () => new Response("bad gateway", { status: 502 }),
+    );
+
+    const fetch = createRateLimitedFetch({
+      intervalMs: 2100,
+      maxRetries: 1,
+      now: () => clock.value,
+      sleep,
+      fetchImpl: fetchMock,
+    });
+
+    const response = await fetch("https://api.example.com");
+
+    expect(response.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("retries network failures with the fallback backoff", async () => {
     const { clock, sleeps, sleep } = makeHarness();
     let calls = 0;
