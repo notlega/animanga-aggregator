@@ -2,7 +2,8 @@ name: embed
 
 on:
   schedule:
-    # monday 08:00 utc, after the 04:00 stage and before the 16:00 enrich slot
+    # monday 08:00 utc, after the 04:00 data-release crawls; a green run
+    # assembles the data-YYYY-MM-DD release from the embedded db
     - cron: "0 8 * * 1"
   workflow_dispatch:
 
@@ -12,10 +13,45 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      stage_run_id: ${{ steps.gate.outputs.stage_run_id }}
+    steps:
+      - name: gate on the stage artifacts
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$stage_run_id" ]; then
+            echo "no successful data-release run found" && exit 1
+          fi
+
+          expected="anilist-anime anilist-manga mangabaka-manga mal-anime mal-manga unenriched-animanga-db"
+          actual=$(gh api "repos/$REPO/actions/runs/$stage_run_id/artifacts" --jq '.artifacts[] | select(.expired == false) | .name' | sort -u)
+
+          missing=""
+          for name in $expected; do
+            if ! grep -qx "$name" <<< "$actual"; then
+              missing="$missing $name"
+            fi
+          done
+
+          if [ -n "$missing" ]; then
+            echo "stage run $stage_run_id is missing artifacts:$missing" && exit 1
+          fi
+
+          echo "all 6 stage artifacts present on run $stage_run_id"
+          echo "stage_run_id=$stage_run_id" >> "$GITHUB_OUTPUT"
+
   embed:
+    needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -35,6 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           artifact="embedded-animanga-shard-${{ matrix.shard }}"
+          stage_run_id="${{ needs.preflight.outputs.stage_run_id }}"
 
           existing=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq ".artifacts[] | select(.name == \"$artifact\") | .id" | head -1)
 
@@ -43,11 +80,6 @@ jobs:
           fi
 
           if [ -z "$existing" ]; then
-            stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-            if [ -z "$stage_run_id" ]; then
-              echo "no successful data-release run found" && exit 1
-            fi
-
             # an embed run started after the staged catalog finished uses the same internal id space, older ones do not
             stage_done=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$stage_run_id" --jq .updated_at)
             if [ -z "$stage_done" ]; then
@@ -101,7 +133,7 @@ jobs:
           overwrite: true
 
   merge:
-    needs: embed
+    needs: [preflight, embed]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -111,12 +143,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$stage_run_id" ]; then
-            echo "no successful data-release run found" && exit 1
-          fi
-
-          gh run download "$stage_run_id" -n unenriched-animanga-db -D data
+          gh run download "${{ needs.preflight.outputs.stage_run_id }}" -n unenriched-animanga-db -D data
           tar --zstd -xf data/animanga-db.tar.zst -C data
 
       - name: download the shard databases
@@ -160,3 +187,83 @@ jobs:
           path: data/animanga-db.tar.zst
           retention-days: 14
           overwrite: true
+
+  release:
+    needs: [preflight, merge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-project
+
+      - name: download the embedded database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -n unenriched-animanga-db -D data
+          tar --zstd -xf data/animanga-db.tar.zst -C data
+
+      - name: download the staged jsonls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stage_run_id="${{ needs.preflight.outputs.stage_run_id }}"
+
+          for name in anilist-manga anilist-anime mangabaka-manga mal-anime mal-manga; do
+            gh run download "$stage_run_id" -n "$name" -D data/raw
+            tar --zstd -xf "data/raw/$name.tar.zst" -C data/raw
+          done
+
+      - name: download the enrichment sidecar
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the mal crawl feeds media_mal_stats once build-db ingests it, until
+          # then the release fills the table from the enrichment sidecar
+          run_id=$(gh run list --workflow enrich.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" -n mal-enrichment -D data/raw
+            tar --zstd -xf data/raw/mal-enrichment.tar.zst -C data/raw
+          fi
+
+      - name: ingest the enrichment sidecar
+        if: ${{ hashFiles('data/raw/mal-enrichment.jsonl') != '' }}
+        run: pnpm ingest:sidecar
+
+      - name: vacuum and pack the assets
+        run: |
+          sqlite3 data/animanga.db "vacuum;"
+
+          zip -9 -j data/animanga.db.zip data/animanga.db
+
+          for name in anilist-manga anilist-anime mangabaka-manga mal-anime mal-manga; do
+            zip -9 -j "data/raw/$name.jsonl.zip" "data/raw/$name.jsonl"
+          done
+
+          if [ -f data/raw/mal-enrichment.jsonl ]; then
+            zip -9 -j data/raw/mal-enrichment.jsonl.zip data/raw/mal-enrichment.jsonl
+          fi
+
+      - name: create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # a same-day re-release replaces the earlier one
+          gh release delete "data-$(date +%Y-%m-%d)" --yes --cleanup-tag || true
+
+          assets="data/animanga.db.zip"
+
+          for name in anilist-manga anilist-anime mangabaka-manga mal-anime mal-manga; do
+            assets="$assets data/raw/$name.jsonl.zip"
+          done
+
+          if [ -f data/raw/mal-enrichment.jsonl.zip ]; then
+            assets="$assets data/raw/mal-enrichment.jsonl.zip"
+          fi
+
+          gh release create "data-$(date +%Y-%m-%d)" \
+            --title "data $(date +%Y-%m-%d)" \
+            --notes "weekly snapshot, coverage: anilist (manga + anime), mangabaka (manga) and mal (manga + anime). unified and pruned. all assets zipped, unzip before pnpm build:db." \
+            $assets

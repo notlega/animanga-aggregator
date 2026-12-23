@@ -2,11 +2,8 @@ name: mal enrichment
 
 on:
   schedule:
-    # five 300-minute slots every 8 hours from monday 08:00 utc; the monday
-    # 08:00 slot self-skips while this week's embed is still running (the
-    # freshness guard in download the embedded db) and acts as the catch-up
-    # slot when the week's stage or embed failed
-    - cron: "0 8 * * 1"
+    # four sidecar-refresh slots; the monday 08:00 slot was dropped, its
+    # freshness guard self-skipped every week while the 08:00 embed ran
     - cron: "0 16 * * 1"
     - cron: "0 0 * * 2"
     - cron: "0 8 * * 2"
@@ -19,8 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
   enrich:
@@ -32,25 +28,6 @@ jobs:
       - uses: ./.github/actions/setup-project
 
       - uses: ./.github/actions/write-crawl-config
-
-      - name: skip when this week's data is already released
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$stage_run_id" ]; then
-            echo "no stage run found" && exit 1
-          fi
-
-          stage_at=$(gh run list --workflow data-release.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt')
-          released_at=$(gh api "repos/$REPO/releases" --jq '.[0].created_at // empty')
-
-          if [ -n "$released_at" ] && [ "$released_at" ">" "$stage_at" ]; then
-            echo "stage already released: $released_at > $stage_at" && exit 0
-          fi
-
-          echo "stage_run_id=$stage_run_id" >> "$GITHUB_ENV"
 
       - name: download the latest enrichment sidecar
         continue-on-error: true
@@ -96,45 +73,3 @@ jobs:
           path: data/raw/mal-enrichment.tar.zst
           retention-days: 14
           overwrite: true
-
-      - name: assemble the release database
-        if: ${{ success() && hashFiles('data/raw/.enrichment-complete') != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          stage_run_id=$(gh run list --workflow data-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -z "$stage_run_id" ]; then
-            echo "no successful data-release run found" && exit 1
-          fi
-
-          gh run download "$stage_run_id" -n anilist-manga -D data/raw
-          tar --zstd -xf data/raw/anilist-manga.tar.zst -C data/raw
-          gh run download "$stage_run_id" -n anilist-anime -D data/raw
-          tar --zstd -xf data/raw/anilist-anime.tar.zst -C data/raw
-          gh run download "$stage_run_id" -n mangabaka-manga -D data/raw
-          tar --zstd -xf data/raw/mangabaka-manga.tar.zst -C data/raw
-
-          pnpm ingest:sidecar
-          sqlite3 data/animanga.db "vacuum;"
-          zip -9 -j data/animanga.db.zip data/animanga.db
-          zip -9 -j data/raw/anilist-manga.jsonl.zip data/raw/anilist-manga.jsonl
-          zip -9 -j data/raw/anilist-anime.jsonl.zip data/raw/anilist-anime.jsonl
-          zip -9 -j data/raw/mangabaka-manga.jsonl.zip data/raw/mangabaka-manga.jsonl
-          zip -9 -j data/raw/mal-enrichment.jsonl.zip data/raw/mal-enrichment.jsonl
-
-      - name: create release
-        if: ${{ success() && hashFiles('data/raw/.enrichment-complete') != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # a same-day re-release replaces the earlier one
-          gh release delete "data-$(date +%Y-%m-%d)" --yes --cleanup-tag || true
-
-          gh release create "data-$(date +%Y-%m-%d)" \
-            --title "data $(date +%Y-%m-%d)" \
-            --notes "weekly snapshot, coverage: anilist (manga + anime) and mangabaka (manga). mal enrichment included. unified and pruned. all assets zipped, unzip before pnpm build:db." \
-            data/raw/anilist-manga.jsonl.zip \
-            data/raw/anilist-anime.jsonl.zip \
-            data/raw/mangabaka-manga.jsonl.zip \
-            data/animanga.db.zip \
-            data/raw/mal-enrichment.jsonl.zip

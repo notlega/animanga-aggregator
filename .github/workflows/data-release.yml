@@ -80,8 +80,128 @@ jobs:
           path: data/raw/mangabaka-manga.tar.zst
           retention-days: 3
 
+  crawl-mal-anime:
+    runs-on: ubuntu-latest
+    # 14 id bands of 5000, one shard each, dual lanes at ~16s per page
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-project
+
+      - uses: ./.github/actions/write-crawl-config
+
+      - name: crawl mal anime shard
+        run: pnpm crawl mal --type anime --shard ${{ matrix.shard }} --shards 14
+
+      - name: pack the shard jsonl
+        run: tar --zstd -cf data/raw/mal-anime-shard-${{ matrix.shard }}.tar.zst -C data/raw mal-anime-shard-${{ matrix.shard }}.jsonl
+
+      - name: upload the shard jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: mal-anime-shard-${{ matrix.shard }}
+          path: data/raw/mal-anime-shard-${{ matrix.shard }}.tar.zst
+          retention-days: 3
+
+  mal-anime-merge:
+    needs: crawl-mal-anime
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: collect the shard jsonls
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mal-anime-shard-*
+          path: shards
+          merge-multiple: true
+
+      - name: merge the shards
+        run: |
+          mkdir -p data/raw
+          for f in shards/*.tar.zst; do tar --zstd -xf "$f" -C data/raw; done
+
+          for shard in 0 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+            cat data/raw/mal-anime-shard-$shard.jsonl >> data/raw/mal-anime.jsonl
+          done
+
+      - name: pack the merged jsonl
+        run: tar --zstd -cf data/raw/mal-anime.tar.zst -C data/raw mal-anime.jsonl
+
+      - name: upload the merged jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: mal-anime
+          path: data/raw/mal-anime.tar.zst
+          retention-days: 3
+
+  crawl-mal-manga:
+    runs-on: ubuntu-latest
+    # 41 id bands, 3 per shard at 16 shards, ~80min of probing each
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-project
+
+      - uses: ./.github/actions/write-crawl-config
+
+      - name: crawl mal manga shard
+        run: pnpm crawl mal --type manga --shard ${{ matrix.shard }} --shards 16
+
+      - name: pack the shard jsonl
+        run: tar --zstd -cf data/raw/mal-manga-shard-${{ matrix.shard }}.tar.zst -C data/raw mal-manga-shard-${{ matrix.shard }}.jsonl
+
+      - name: upload the shard jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: mal-manga-shard-${{ matrix.shard }}
+          path: data/raw/mal-manga-shard-${{ matrix.shard }}.tar.zst
+          retention-days: 3
+
+  mal-manga-merge:
+    needs: crawl-mal-manga
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: collect the shard jsonls
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mal-manga-shard-*
+          path: shards
+          merge-multiple: true
+
+      - name: merge the shards
+        run: |
+          mkdir -p data/raw
+          for f in shards/*.tar.zst; do tar --zstd -xf "$f" -C data/raw; done
+
+          for shard in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+            cat data/raw/mal-manga-shard-$shard.jsonl >> data/raw/mal-manga.jsonl
+          done
+
+      - name: pack the merged jsonl
+        run: tar --zstd -cf data/raw/mal-manga.tar.zst -C data/raw mal-manga.jsonl
+
+      - name: upload the merged jsonl
+        uses: actions/upload-artifact@v4
+        with:
+          name: mal-manga
+          path: data/raw/mal-manga.tar.zst
+          retention-days: 3
+
   stage:
-    needs: [crawl-anilist-manga, crawl-anilist-anime, import-mangabaka]
+    needs: [crawl-anilist-manga, crawl-anilist-anime, import-mangabaka, mal-anime-merge, mal-manga-merge]
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -94,7 +214,7 @@ jobs:
       - name: collect jsonl artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: "{anilist-manga,anilist-anime,mangabaka-manga}"
+          pattern: "{anilist-manga,anilist-anime,mangabaka-manga,mal-anime,mal-manga}"
           path: data/raw
           merge-multiple: true
 
