@@ -31,6 +31,10 @@ export interface MalEdgeFullPayload {
 
   scoredBy: number | null;
 
+  /** rank by score */
+  rank: number | null;
+
+  /** popularity rank ordinal */
   popularity: number | null;
 
   members: number | null;
@@ -80,6 +84,10 @@ export interface MalV4FullPayload {
 
   scored_by: number | null;
 
+  /** rank by score */
+  rank: number | null;
+
+  /** popularity rank ordinal */
   popularity: number | null;
 
   members: number | null;
@@ -130,6 +138,10 @@ interface MalCommon {
   score: number | null;
 
   scoredBy: number | null;
+
+  rank: number | null;
+
+  popularityRank: number | null;
 
   members: number | null;
 
@@ -203,6 +215,8 @@ function fromEdge(payload: MalEdgeFullPayload): MalCommon {
     })),
     score: payload.score,
     scoredBy: payload.scoredBy,
+    rank: payload.rank,
+    popularityRank: payload.popularity,
     members: payload.members,
     synopsis: payload.synopsis,
     coverUrl: payload.imageUrl,
@@ -238,6 +252,8 @@ function fromV4(payload: MalV4FullPayload): MalCommon {
     })),
     score: payload.score,
     scoredBy: payload.scored_by,
+    rank: payload.rank,
+    popularityRank: payload.popularity,
     members: payload.members,
     synopsis: payload.synopsis,
     coverUrl: payload.images?.jpg?.large_image_url ?? null,
@@ -251,10 +267,10 @@ function fromV4(payload: MalV4FullPayload): MalCommon {
  * single place that knows all three schemas
  *
  * mal exposes no origin country and no anime staff list, so country stays
- * null and anime staff stay empty. the popularity ordinal is dropped, members
- * is the count the pipeline reads downstream. adult works carry the Hentai
- * genre on the edge and an explicit_genres block on tenrai, payloads have no
- * rating field to read instead
+ * null and anime staff stay empty. the members count is the popularity the
+ * pipeline reads downstream, the two rank ordinals ride alongside it. adult
+ * works carry the Hentai genre on the edge and an explicit_genres block on
+ * tenrai, payloads have no rating field to read instead
  *
  * @param payload - the data block of an edge or v4 /full envelope
  * @param type - which media type this crawl targets
@@ -287,10 +303,11 @@ export function normaliseMalEntry(
       value: common.score,
       scale: 10,
       votes: common.scoredBy,
+      rank: common.rank,
       kind: "mean",
     },
     popularity: common.members,
-    popularityRank: null,
+    popularityRank: common.popularityRank,
     format: common.format === null ? null : titleCaseEnum(common.format),
     status: common.status === null ? null : titleCaseEnum(common.status),
     seasonYear: common.seasonYear,

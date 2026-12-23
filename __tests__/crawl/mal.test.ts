@@ -13,6 +13,7 @@ const edgePayload = {
   year: 1998,
   score: 8.75,
   scoredBy: 1084315,
+  rank: 275,
   popularity: 41,
   members: 2103400,
   synopsis: "<br>Space western.",
@@ -34,6 +35,7 @@ const v4Payload = {
   year: 1999,
   score: 7.1,
   scored_by: 1200,
+  rank: 1500,
   popularity: 900,
   members: 30000,
   synopsis: "Second work.",
@@ -111,10 +113,11 @@ describe("mal adapter", () => {
       value: 7.1,
       scale: 10,
       votes: 1200,
+      rank: 1500,
       kind: "mean",
     });
     expect(first.popularity).toBe(30000);
-    expect(first.popularityRank).toBeNull();
+    expect(first.popularityRank).toBe(900);
     expect(first.country).toBeNull();
     expect(first.isAdult).toBe(false);
     expect(first.seasonYear).toBe(1999);
@@ -132,6 +135,15 @@ describe("mal adapter", () => {
       native: "カウボーイビバップ",
     });
     expect(edgeEntry?.format).toBe("Tv");
+    expect(edgeEntry?.scoreRaw).toEqual({
+      value: 8.75,
+      scale: 10,
+      votes: 1084315,
+      rank: 275,
+      kind: "mean",
+    });
+    expect(edgeEntry?.popularityRank).toBe(41);
+    expect(edgeEntry?.popularity).toBe(2103400);
     expect(edgeEntry?.staff).toEqual([]);
     expect(edgeEntry?.coverUrl).toBe(
       "https://cdn.myanimelist.net/images/anime/4/19644.jpg",

@@ -83,11 +83,15 @@ export interface NormalisedEntry {
     value: number | null;
     scale: number;
     votes: number | null;
+
+    /** provider rank by score, null where unpublished */
+    rank?: number | null;
+
     kind: "weighted" | "mean" | "bayesian" | "aggregate";
   } | null;
   popularity: number | null;
 
-  /** provider rank where no count exists (mangabaka only), raw input never read downstream */
+  /** provider popularity rank where published, raw input; build-db copies it into mal stats */
   popularityRank: number | null;
   format: string | null;
   status: string | null;
