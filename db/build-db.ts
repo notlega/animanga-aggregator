@@ -180,6 +180,53 @@ async function upsertMalStats(
 }
 
 /**
+ * derives mal stats rows from the ingested catalog
+ *
+ * one row per mal media row, straight from the columns the crawl wrote.
+ * runs after the sidecar ingest so the crawl wins collisions with the
+ * fresher same-day numbers, and dead ids never appear because absent
+ * jsonl ids produce no media row
+ *
+ * @param db - open catalog database
+ * @returns the number of rows written
+ */
+export async function deriveMalStatsFromMedia(db: Kysely<Db>): Promise<number> {
+  const result = await db.executeQuery(
+    sql`
+      insert into media_mal_stats (mal_id, type, score, scored_by, rank, popularity, members, title_japanese, source, error)
+      select
+        external_id,
+        type,
+        json_extract(score_raw, '$.value'),
+        json_extract(score_raw, '$.votes'),
+        json_extract(score_raw, '$.rank'),
+        popularity_rank,
+        popularity,
+        title_native,
+        'crawl',
+        null
+      from media
+      where provider = 'mal'
+      on conflict(mal_id, type) do update set
+        score = excluded.score,
+        scored_by = excluded.scored_by,
+        rank = excluded.rank,
+        popularity = excluded.popularity,
+        members = excluded.members,
+        title_japanese = excluded.title_japanese,
+        source = excluded.source,
+        error = excluded.error
+    `.compile(db),
+  );
+
+  const count = Number(result.numAffectedRows ?? 0);
+
+  console.info(`mal stats from crawl: ${count} rows`);
+
+  return count;
+}
+
+/**
  * rebuilds one chunk of entries in a single transaction
  *
  * each entry's media upsert returns its internal id, then the whole chunk's
@@ -301,6 +348,8 @@ async function main(): Promise<number> {
     ["anilist", "anime"],
     ["anilist", "manga"],
     ["mangabaka", "manga"],
+    ["mal", "anime"],
+    ["mal", "manga"],
   ] as const;
 
   if (prune) {
@@ -419,6 +468,8 @@ async function main(): Promise<number> {
   }
 
   await ingestMalStats(db, join(config.dataDir, "raw", "mal-enrichment.jsonl"));
+
+  await deriveMalStatsFromMedia(db);
 
   await deriveScoreRanks(db);
 
