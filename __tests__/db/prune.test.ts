@@ -19,10 +19,10 @@ afterAll(() => {
  * @param db - open catalog database
  */
 async function seedSeen(db: Kysely<Database>): Promise<void> {
-  await sql`create temp table build_seen (provider text not null, external_id text not null, primary key (provider, external_id))`.execute(
+  await sql`create temp table build_seen (provider text not null, type text not null, external_id text not null, primary key (provider, type, external_id))`.execute(
     db,
   );
-  await sql`insert into build_seen values ('anilist', '1'), ('anilist', '2')`.execute(
+  await sql`insert into build_seen values ('anilist', 'manga', '1'), ('anilist', 'manga', '2')`.execute(
     db,
   );
 }

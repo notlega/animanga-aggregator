@@ -43,11 +43,16 @@ async function migrate(db: Kysely<Db>): Promise<void> {
 
   await media.execute();
 
+  // the anime and manga mal id spaces are separate namespaces sharing one
+  // number range, the two-column unique index collapsed cross-type rows
+  // last-wins; the index swap keeps every internal_id in place
+  await sql`drop index if exists idx_media_provider_external`.execute(db);
+
   await db.schema
-    .createIndex("idx_media_provider_external")
+    .createIndex("idx_media_provider_type_external")
     .ifNotExists()
     .on("media")
-    .columns(["provider", "external_id"])
+    .columns(["provider", "type", "external_id"])
     .unique()
     .execute();
 

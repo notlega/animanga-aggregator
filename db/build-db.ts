@@ -259,6 +259,7 @@ async function ingestChunk(
         .values(
           planned.map(({ plan }) => ({
             provider: plan.mediaRow.provider,
+            type: plan.mediaRow.type,
             external_id: plan.mediaRow.external_id,
           })),
         )
@@ -282,7 +283,7 @@ export async function pruneUnseen(
   const stale = sql`
     not exists (
       select 1 from build_seen s
-      where s.provider = media.provider and s.external_id = media.external_id
+      where s.provider = media.provider and s.type = media.type and s.external_id = media.external_id
     )
   `;
 
@@ -353,7 +354,7 @@ async function main(): Promise<number> {
   ] as const;
 
   if (prune) {
-    await sql`create temp table build_seen (provider text not null, external_id text not null, primary key (provider, external_id))`.execute(
+    await sql`create temp table build_seen (provider text not null, type text not null, external_id text not null, primary key (provider, type, external_id))`.execute(
       db,
     );
 

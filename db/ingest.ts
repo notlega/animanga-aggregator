@@ -110,7 +110,7 @@ export async function upsertMedia(
     .insertInto("media")
     .values(mediaRow)
     .onConflict((oc) =>
-      oc.columns(["provider", "external_id"]).doUpdateSet({
+      oc.columns(["provider", "type", "external_id"]).doUpdateSet({
         type: (eb) => eb.ref("excluded.type"),
         title_romaji: (eb) => eb.ref("excluded.title_romaji"),
         title_english: (eb) => eb.ref("excluded.title_english"),
@@ -292,7 +292,7 @@ export async function writeFeatureRows(
 /**
  * ingests one normalised entry
  *
- * plans the entry, upserts the media row on (provider, external_id) and
+ * plans the entry, upserts the media row on (provider, type, external_id) and
  * writes its claims and feature rows. build-db uses the batched path
  * instead, planning a chunk and writing features in four bulk statements
  *

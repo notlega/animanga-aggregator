@@ -351,4 +351,27 @@ describe("ingestEntry", () => {
 
     expect(media[0].synopsis).toBe("A space mystery.");
   });
+
+  it("keeps mal cross-type twins on one external id apart", async () => {
+    const anime = {
+      ...entry(1),
+      provider: "mal" as const,
+      titles: { romaji: "Oreimo", english: null, native: null },
+    };
+    const manga = {
+      ...entry(1),
+      provider: "mal" as const,
+      type: "manga" as const,
+      titles: { romaji: "Kage no Matsuri", english: null, native: null },
+    };
+
+    await ingestEntry(anime, ctx);
+    await ingestEntry(manga, ctx);
+
+    const media = await db.selectFrom("media").selectAll().execute();
+
+    expect(media).toHaveLength(2);
+    expect(new Set(media.map((row) => row.internal_id)).size).toBe(2);
+    expect(media.map((row) => row.type).sort()).toEqual(["anime", "manga"]);
+  });
 });
