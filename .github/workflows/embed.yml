@@ -35,7 +35,7 @@ jobs:
           fi
 
           expected="anilist-anime anilist-manga mangabaka-manga mal-anime mal-manga unenriched-animanga-db"
-          actual=$(gh api "repos/$REPO/actions/runs/$stage_run_id/artifacts" --jq '.artifacts[] | select(.expired == false) | .name' | sort -u)
+          actual=$(gh api "repos/$REPO/actions/runs/$stage_run_id/artifacts" --paginate --jq '.artifacts[] | select(.expired == false) | .name' | sort -u)
 
           missing=""
           for name in $expected; do
