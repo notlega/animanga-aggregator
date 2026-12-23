@@ -201,7 +201,14 @@ jobs:
           retention-days: 3
 
   stage:
-    needs: [crawl-anilist-manga, crawl-anilist-anime, import-mangabaka, mal-anime-merge, mal-manga-merge]
+    needs:
+      [
+        crawl-anilist-manga,
+        crawl-anilist-anime,
+        import-mangabaka,
+        mal-anime-merge,
+        mal-manga-merge,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
