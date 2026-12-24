@@ -117,6 +117,7 @@ const browseRoute = createRoute({
 const forYouRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/for-you",
+  validateSearch: catalogSearchSchema,
   component: lazyRouteComponent(() => import("@routes/for-you-page")),
 });
 

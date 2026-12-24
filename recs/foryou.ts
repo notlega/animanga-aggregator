@@ -264,17 +264,18 @@ export interface ForYouPayload {
   members: number;
 }
 
-/** payload cache keyed by type, weights and library fingerprint */
+/** payload cache keyed by type, weights, options and library fingerprint */
 const payloadCache = new Map<string, ForYouPayload>();
 
 /**
  * serves the forYou payload for one type, cached until the library
- * fingerprint or the weights change
+ * fingerprint, the weights or the options change
  *
  * @param db - open catalog database
  * @param type - anime or manga
  * @param weights - weights from config
  * @param fingerprint - the library fingerprint from libraryFingerprint
+ * @param options - optional pool filters and adult toggle
  * @returns the payload
  */
 export async function forYou(
@@ -282,8 +283,9 @@ export async function forYou(
   type: string,
   weights: Weights,
   fingerprint: string,
+  options?: { filters?: PoolFilters; nsfw?: boolean },
 ): Promise<ForYouPayload> {
-  const key = JSON.stringify([type, weights, fingerprint]);
+  const key = JSON.stringify([type, weights, fingerprint, options]);
   const cached = payloadCache.get(key);
 
   if (cached !== undefined) {
@@ -314,7 +316,12 @@ export async function forYou(
     return payload;
   }
 
-  const rows = await rankForYou(db, taste, { weights, limit: 50 });
+  const rows = await rankForYou(db, taste, {
+    weights,
+    limit: 50,
+    filters: options?.filters,
+    nsfw: options?.nsfw,
+  });
   const payload: ForYouPayload = {
     rows,
     members: taste.members,

@@ -209,6 +209,8 @@ const forYou = base
   .input(
     z.object({
       type: z.enum(["anime", "manga"]),
+      filters: CatalogFiltersSchema,
+      nsfw: z.boolean().default(false),
     }),
   )
   .handler(async ({ input, context }) => {
@@ -221,12 +223,30 @@ const forYou = base
       };
     }
 
+    // the type facet and the nsfw toggle live outside the pool filters
+    const filters = input.filters;
+    const poolFilters =
+      filters === undefined
+        ? undefined
+        : {
+            format: filters.format,
+            status: filters.status,
+            country: filters.country,
+            genres: filters.genres,
+            genreMode: filters.genreMode,
+            genresNot: filters.genresNot,
+            yearFrom: filters.yearFrom,
+            yearTo: filters.yearTo,
+            minScore: filters.minScore,
+          };
+
     const fingerprint = await libraryFingerprint(context.db);
     const payload = await forYouQuery(
       context.db,
       input.type,
       context.weights,
       fingerprint,
+      { filters: poolFilters, nsfw: input.nsfw },
     );
 
     return {
