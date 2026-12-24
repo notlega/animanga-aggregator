@@ -54,10 +54,13 @@ const anilistEntry = (externalId: number): NormalisedEntry => ({
   synopsis: null,
 });
 
-const mangabakaEntry = (externalId: number): NormalisedEntry => ({
+const mangabakaEntry = (
+  externalId: number,
+  malRef = "99",
+): NormalisedEntry => ({
   provider: "mangabaka",
   externalId: String(externalId),
-  refs: { mal: "99" },
+  refs: { mal: malRef },
   type: "manga",
   titles: { romaji: `b${externalId}`, english: null, native: null },
   country: null,
@@ -71,6 +74,29 @@ const mangabakaEntry = (externalId: number): NormalisedEntry => ({
   popularity: null,
   popularityRank: null,
   format: "Manhwa",
+  status: null,
+  seasonYear: null,
+  startYear: null,
+  synopsis: null,
+});
+
+const malEntry = (externalId: number): NormalisedEntry => ({
+  provider: "mal",
+  externalId: String(externalId),
+  refs: {},
+  type: "manga",
+  titles: { romaji: `m${externalId}`, english: null, native: null },
+  country: "JP",
+  coverUrl: null,
+  genres: [],
+  tags: [],
+  studios: [],
+  staff: [],
+  score: null,
+  scoreRaw: null,
+  popularity: null,
+  popularityRank: null,
+  format: null,
   status: null,
   seasonYear: null,
   startYear: null,
@@ -133,6 +159,42 @@ describe("unify", () => {
       media.find((row) => row.provider === "anilist")?.internal_id,
     );
     expect(component?.members).toHaveLength(1);
+  });
+
+  it("ranks mal above mangabaka in a shared-claim component", async () => {
+    // mal 55 pairs with mangabaka 88 away from the seeded (mal, 99) pair,
+    // so the rank check reads its own component
+    await ingestEntry(malEntry(55), ctx);
+    await ingestEntry(mangabakaEntry(88, "55"), ctx);
+
+    const plan = await unify(db, { apply: false, prune: false });
+
+    expect(plan.components).toHaveLength(2);
+
+    const malId = (
+      await db
+        .selectFrom("media")
+        .select("internal_id")
+        .where("provider", "=", "mal")
+        .where("external_id", "=", "55")
+        .executeTakeFirstOrThrow()
+    ).internal_id;
+
+    const mangabakaId = (
+      await db
+        .selectFrom("media")
+        .select("internal_id")
+        .where("provider", "=", "mangabaka")
+        .where("external_id", "=", "88")
+        .executeTakeFirstOrThrow()
+    ).internal_id;
+
+    const component = plan.components.find(
+      (entry) => entry.canonical === malId || entry.members.includes(malId),
+    );
+
+    expect(component?.canonical).toBe(malId);
+    expect(component?.members).toEqual([mangabakaId]);
   });
 
   it("does not fold works across media types sharing one mal id", async () => {

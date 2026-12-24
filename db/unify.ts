@@ -6,7 +6,7 @@ import type { Database } from "./types";
 const STAGE_BATCH = 1000;
 
 interface Component {
-  /** the surviving internal id, anilist member or lowest id */
+  /** the surviving internal id, anilist then mal by rank, else lowest id */
   canonical: number;
 
   /** every other member internal id, folded into the canonical row */
@@ -87,8 +87,10 @@ function union(parent: Map<number, number>, a: number, b: number): void {
  * picks the canonical member of a component
  *
  * the anilist member wins because it carries the richest metadata and every
- * catalog link is built around it, lowest internal id keeps reruns stable
- * otherwise; library rows always remap and never influence the choice
+ * catalog link is built around it; mal outranks mangabaka because mal ids
+ * are the import key and the media_mal_stats key, and mangabaka exists to
+ * cover the works the other two lack; lowest internal id keeps reruns
+ * stable otherwise; library rows always remap and never influence the choice
  *
  * @param providers - the owning provider per member internal id
  * @param members - the component members
@@ -98,9 +100,15 @@ function pickCanonical(
   providers: Map<number, string>,
   members: number[],
 ): number {
-  const anilist = members.find((member) => providers.get(member) === "anilist");
+  for (const provider of ["anilist", "mal"]) {
+    const member = members.find((id) => providers.get(id) === provider);
 
-  return anilist ?? Math.min(...members);
+    if (member !== undefined) {
+      return member;
+    }
+  }
+
+  return Math.min(...members);
 }
 
 /**
@@ -244,28 +252,32 @@ async function remapUserData(
         .set({ internal_id: canonical })
         .where("internal_id", "=", row.internal_id)
         .execute();
-    } else {
-      // both twins tracked: fold into one row, furthest-wins progress,
-      // divergent status or score flags needs_review like a re-import would
-      const progress = Math.max(row.progress, canonicalRow.progress);
-      const divergent =
-        (row.status !== canonicalRow.status && row.status !== null) ||
-        row.score !== canonicalRow.score;
 
-      await trx
-        .updateTable("library")
-        .set({
-          progress,
-          needs_review: divergent ? 1 : canonicalRow.needs_review,
-          updated_at: new Date().toISOString(),
-        })
-        .where("internal_id", "=", canonical)
-        .execute();
-      await trx
-        .deleteFrom("library")
-        .where("internal_id", "=", row.internal_id)
-        .execute();
+      libraryRows += 1;
+
+      continue;
     }
+
+    // both twins tracked: fold into one row, furthest-wins progress,
+    // divergent status or score flags needs_review like a re-import would
+    const progress = Math.max(row.progress, canonicalRow.progress);
+    const divergent =
+      (row.status !== canonicalRow.status && row.status !== null) ||
+      row.score !== canonicalRow.score;
+
+    await trx
+      .updateTable("library")
+      .set({
+        progress,
+        needs_review: divergent ? 1 : canonicalRow.needs_review,
+        updated_at: new Date().toISOString(),
+      })
+      .where("internal_id", "=", canonical)
+      .execute();
+    await trx
+      .deleteFrom("library")
+      .where("internal_id", "=", row.internal_id)
+      .execute();
 
     libraryRows += 1;
   }
