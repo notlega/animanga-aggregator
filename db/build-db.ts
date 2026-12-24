@@ -1,10 +1,17 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 import { hasCheckpoint } from "@crawl/libs/checkpoint";
 import { indexedLines } from "@crawl/libs/jsonl";
 import type { EnrichmentRecord } from "@crawl/providers/mal-enrich/types";
 import { CliError, fail } from "@libs/cli";
 import { loadConfig } from "@libs/config";
+import {
+  MEDIA_TYPES,
+  type MediaType,
+  PROVIDERS,
+  type ProviderId,
+} from "@libs/consts";
 import { loadTaxonomy } from "@libs/taxonomy";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
@@ -22,18 +29,23 @@ import {
 import type { Database as Db } from "./types";
 
 const helpMessage = `
-USAGE: build:db [--allow-partial] [--prune] [--help]
+USAGE: build:db [--allow-partial] [--prune] [--exclude-providers list] [--types list] [--help]
 rebuilds data/animanga.db from the raw jsonl files in data/raw
 
-  --allow-partial - allows building while a crawl is incomplete or a type is missing
-  --prune         - deletes media rows whose provider entry is gone from the jsonls,
-                    refuses to run together with --allow-partial or an incomplete crawl
-  --help          - prints this help message
+  --allow-partial     - allows building while a crawl is incomplete or a type is missing
+  --prune             - deletes media rows whose provider entry is gone from the jsonls,
+                        refuses to run together with --allow-partial or an incomplete crawl
+  --exclude-providers - comma-separated providers to strip from the build, needs --prune
+  --types             - comma-separated media types to build, default anime,manga,
+                        needs --prune when narrowed
+  --help              - prints this help message
 
 EXAMPLES:
   build:db
   build:db --allow-partial
   build:db --prune
+  build:db --prune --exclude-providers mangabaka
+  build:db --prune --types manga
 `;
 
 /** entries per ingest transaction, one commit and one fsync each */
@@ -46,6 +58,15 @@ const CHUNK = 5000;
  * so 3000 x 9 = 27000 fits where the 5000-row ingest chunk does not
  */
 const MAL_STATS_CHUNK = 3000;
+
+/** the raw provider-type partitions build-db ingests, in build order */
+const RAW_SOURCES: [ProviderId, MediaType][] = [
+  ["anilist", "anime"],
+  ["anilist", "manga"],
+  ["mangabaka", "manga"],
+  ["mal", "anime"],
+  ["mal", "manga"],
+];
 
 /**
  * derives the competition rank by score within provider and type
@@ -227,6 +248,65 @@ export async function deriveMalStatsFromMedia(db: Kysely<Db>): Promise<number> {
 }
 
 /**
+ * parses a comma-separated strip flag value against an allowed list
+ *
+ * @param raw - the raw flag value, undefined when the flag is absent
+ * @param allowed - the values the flag accepts
+ * @param flag - the flag name for error messages
+ * @returns the parsed set, empty when the flag is absent
+ * @throws {CliError} on unknown values, so a typo never strips silently
+ */
+export function parseStripValues<T extends string>(
+  raw: string | undefined,
+  allowed: readonly T[],
+  flag: string,
+): Set<T> {
+  if (raw === undefined) {
+    return new Set();
+  }
+
+  const parsed = raw
+    .split(",")
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0);
+
+  if (parsed.length === 0) {
+    fail(`${flag} needs at least one value`, helpMessage);
+  }
+
+  const allowedSet = new Set<string>(allowed);
+
+  for (const value of parsed) {
+    if (!allowedSet.has(value)) {
+      fail(`${flag} got unknown value "${value}"`, helpMessage);
+    }
+  }
+
+  return new Set(parsed as T[]);
+}
+
+/**
+ * selects the source partitions that survive the strip flags
+ *
+ * excluded providers and disabled types drop out at the source list, so
+ * their jsonls are never read and build_seen never records their rows,
+ * which is what makes --prune delete their media rows
+ *
+ * @param excludedProviders - providers left out of the build
+ * @param enabledTypes - media types to build
+ * @returns the surviving provider-type tuples in build order
+ */
+export function selectSources(
+  excludedProviders: ReadonlySet<string>,
+  enabledTypes: ReadonlySet<string>,
+): [ProviderId, MediaType][] {
+  return RAW_SOURCES.filter(
+    ([provider, type]) =>
+      !excludedProviders.has(provider) && enabledTypes.has(type),
+  );
+}
+
+/**
  * rebuilds one chunk of entries in a single transaction
  *
  * each entry's media upsert returns its internal id, then the whole chunk's
@@ -321,18 +401,45 @@ export async function pruneUnseen(
  * taxonomy curation
  */
 async function main(): Promise<number> {
-  if (process.argv.includes("--help")) {
+  const { values } = parseArgs({
+    options: {
+      "allow-partial": { type: "boolean", default: false },
+      prune: { type: "boolean", default: false },
+      "exclude-providers": { type: "string" },
+      types: { type: "string" },
+      help: { type: "boolean", default: false },
+    },
+  });
+
+  if (values.help === true) {
     console.info(helpMessage);
 
     return 0;
   }
 
-  const allowPartial = process.argv.includes("--allow-partial");
-  const prune = process.argv.includes("--prune");
+  const allowPartial = values["allow-partial"] === true;
+  const prune = values.prune === true;
 
   if (prune && allowPartial) {
     fail(
       "--prune and --allow-partial are incompatible: a partial jsonl would prune live entries",
+      helpMessage,
+    );
+  }
+
+  const excludedProviders = parseStripValues(
+    values["exclude-providers"],
+    PROVIDERS,
+    "--exclude-providers",
+  );
+  const enabledTypes = parseStripValues(values.types, MEDIA_TYPES, "--types");
+
+  if (
+    (excludedProviders.size > 0 || enabledTypes.size < MEDIA_TYPES.length) &&
+    !prune
+  ) {
+    fail(
+      "stripping providers or types needs --prune: stripped rows would stay stale without it",
       helpMessage,
     );
   }
@@ -345,13 +452,13 @@ async function main(): Promise<number> {
   const stats: IngestStats = { entries: 0, unmappedTags: new Map() };
   const ctx: IngestContext = { db, taxonomy, stats, pruneSeen: prune };
 
-  const sources = [
-    ["anilist", "anime"],
-    ["anilist", "manga"],
-    ["mangabaka", "manga"],
-    ["mal", "anime"],
-    ["mal", "manga"],
-  ] as const;
+  const sources = selectSources(excludedProviders, enabledTypes);
+
+  if (sources.length < RAW_SOURCES.length) {
+    console.info(
+      `strip: providers ${excludedProviders.size > 0 ? [...excludedProviders].join(", ") : "none"}, types ${[...enabledTypes].join(", ")}`,
+    );
+  }
 
   if (prune) {
     await sql`create temp table build_seen (provider text not null, type text not null, external_id text not null, primary key (provider, type, external_id))`.execute(
