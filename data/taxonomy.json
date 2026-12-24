@@ -1591,7 +1591,7 @@
       "note": "",
       "aliases": {
         "anilist": ["Cute Girls Doing Cute Things"],
-        "mal": [],
+        "mal": ["CGDCT"],
         "mangabaka": [],
         "anidb": [],
         "comick": []
@@ -2942,6 +2942,20 @@
       }
     },
     {
+      "id": "harlequin",
+      "name": "Harlequin",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": [],
+        "mangabaka": ["Harlequin"],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
       "id": "henshin",
       "name": "Henshin",
       "kind": "tag",
@@ -3580,6 +3594,20 @@
       "aliases": {
         "anilist": ["Magic"],
         "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "magical-sex-shift",
+      "name": "Magical Sex Shift",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Magical Sex Shift"],
         "mangabaka": [],
         "anidb": [],
         "comick": []
@@ -6337,7 +6365,7 @@
       "note": "",
       "aliases": {
         "anilist": ["Video Games"],
-        "mal": [],
+        "mal": ["Video Game"],
         "mangabaka": [],
         "anidb": [],
         "comick": []
@@ -6562,6 +6590,20 @@
       "aliases": {
         "anilist": ["Work"],
         "mal": [],
+        "mangabaka": [],
+        "anidb": [],
+        "comick": []
+      }
+    },
+    {
+      "id": "workplace",
+      "name": "Workplace",
+      "kind": "tag",
+      "adult": false,
+      "note": "",
+      "aliases": {
+        "anilist": [],
+        "mal": ["Workplace"],
         "mangabaka": [],
         "anidb": [],
         "comick": []
