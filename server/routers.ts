@@ -160,6 +160,7 @@ const listLibrary = base
       input?.query ?? null,
       input?.sort ?? "updated",
       input?.page ?? 1,
+      context.enabledTypes,
     );
   });
 

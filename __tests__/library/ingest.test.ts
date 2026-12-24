@@ -92,6 +92,33 @@ describe("importEntries", () => {
     expect(sources[0].source_ref).toBe("1");
   });
 
+  it("skips entries of types outside the enabled set", async () => {
+    await seedMedia({
+      type: "anime",
+      externalId: "1",
+      titleRomaji: "Cowboy Bebop",
+      malRef: "1",
+    });
+    const stats = await importEntries(
+      db,
+      provider,
+      [entry()],
+      new Set(["manga"]),
+    );
+
+    expect(stats.skipped).toBe(1);
+    expect(stats.direct).toBe(0);
+
+    const library = await db.selectFrom("library").selectAll().execute();
+    const sources = await db
+      .selectFrom("library_sources")
+      .selectAll()
+      .execute();
+
+    expect(library).toHaveLength(0);
+    expect(sources).toHaveLength(0);
+  });
+
   it("updates the source row to the latest progress on re-import", async () => {
     await seedMedia({
       type: "anime",

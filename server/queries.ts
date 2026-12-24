@@ -100,7 +100,7 @@ export interface LibraryResult {
   /** clean row count matching the title filter */
   total: number;
 
-  /** every needs_review row, unfiltered so the resolver never hides one */
+  /** every needs_review row within the enabled types */
   conflicts: LibraryRow[];
 }
 
@@ -629,13 +629,15 @@ const LIBRARY_SELECT = [
  * @param query - optional title substring, null means unfiltered
  * @param sort - row order, recently updated by default
  * @param page - one-based page number for the clean rows
- * @returns one page of clean rows plus the full conflicts list
+ * @param enabledTypes - media types to list, all types when omitted
+ * @returns one page of clean rows plus the conflicts list
  */
 export async function libraryList(
   db: Kysely<Database>,
   query: string | null = null,
   sort: LibrarySort = "updated",
   page: number = 1,
+  enabledTypes: ReadonlySet<string> = new Set(MEDIA_TYPES),
 ): Promise<LibraryResult> {
   const pattern = query === null ? null : `%${query}%`;
   const offset = (page - 1) * PAGE_SIZE;
@@ -646,6 +648,7 @@ export async function libraryList(
       .innerJoin("media as m", "m.internal_id", "l.internal_id")
       .select([...LIBRARY_SELECT])
       .where("l.needs_review", "=", 0)
+      .where("m.type", "in", [...enabledTypes])
       .$if(pattern !== null, (qb) =>
         qb.where((eb) =>
           eb.or([
@@ -661,7 +664,8 @@ export async function libraryList(
       .selectFrom("library as l")
       .innerJoin("media as m", "m.internal_id", "l.internal_id")
       .select([...LIBRARY_SELECT])
-      .where("l.needs_review", "=", 1);
+      .where("l.needs_review", "=", 1)
+      .where("m.type", "in", [...enabledTypes]);
 
   const [rows, total, conflictRows] = await Promise.all([
     withLibraryOrder(cleanBase(), sort)

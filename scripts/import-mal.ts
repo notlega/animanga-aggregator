@@ -4,6 +4,7 @@ import { importEntries } from "@library/ingest";
 import { getImportProvider } from "@library/providers";
 import { fail, runCli } from "@libs/cli";
 import { loadConfig } from "@libs/config";
+import { MEDIA_TYPES } from "@libs/consts";
 
 const helpMessage = `
 USAGE: import:mal [file.xml] [--help]
@@ -60,14 +61,16 @@ async function main(argv: string[]): Promise<number> {
       fail("catalog db empty - run pnpm build:db first", helpMessage);
     }
 
+    const enabledTypes = new Set(MEDIA_TYPES.filter((type) => config[type]));
     const provider = getImportProvider("mal");
     const entries = provider.parse(xml, filePath);
-    const stats = await importEntries(db, provider, entries);
+    const stats = await importEntries(db, provider, entries, enabledTypes);
 
     console.info(
       `imported ${entries.length} entries: direct ${stats.direct}, ` +
         `fuzzy ${stats.fuzzy}, ambiguous ${stats.ambiguous}, ` +
-        `unmatched ${stats.unmatched}, divergent ${stats.divergent}`,
+        `unmatched ${stats.unmatched}, divergent ${stats.divergent}, ` +
+        `skipped ${stats.skipped}`,
     );
   } finally {
     await db.destroy();

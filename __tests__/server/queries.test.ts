@@ -342,6 +342,40 @@ describe("server queries", () => {
     expect(result.rows[0]?.sources).toEqual([]);
   });
 
+  it("scopes library rows and conflicts to the enabled types", async () => {
+    await db
+      .insertInto("library")
+      .values({
+        internal_id: 2,
+        status: "reading",
+        progress: 10,
+        updated_at: new Date().toISOString(),
+      })
+      .execute();
+
+    const mangaOnly = await libraryList(
+      db,
+      null,
+      "updated",
+      1,
+      new Set(["manga"]),
+    );
+
+    expect(mangaOnly.rows.map((row) => row.internal_id)).toEqual([2]);
+    expect(mangaOnly.conflicts).toHaveLength(0);
+
+    const allTypes = await libraryList(
+      db,
+      null,
+      "updated",
+      1,
+      new Set(["anime", "manga"]),
+    );
+
+    expect(allTypes.rows.map((row) => row.internal_id)).toEqual([2]);
+    expect(allTypes.conflicts.map((row) => row.internal_id)).toEqual([1]);
+  });
+
   it("filters the library by romaji, english and native titles", async () => {
     await db
       .insertInto("library")

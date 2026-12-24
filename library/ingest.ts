@@ -19,6 +19,9 @@ export interface ImportStats {
 
   /** works whose sources disagree on status or score */
   divergent: number;
+
+  /** entries whose media type is switched off in config */
+  skipped: number;
 }
 
 /**
@@ -191,12 +194,14 @@ async function queueForReview(
  * @param db - the kysely handle
  * @param provider - the library import provider the entries came from
  * @param entries - parsed entries
+ * @param enabledTypes - media types allowed to import, all types when omitted
  * @returns the import counters
  */
 export async function importEntries(
   db: Kysely<Database>,
   provider: LibraryImportProvider,
   entries: LibraryImportEntry[],
+  enabledTypes?: ReadonlySet<string>,
 ): Promise<ImportStats> {
   const stats: ImportStats = {
     direct: 0,
@@ -204,6 +209,7 @@ export async function importEntries(
     ambiguous: 0,
     unmatched: 0,
     divergent: 0,
+    skipped: 0,
   };
   const importedAt = new Date().toISOString();
 
@@ -211,6 +217,12 @@ export async function importEntries(
     const matcher = createMatcher(trx, provider.id);
 
     for (const entry of entries) {
+      if (enabledTypes !== undefined && !enabledTypes.has(entry.mediaType)) {
+        stats.skipped += 1;
+
+        continue;
+      }
+
       const match = await matcher.resolve(entry);
 
       if (match.internalId === null) {
