@@ -1,6 +1,7 @@
 import { type Kysely, sql } from "kysely";
 
 import type { Database } from "../db/types";
+import { cosine, dequantizeVector, EMBED_DIMS } from "./embeddings";
 import type { PoolFilters } from "./features";
 import {
   dropPool,
@@ -12,6 +13,9 @@ import {
 } from "./features";
 import type { FeatureBlocks, Weights } from "./score";
 import { aggregateBreakdown, scoreBreakdown } from "./score";
+
+/** rows per embedding read batch, pk in-lists stay far below the bind cap */
+const EMBED_BATCH = 500;
 
 export interface RecResult {
   /** candidate row id */
@@ -35,7 +39,7 @@ export interface RecResult {
   /** catalog type, set by the forYou ranking only */
   type?: string;
 
-  /** cosine against a taste vector, set by the forYou ranking only */
+  /** cosine against the taste vector or source embedding, set by the forYou and similar rankings */
   dense?: number;
 
   breakdown: {
@@ -60,7 +64,7 @@ export interface RecOptions {
   /** facet filters applied to the pool before ranking */
   filters?: PoolFilters;
 
-  /** min weighted total, 0-1 scale */
+  /** min sparse weighted total, 0-1 scale, dense applies after the gate */
   minScore?: number;
 
   /** max results */
@@ -112,6 +116,34 @@ async function loadSource(
   };
 
   return { type: row.type, blocks };
+}
+
+/**
+ * loads one work embedding, dequantised
+ *
+ * @param db - open catalog database
+ * @param internalId - the work to read
+ * @returns the float vector, null when the work carries no embedding
+ */
+async function loadEmbedding(
+  db: Kysely<Database>,
+  internalId: number,
+): Promise<Float32Array | null> {
+  const row = await db
+    .selectFrom("media_embeddings")
+    .select("vector")
+    .where("internal_id", "=", internalId)
+    .executeTakeFirst();
+
+  if (row === undefined) {
+    return null;
+  }
+
+  const vector = new Float32Array(EMBED_DIMS);
+
+  dequantizeVector(row.vector, vector);
+
+  return vector;
 }
 
 /**
@@ -200,13 +232,56 @@ export async function loadRows(
 }
 
 /**
+ * cosines every pool candidate against the source embedding
+ *
+ * ids read in batches so the in-list stays bounded, candidates without an
+ * embedding simply stay absent from the map and score 0 downstream
+ *
+ * @param db - open catalog database
+ * @param pool - the pool temp table name
+ * @param sourceVector - the dequantised source embedding
+ * @returns cosine per candidate id
+ */
+async function poolCosine(
+  db: Kysely<Database>,
+  pool: string,
+  sourceVector: Float32Array,
+): Promise<Map<number, number>> {
+  const rows = await sql<{
+    id: number;
+  }>`select id from ${sql.raw(pool)}`.execute(db);
+  const scores = new Map<number, number>();
+  const scratch = new Float32Array(EMBED_DIMS);
+
+  for (let offset = 0; offset < rows.rows.length; offset += EMBED_BATCH) {
+    const ids = rows.rows
+      .slice(offset, offset + EMBED_BATCH)
+      .map((row) => row.id);
+    const vectors = await db
+      .selectFrom("media_embeddings")
+      .select(["internal_id", "vector"])
+      .where("internal_id", "in", ids)
+      .execute();
+
+    for (const row of vectors) {
+      dequantizeVector(row.vector, scratch);
+      scores.set(row.internal_id, cosine(sourceVector, scratch));
+    }
+  }
+
+  return scores;
+}
+
+/**
  * runtime weighted recommendations for one work
  *
  * candidates = any media sharing a canonical tag, genre, studio or person,
  * staged into a per-call temp table by four insert-selects, ranked from sql
  * aggregate counts, then the top results hydrate full blocks for the exact
- * breakdown. runtime query on purpose: hidden gems need arbitrary weights,
- * not precomputed lists
+ * breakdown. a source embedding adds a dense cosine term to the total with
+ * the same weights.dense knob as forYou, minScore still gates on the sparse
+ * total so feature overlap decides candidacy. runtime query on purpose:
+ * hidden gems need arbitrary weights, not precomputed lists
  *
  * @param db - open catalog database
  * @param internalId - the source work
@@ -222,6 +297,7 @@ export async function similar(
   const minScore = options.minScore ?? 0;
 
   const source = await loadSource(db, internalId);
+  const sourceVector = await loadEmbedding(db, internalId);
   const pool = await stagePool(db, source.type, source.blocks);
 
   try {
@@ -240,17 +316,28 @@ export async function similar(
     }
 
     const aggregates = await scorePool(db, pool, source.blocks);
+    const denseScores =
+      sourceVector === null
+        ? new Map<number, number>()
+        : await poolCosine(db, pool, sourceVector);
     const ranked = [...aggregates.entries()]
-      .map(([candidateId, candidateCounts]) => ({
-        internalId: candidateId,
-        total: aggregateBreakdown(
+      .map(([candidateId, candidateCounts]) => {
+        const sparse = aggregateBreakdown(
           source.blocks,
           candidateCounts,
           options.weights,
-        ).total,
-      }))
-      .filter((entry) => entry.total >= minScore)
-      .sort((a, b) => b.total - a.total)
+        ).total;
+        const dense = denseScores.get(candidateId) ?? 0;
+
+        return {
+          internalId: candidateId,
+          sparse,
+          dense,
+          total: sparse + options.weights.dense * dense,
+        };
+      })
+      .filter((entry) => entry.sparse >= minScore)
+      .sort((left, right) => right.total - left.total)
       .slice(0, limit);
 
     const ids = ranked.map((entry) => entry.internalId);
@@ -261,6 +348,9 @@ export async function similar(
 
     const featureMaps = await loadFeatureMaps(db, ids);
     const rows = await loadRows(db, ids);
+    const denseById = new Map(
+      ranked.map((entry) => [entry.internalId, entry.dense]),
+    );
     const results: RecResult[] = [];
 
     for (const row of rows) {
@@ -279,11 +369,17 @@ export async function similar(
         isAdult: row.is_adult === 1,
         score: row.score,
         popularity: row.popularity,
+        dense: denseById.get(row.internal_id),
         breakdown: scoreBreakdown(source.blocks, blocks, options.weights),
       });
     }
 
-    results.sort((a, b) => b.breakdown.total - a.breakdown.total);
+    results.sort(
+      (left, right) =>
+        right.breakdown.total +
+        options.weights.dense * (right.dense ?? 0) -
+        (left.breakdown.total + options.weights.dense * (left.dense ?? 0)),
+    );
 
     return results;
   } finally {
