@@ -196,9 +196,7 @@ writer) is kept strictly separate.
 
 ## roadmap
 
-1. cross-provider feature union at unify time, so folded works keep every
-   provider's genres and tags
-2. tachiyomi/mihon backup import alongside the mal xml
+1. tachiyomi/mihon backup import alongside the mal xml
 
 ## attribution
 
