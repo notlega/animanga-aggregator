@@ -1,4 +1,8 @@
-import { parseStripValues, selectSources } from "@db/build-db";
+import {
+  parseStripValues,
+  resolveStripValues,
+  selectSources,
+} from "@db/build-db";
 import { CliError } from "@libs/cli";
 import { MEDIA_TYPES, PROVIDERS } from "@libs/consts";
 import { describe, expect, it } from "vitest";
@@ -49,5 +53,35 @@ describe("parseStripValues", () => {
     expect(() => parseStripValues(" , ", MEDIA_TYPES, "--types")).toThrow(
       CliError,
     );
+  });
+});
+
+describe("resolveStripValues", () => {
+  it("resolves absent flags to the full source list without --prune", () => {
+    const strip = resolveStripValues({}, false);
+
+    expect(strip.excludedProviders.size).toBe(0);
+    expect(strip.enabledTypes).toEqual(new Set(MEDIA_TYPES));
+    expect(
+      selectSources(strip.excludedProviders, strip.enabledTypes),
+    ).toHaveLength(5);
+  });
+
+  it("passes narrowed types with --prune", () => {
+    const strip = resolveStripValues({ types: "manga" }, true);
+
+    expect(strip.enabledTypes).toEqual(new Set(["manga"]));
+  });
+
+  it("fails on narrowed types without --prune", () => {
+    expect(() => resolveStripValues({ types: "manga" }, false)).toThrow(
+      CliError,
+    );
+  });
+
+  it("fails on an excluded provider without --prune", () => {
+    expect(() =>
+      resolveStripValues({ "exclude-providers": "mangabaka" }, false),
+    ).toThrow(CliError);
   });
 });

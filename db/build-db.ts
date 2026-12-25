@@ -307,6 +307,50 @@ export function selectSources(
 }
 
 /**
+ * resolves the strip flags into excluded providers and enabled types
+ *
+ * an absent --types means every type, because parseStripValues returns an
+ * empty set for an absent flag and selectSources reads an empty type set
+ * as strip everything. the guard ties a narrowed build to --prune so
+ * stripped rows never linger stale
+ *
+ * @param values - the picked cli flag values, undefined where absent
+ * @param prune - whether --prune was passed
+ * @returns the excluded providers and the media types to build
+ * @throws {CliError} when the flags narrow the build without --prune
+ */
+export function resolveStripValues(
+  values: {
+    "exclude-providers"?: string;
+    types?: string;
+  },
+  prune: boolean,
+): { excludedProviders: Set<ProviderId>; enabledTypes: Set<MediaType> } {
+  const excludedProviders = parseStripValues(
+    values["exclude-providers"],
+    PROVIDERS,
+    "--exclude-providers",
+  );
+
+  const enabledTypes =
+    values.types === undefined
+      ? new Set(MEDIA_TYPES)
+      : parseStripValues(values.types, MEDIA_TYPES, "--types");
+
+  if (
+    (excludedProviders.size > 0 || enabledTypes.size < MEDIA_TYPES.length) &&
+    !prune
+  ) {
+    fail(
+      "stripping providers or types needs --prune: stripped rows would stay stale without it",
+      helpMessage,
+    );
+  }
+
+  return { excludedProviders, enabledTypes };
+}
+
+/**
  * rebuilds one chunk of entries in a single transaction
  *
  * each entry's media upsert returns its internal id, then the whole chunk's
@@ -427,22 +471,13 @@ async function main(): Promise<number> {
     );
   }
 
-  const excludedProviders = parseStripValues(
-    values["exclude-providers"],
-    PROVIDERS,
-    "--exclude-providers",
+  const { excludedProviders, enabledTypes } = resolveStripValues(
+    {
+      "exclude-providers": values["exclude-providers"],
+      types: values.types,
+    },
+    prune,
   );
-  const enabledTypes = parseStripValues(values.types, MEDIA_TYPES, "--types");
-
-  if (
-    (excludedProviders.size > 0 || enabledTypes.size < MEDIA_TYPES.length) &&
-    !prune
-  ) {
-    fail(
-      "stripping providers or types needs --prune: stripped rows would stay stale without it",
-      helpMessage,
-    );
-  }
 
   const config = loadConfig();
   const taxonomy = await loadTaxonomy(join("data", "taxonomy.json"));
@@ -475,7 +510,9 @@ async function main(): Promise<number> {
         );
       }
 
-      if (await hasCheckpoint(rawPath)) {
+      const incomplete = await hasCheckpoint(rawPath);
+
+      if (incomplete) {
         fail(
           `--prune needs a complete crawl, checkpoint left on ${provider}-${type}`,
           helpMessage,
@@ -507,7 +544,9 @@ async function main(): Promise<number> {
       continue;
     }
 
-    if (await hasCheckpoint(rawPath)) {
+    const incomplete = await hasCheckpoint(rawPath);
+
+    if (incomplete) {
       if (!allowPartial) {
         fail(
           `incomplete crawl: ${rawPath}.state.json exists - finish or resume the crawl, or pass --allow-partial`,
