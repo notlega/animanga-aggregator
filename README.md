@@ -202,5 +202,6 @@ writer) is kept strictly separate.
 
 ## attribution
 
-mangabaka data is licensed cc by-nc-sa 4.0. attribution lives in the ui
-footer and in every dump download's legal table.
+the code is mit licensed. the catalog data bundled in every release includes
+mangabaka content under cc by-nc-sa 4.0. mangabaka attribution lives in the
+ui footer and in every dump download's legal table.
