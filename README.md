@@ -24,13 +24,13 @@ overlap. you might even hit a diamond mine full of hidden gems!
 
 1. **crawl**: anilist and mal media records stream to raw jsonl files in
    `data/raw/`, mangabaka arrives as a nightly dump converted to the same shape
-2. **build**: the jsonl files compile into a sqlite database; cross-provider
+2. **build**: the jsonl files compile into a sqlite database. cross-provider
    duplicate works fold together through a shared id crosswalk
 3. **embed**: every work gets a 384-dimension int8 vector from its genres,
    top tags and description
 4. **import**: your mal export merges into a library table with per-source
    facts, conflict flagging and a review queue for unmatched titles
-5. **recommend**: a weighted engine scores candidates at runtime — genres,
+5. **recommend**: a weighted engine scores candidates at runtime: genres,
    tags, staff and studios as sparse features, cosine similarity over the
    embeddings as the dense term
 
@@ -47,8 +47,8 @@ sharing one number range, so every key and fold decision carries the media
 type, and the catalog walks in 14 + 16 parallel band shards that retry
 transient 5xx responses instead of dying on them.
 
-when two providers describe the same work, a canonical row wins by rank —
-anilist first for the richest metadata, then mal, then mangabaka — and the
+when two providers describe the same work, a canonical row wins by rank:
+anilist first for the richest metadata, then mal, then mangabaka. the
 losers' claims, features and user progress re-home onto it. raw jsonl stays
 the immutable source of truth, the database is a disposable derived cache:
 schema fixes rerun `build:db` in minutes instead of a recrawl.
@@ -68,7 +68,7 @@ pnpm dev
 ```
 
 open [http://localhost:5173](http://localhost:5173). the catalog is
-complete; no crawl needed.
+complete, no crawl needed.
 
 ### path b: crawl it yourself
 
@@ -113,8 +113,8 @@ pnpm seed:taxonomy
 
 ## build commands
 
-crawl the types switched on in `config.json` — anilist takes roughly two
-hours per type at 1 request / 2.1s, mal walks both namespaces in parallel
+crawl the types switched on in `config.json`. anilist takes roughly two
+hours per type at 1 request / 2.1s and mal walks both namespaces in parallel
 band shards:
 
 ```bash
@@ -181,7 +181,7 @@ every command takes `--help`.
 every monday the ci chain crawls all three providers, rebuilds, unifies and
 re-embeds the full catalog, then publishes a `data-YYYY-MM-DD` release with
 six assets: `animanga.db.zip` and five provider jsonl zips. download the db
-for a fresh start or the jsonls to feed a local rebuild — internal ids and
+for a fresh start or the jsonls to feed a local rebuild. internal ids and
 embeddings carry over when you rebuild on top of an existing database.
 
 ## verification
